@@ -11,7 +11,7 @@ import lzpu.logistics.common.utils.spring.SpringUtils;
 /**
  * 字典工具类
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class DictUtils
 {

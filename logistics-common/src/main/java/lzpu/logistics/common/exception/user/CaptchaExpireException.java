@@ -3,7 +3,7 @@ package lzpu.logistics.common.exception.user;
 /**
  * 验证码失效异常类
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class CaptchaExpireException extends UserException
 {

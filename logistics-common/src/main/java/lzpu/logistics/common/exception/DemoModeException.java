@@ -2,8 +2,8 @@ package lzpu.logistics.common.exception;
 
 /**
  * 演示模式异常
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class DemoModeException extends RuntimeException
 {

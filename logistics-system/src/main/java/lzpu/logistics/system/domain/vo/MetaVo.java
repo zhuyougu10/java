@@ -4,8 +4,8 @@ import lzpu.logistics.common.utils.StringUtils;
 
 /**
  * 路由显示信息
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class MetaVo
 {

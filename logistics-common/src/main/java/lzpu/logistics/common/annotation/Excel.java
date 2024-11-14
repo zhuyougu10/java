@@ -11,8 +11,8 @@ import lzpu.logistics.common.utils.poi.ExcelHandlerAdapter;
 
 /**
  * 自定义导出Excel数据注解
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)

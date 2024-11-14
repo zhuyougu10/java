@@ -17,8 +17,8 @@ import lzpu.logistics.framework.interceptor.RepeatSubmitInterceptor;
 
 /**
  * 通用配置
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @Configuration
 public class ResourcesConfig implements WebMvcConfigurer

@@ -7,7 +7,7 @@ import lzpu.logistics.common.utils.DateUtils;
 /**
  * JVM相关信息
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class Jvm
 {

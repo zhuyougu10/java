@@ -15,7 +15,7 @@ import lzpu.logistics.common.utils.StringUtils;
 /**
  * Filter配置
  *
- * @author ruoyi
+ * @author lgt
  */
 @Configuration
 public class FilterConfig

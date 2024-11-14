@@ -2,8 +2,8 @@ package lzpu.logistics.common.enums;
 
 /**
  * 操作人类别
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public enum OperatorType
 {

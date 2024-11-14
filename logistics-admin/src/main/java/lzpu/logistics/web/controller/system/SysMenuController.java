@@ -23,8 +23,8 @@ import lzpu.logistics.system.service.ISysMenuService;
 
 /**
  * 菜单信息
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @RestController
 @RequestMapping("/system/menu")

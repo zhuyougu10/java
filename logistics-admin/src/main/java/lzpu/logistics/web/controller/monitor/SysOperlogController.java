@@ -21,8 +21,8 @@ import lzpu.logistics.system.service.ISysOperLogService;
 
 /**
  * 操作日志记录
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @RestController
 @RequestMapping("/monitor/operlog")

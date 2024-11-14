@@ -5,7 +5,7 @@ import lzpu.logistics.common.utils.StringUtils;
 /**
  * 分页数据
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class PageDomain
 {

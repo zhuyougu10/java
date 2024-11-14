@@ -25,7 +25,7 @@ import lzpu.logistics.system.service.ISysDeptService;
 /**
  * 部门信息
  * 
- * @author ruoyi
+ * @author lgt
  */
 @RestController
 @RequestMapping("/system/dept")

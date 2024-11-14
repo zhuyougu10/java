@@ -2,8 +2,8 @@ package lzpu.logistics.common.enums;
 
 /**
  * 业务操作类型
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public enum BusinessType
 {
@@ -51,7 +51,7 @@ public enum BusinessType
      * 生成代码
      */
     GENCODE,
-    
+
     /**
      * 清空数据
      */

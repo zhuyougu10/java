@@ -27,7 +27,7 @@ import lzpu.logistics.common.utils.StringUtils;
 /**
  * Mybatis支持*匹配扫描包
  * 
- * @author ruoyi
+ * @author lgt
  */
 @Configuration
 public class MyBatisConfig

@@ -6,7 +6,7 @@ import lzpu.logistics.common.core.domain.entity.SysRole;
 /**
  * 角色表 数据层
  * 
- * @author ruoyi
+ * @author lgt
  */
 public interface SysRoleMapper
 {

@@ -3,7 +3,7 @@ package lzpu.logistics.common.utils;
 /**
  * 脱敏工具类
  *
- * @author ruoyi
+ * @author lgt
  */
 public class DesensitizedUtil
 {

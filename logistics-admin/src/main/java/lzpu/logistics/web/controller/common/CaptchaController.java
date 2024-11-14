@@ -22,8 +22,8 @@ import lzpu.logistics.system.service.ISysConfigService;
 
 /**
  * 验证码操作处理
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @RestController
 public class CaptchaController
@@ -36,7 +36,7 @@ public class CaptchaController
 
     @Autowired
     private RedisCache redisCache;
-    
+
     @Autowired
     private ISysConfigService configService;
     /**

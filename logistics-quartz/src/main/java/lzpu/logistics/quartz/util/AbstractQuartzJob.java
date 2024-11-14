@@ -19,7 +19,7 @@ import lzpu.logistics.quartz.service.ISysJobLogService;
 /**
  * 抽象quartz调用
  *
- * @author ruoyi
+ * @author lgt
  */
 public abstract class AbstractQuartzJob implements Job
 {

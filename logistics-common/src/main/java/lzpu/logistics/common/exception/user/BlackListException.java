@@ -2,8 +2,8 @@ package lzpu.logistics.common.exception.user;
 
 /**
  * 黑名单IP异常类
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class BlackListException extends UserException
 {

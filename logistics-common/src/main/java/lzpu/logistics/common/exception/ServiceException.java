@@ -3,7 +3,7 @@ package lzpu.logistics.common.exception;
 /**
  * 业务异常
  * 
- * @author ruoyi
+ * @author lgt
  */
 public final class ServiceException extends RuntimeException
 {

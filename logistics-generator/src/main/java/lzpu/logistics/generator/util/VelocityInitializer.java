@@ -6,8 +6,8 @@ import lzpu.logistics.common.constant.Constants;
 
 /**
  * VelocityEngine工厂
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class VelocityInitializer
 {

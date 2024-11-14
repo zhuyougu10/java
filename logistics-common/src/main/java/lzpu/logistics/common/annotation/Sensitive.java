@@ -12,7 +12,7 @@ import lzpu.logistics.common.enums.DesensitizedType;
 /**
  * 数据脱敏注解
  *
- * @author ruoyi
+ * @author lgt
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)

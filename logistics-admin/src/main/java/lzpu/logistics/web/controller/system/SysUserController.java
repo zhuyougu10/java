@@ -35,7 +35,7 @@ import lzpu.logistics.system.service.ISysUserService;
 /**
  * 用户信息
  * 
- * @author ruoyi
+ * @author lgt
  */
 @RestController
 @RequestMapping("/system/user")

@@ -24,7 +24,7 @@ import lzpu.logistics.framework.security.handle.LogoutSuccessHandlerImpl;
 /**
  * spring security配置
  * 
- * @author ruoyi
+ * @author lgt
  */
 @EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)
 @Configuration

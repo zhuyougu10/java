@@ -26,7 +26,7 @@ import lzpu.logistics.system.service.ISysUserOnlineService;
 /**
  * 在线用户监控
  * 
- * @author ruoyi
+ * @author lgt
  */
 @RestController
 @RequestMapping("/monitor/online")

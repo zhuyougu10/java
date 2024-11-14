@@ -3,7 +3,7 @@ package lzpu.logistics.common.constant;
 /**
  * 用户常量信息
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class UserConstants
 {

@@ -9,7 +9,7 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 /**
  * 定时任务调度日志表 sys_job_log
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class SysJobLog extends BaseEntity
 {

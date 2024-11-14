@@ -6,8 +6,8 @@ import lzpu.logistics.common.core.text.Convert;
 
 /**
  * 权限信息
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class PermissionContextHolder
 {

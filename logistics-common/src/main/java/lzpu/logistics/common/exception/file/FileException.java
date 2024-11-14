@@ -4,8 +4,8 @@ import lzpu.logistics.common.exception.base.BaseException;
 
 /**
  * 文件信息异常类
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class FileException extends BaseException
 {

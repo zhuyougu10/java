@@ -8,8 +8,8 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 
 /**
  * 系统访问记录表 sys_logininfor
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class SysLogininfor extends BaseEntity
 {

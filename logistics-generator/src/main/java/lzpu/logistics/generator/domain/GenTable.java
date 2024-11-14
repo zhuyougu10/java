@@ -10,8 +10,8 @@ import lzpu.logistics.common.utils.StringUtils;
 
 /**
  * 业务表 gen_table
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class GenTable extends BaseEntity
 {

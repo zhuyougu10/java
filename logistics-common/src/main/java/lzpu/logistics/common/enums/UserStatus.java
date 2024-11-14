@@ -3,7 +3,7 @@ package lzpu.logistics.common.enums;
 /**
  * 用户状态
  * 
- * @author ruoyi
+ * @author lgt
  */
 public enum UserStatus
 {

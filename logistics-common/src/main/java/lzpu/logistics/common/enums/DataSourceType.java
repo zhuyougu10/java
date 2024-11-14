@@ -2,8 +2,8 @@ package lzpu.logistics.common.enums;
 
 /**
  * 数据源
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public enum DataSourceType
 {

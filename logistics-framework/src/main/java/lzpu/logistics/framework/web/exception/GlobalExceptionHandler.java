@@ -22,7 +22,7 @@ import lzpu.logistics.common.utils.html.EscapeUtil;
 /**
  * 全局异常处理器
  * 
- * @author ruoyi
+ * @author lgt
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler

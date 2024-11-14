@@ -24,8 +24,8 @@ import lzpu.logistics.system.service.ISysPostService;
 
 /**
  * 岗位信息操作处理
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @RestController
 @RequestMapping("/system/post")
@@ -45,7 +45,7 @@ public class SysPostController extends BaseController
         List<SysPost> list = postService.selectPostList(post);
         return getDataTable(list);
     }
-    
+
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:post:export')")
     @PostMapping("/export")

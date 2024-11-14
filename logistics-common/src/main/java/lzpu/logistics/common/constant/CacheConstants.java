@@ -2,8 +2,8 @@ package lzpu.logistics.common.constant;
 
 /**
  * 缓存的key 常量
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class CacheConstants
 {

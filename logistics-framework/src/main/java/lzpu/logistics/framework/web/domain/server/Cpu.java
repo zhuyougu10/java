@@ -4,8 +4,8 @@ import lzpu.logistics.common.utils.Arith;
 
 /**
  * CPU相关信息
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class Cpu
 {

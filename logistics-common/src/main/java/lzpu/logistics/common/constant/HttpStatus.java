@@ -2,8 +2,8 @@ package lzpu.logistics.common.constant;
 
 /**
  * 返回状态码
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class HttpStatus
 {

@@ -12,7 +12,7 @@ import lzpu.logistics.common.constant.Constants;
 /**
  * Redis使用FastJson序列化
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class FastJson2JsonRedisSerializer<T> implements RedisSerializer<T>
 {

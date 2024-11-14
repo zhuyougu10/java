@@ -12,8 +12,8 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 
 /**
  * 角色表 sys_role
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class SysRole extends BaseEntity
 {

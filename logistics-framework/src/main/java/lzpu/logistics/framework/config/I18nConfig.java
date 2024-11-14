@@ -11,8 +11,8 @@ import lzpu.logistics.common.constant.Constants;
 
 /**
  * 资源文件配置加载
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @Configuration
 public class I18nConfig implements WebMvcConfigurer

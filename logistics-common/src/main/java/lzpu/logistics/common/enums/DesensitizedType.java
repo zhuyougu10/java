@@ -6,7 +6,7 @@ import lzpu.logistics.common.utils.DesensitizedUtil;
 /**
  * 脱敏类型
  *
- * @author ruoyi
+ * @author lgt
  */
 public enum DesensitizedType
 {

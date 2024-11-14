@@ -6,7 +6,7 @@ import lzpu.logistics.quartz.domain.SysJob;
 /**
  * 调度任务信息 数据层
  * 
- * @author ruoyi
+ * @author lgt
  */
 public interface SysJobMapper
 {

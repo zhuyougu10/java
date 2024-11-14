@@ -3,7 +3,7 @@ package lzpu.logistics.common.exception;
 /**
  * 全局异常
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class GlobalException extends RuntimeException
 {

@@ -10,8 +10,8 @@ import lzpu.logistics.common.enums.LimitType;
 
 /**
  * 限流注解
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

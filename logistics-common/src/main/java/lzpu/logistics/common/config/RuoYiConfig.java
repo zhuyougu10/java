@@ -6,10 +6,10 @@ import org.springframework.stereotype.Component;
 /**
  * 读取项目相关配置
  * 
- * @author ruoyi
+ * @author lgt
  */
 @Component
-@ConfigurationProperties(prefix = "ruoyi")
+@ConfigurationProperties(prefix = "lgt")
 public class RuoYiConfig
 {
     /** 项目名称 */

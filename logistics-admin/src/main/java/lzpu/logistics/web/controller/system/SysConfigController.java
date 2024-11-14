@@ -25,7 +25,7 @@ import lzpu.logistics.system.service.ISysConfigService;
 /**
  * 参数配置 信息操作处理
  * 
- * @author ruoyi
+ * @author lgt
  */
 @RestController
 @RequestMapping("/system/config")

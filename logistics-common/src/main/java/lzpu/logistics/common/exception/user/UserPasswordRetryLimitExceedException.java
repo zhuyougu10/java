@@ -2,8 +2,8 @@ package lzpu.logistics.common.exception.user;
 
 /**
  * 用户错误最大次数异常类
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class UserPasswordRetryLimitExceedException extends UserException
 {

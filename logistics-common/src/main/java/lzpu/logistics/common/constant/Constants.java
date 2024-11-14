@@ -5,8 +5,8 @@ import io.jsonwebtoken.Claims;
 
 /**
  * 通用常量信息
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class Constants
 {

@@ -15,7 +15,7 @@ import lzpu.logistics.common.constant.Constants;
 /**
  * 构建可重复读取inputStream的request
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class RepeatedlyRequestWrapper extends HttpServletRequestWrapper
 {

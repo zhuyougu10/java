@@ -5,8 +5,8 @@ import lzpu.logistics.common.utils.StringUtils;
 
 /**
  * sql操作工具类
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 public class SqlUtil
 {

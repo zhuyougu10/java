@@ -3,7 +3,7 @@ package lzpu.logistics.common.enums;
 /**
  * 限流类型
  *
- * @author ruoyi
+ * @author lgt
  */
 
 public enum LimitType

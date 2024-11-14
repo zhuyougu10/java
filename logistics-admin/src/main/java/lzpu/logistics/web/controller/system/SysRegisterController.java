@@ -14,7 +14,7 @@ import lzpu.logistics.system.service.ISysConfigService;
 /**
  * 注册验证
  * 
- * @author ruoyi
+ * @author lgt
  */
 @RestController
 public class SysRegisterController extends BaseController

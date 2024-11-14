@@ -3,7 +3,7 @@ package lzpu.logistics.common.constant;
 /**
  * 代码生成通用常量
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class GenConstants
 {

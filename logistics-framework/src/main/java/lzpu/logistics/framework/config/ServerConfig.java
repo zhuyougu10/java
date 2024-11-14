@@ -6,15 +6,15 @@ import lzpu.logistics.common.utils.ServletUtils;
 
 /**
  * 服务相关配置
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @Component
 public class ServerConfig
 {
     /**
      * 获取完整的请求路径，包括：域名，端口，上下文访问路径
-     * 
+     *
      * @return 服务地址
      */
     public String getUrl()

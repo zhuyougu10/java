@@ -5,7 +5,7 @@ import lzpu.logistics.common.utils.StringUtils;
 /**
  * 缓存信息
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class SysCache
 {

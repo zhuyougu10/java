@@ -3,7 +3,7 @@ package lzpu.logistics.common.exception.user;
 /**
  * 用户不存在异常类
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class UserNotExistsException extends UserException
 {

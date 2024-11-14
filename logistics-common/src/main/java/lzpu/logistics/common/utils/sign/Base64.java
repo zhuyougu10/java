@@ -3,7 +3,7 @@ package lzpu.logistics.common.utils.sign;
 /**
  * Base64工具类
  * 
- * @author ruoyi
+ * @author lgt
  */
 public final class Base64
 {

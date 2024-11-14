@@ -22,8 +22,8 @@ import lzpu.logistics.system.service.ISysLogininforService;
 
 /**
  * 系统访问记录
- * 
- * @author ruoyi
+ *
+ * @author lgt
  */
 @RestController
 @RequestMapping("/monitor/logininfor")

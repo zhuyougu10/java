@@ -12,7 +12,7 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 /**
  * 字典数据表 sys_dict_data
  * 
- * @author ruoyi
+ * @author lgt
  */
 public class SysDictData extends BaseEntity
 {
