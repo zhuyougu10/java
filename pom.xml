@@ -228,6 +228,7 @@
         <module>logistics-quartz</module>
         <module>logistics-generator</module>
         <module>logistics-common</module>
+        <module>logistics-school</module>
     </modules>
     <packaging>pom</packaging>
 

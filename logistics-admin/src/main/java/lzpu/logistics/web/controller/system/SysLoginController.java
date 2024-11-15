@@ -2,6 +2,9 @@ package lzpu.logistics.web.controller.system;
 
 import java.util.List;
 import java.util.Set;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +28,7 @@ import lzpu.logistics.system.service.ISysMenuService;
  * @author lgt
  */
 @RestController
+@Api(tags = "登录")
 public class SysLoginController
 {
     @Autowired
@@ -46,6 +50,7 @@ public class SysLoginController
      * @return 结果
      */
     @PostMapping("/login")
+    @ApiOperation(value = "登录")
     public AjaxResult login(@RequestBody LoginBody loginBody)
     {
         AjaxResult ajax = AjaxResult.success();
@@ -61,6 +66,7 @@ public class SysLoginController
      *
      * @return 用户信息
      */
+    @ApiOperation(value = "获取用户信息")
     @GetMapping("getInfo")
     public AjaxResult getInfo()
     {
@@ -87,6 +93,7 @@ public class SysLoginController
      *
      * @return 路由信息
      */
+    @ApiOperation(value = "获取路由信息")
     @GetMapping("getRouters")
     public AjaxResult getRouters()
     {
