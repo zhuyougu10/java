@@ -18,6 +18,11 @@
             <groupId>lzpu.logistics</groupId>
             <artifactId>logistics-common</artifactId>
         </dependency>
+	            <!-- 核心模块-->
+        <dependency>
+            <groupId>lzpu.logistics</groupId>
+            <artifactId>logistics-framework</artifactId>
+        </dependency>
 
     </dependencies>
 
