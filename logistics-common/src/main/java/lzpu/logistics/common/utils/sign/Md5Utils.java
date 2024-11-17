@@ -10,8 +10,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author lgt
  */
-public class Md5Utils
-{
+public class Md5Utils {
     private static final Logger log = LoggerFactory.getLogger(Md5Utils.class);
 
     private static byte[] md5(String s)
@@ -64,4 +63,5 @@ public class Md5Utils
             return s;
         }
     }
+
 }

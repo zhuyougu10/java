@@ -223,12 +223,11 @@
 
     <modules>
         <module>logistics-admin</module>
-        <module>logistics-framework</module>
-        <module>logistics-system</module>
+        <module>logistics-framework</module>        <module>logistics-system</module>
         <module>logistics-quartz</module>
         <module>logistics-generator</module>
         <module>logistics-common</module>
-        <module>logistics-school</module>
+        <module>logistics-hq</module>
     </modules>
     <packaging>pom</packaging>
 

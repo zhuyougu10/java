@@ -2,7 +2,7 @@ package lzpu.logistics.common.constant;
 
 /**
  * 用户常量信息
- * 
+ *
  * @author lgt
  */
 public class UserConstants
@@ -56,7 +56,7 @@ public class UserConstants
 
     /** Layout组件标识 */
     public final static String LAYOUT = "Layout";
-    
+
     /** ParentView组件标识 */
     public final static String PARENT_VIEW = "ParentView";
 
@@ -77,5 +77,5 @@ public class UserConstants
      * 密码长度限制
      */
     public static final int PASSWORD_MIN_LENGTH = 5;
-    public static final int PASSWORD_MAX_LENGTH = 20;
+    public static final int PASSWORD_MAX_LENGTH = 32;
 }
