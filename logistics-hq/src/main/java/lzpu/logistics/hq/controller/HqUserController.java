@@ -21,7 +21,7 @@
 
    @RestController
    @RequestMapping("/hq/user")
-   @Api(tags = "总部用户管理控制器")
+   @Api(tags = "用户管理")
    public class HqUserController extends BaseController {
        @Autowired
        private ISysUserService userService;
