@@ -107,4 +107,30 @@ public class BeanUtils extends org.springframework.beans.BeanUtils
     {
         return m1.substring(BEAN_METHOD_PROP_INDEX).equals(m2.substring(BEAN_METHOD_PROP_INDEX));
     }
+    /**
+ * 复制列表中的每个元素
+ *
+ * @param sourceList 源列表
+ * @param targetClass 目标类的类型
+ * @param <S> 源类型
+ * @param <T> 目标类型
+ * @return 目标列表
+ */
+public static <S, T> List<T> copyList(List<S> sourceList, Class<T> targetClass) {
+    List<T> targetList = new ArrayList<>();
+    for (S source : sourceList) {
+        try {
+            // 创建目标对象
+            T target = targetClass.getDeclaredConstructor().newInstance();
+            // 复制属性
+            BeanUtils.copyProperties(source, target);
+            targetList.add(target);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("复制列表元素失败", e);
+        }
+    }
+    return targetList;
+}
+
 }

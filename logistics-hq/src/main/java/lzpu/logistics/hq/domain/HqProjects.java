@@ -1,0 +1,150 @@
+package lzpu.logistics.hq.domain;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Getter;
+import lombok.Setter;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+import lzpu.logistics.common.annotation.Excel;
+import lzpu.logistics.common.core.domain.BaseEntity;
+
+/**
+ * 项目信息对象 hq_projects
+ *
+ * @author lgt
+ * @date 2024-11-18
+ */
+@Setter
+@Getter
+public class HqProjects extends BaseEntity
+{
+    private static final long serialVersionUID = 1L;
+
+    /** 项目ID */
+    private Long id;
+
+    /** 项目编号 */
+    @Excel(name = "项目编号")
+    private String pjtNumber;
+
+    /** 项目名称 */
+    @Excel(name = "项目名称")
+    private String name;
+
+    /** 项目类型: 1-一般项目, 2-紧急项目 */
+    @Excel(name = "项目类型: 1-一般项目, 2-紧急项目")
+    private Long pjtType;
+
+    /** 开始日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "开始日期", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date startDate;
+
+    /** 预计结束日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "预计结束日期", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date expectedEndDate;
+
+    /** 实际结束日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "实际结束日期", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date actualEndDate;
+
+    /** 项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结 */
+    @Excel(name = "项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结")
+    private Long status;
+
+    /** 项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期 */
+    @Excel(name = "项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期")
+    private Long completionStatus;
+
+    /** 合同名称 */
+    @Excel(name = "合同名称")
+    private String contractName;
+
+    /** 施工单位ID */
+    @Excel(name = "施工单位ID")
+    private Long contractorId;
+
+    /** 监理单位ID */
+    @Excel(name = "监理单位ID")
+    private Long supervisorId;
+
+    /** 预算 */
+    @Excel(name = "预算")
+    private BigDecimal budget;
+
+    /** 实际成本 */
+    @Excel(name = "实际成本")
+    private BigDecimal actualCost;
+
+    /** 创建者ID */
+    @Excel(name = "创建者ID")
+    private Long createdBy;
+
+    /** 项目负责人id */
+    @Excel(name = "项目负责人id")
+    private Long principalId;
+
+    /** 施工经理id */
+    @Excel(name = "施工经理id")
+    private Long conManagerId;
+
+    /** 施工经理电话 */
+    @Excel(name = "施工经理电话")
+    private String conManagerPhone;
+
+    /** 是否打包项目 0-否，1-是 */
+    @Excel(name = "是否打包项目 0-否，1-是")
+    private Integer isPkgPjt;
+
+    /** 父项目ID */
+    @Excel(name = "父项目ID")
+    private Long fatherPjtId;
+
+    /** 最后更新者ID */
+    @Excel(name = "最后更新者ID")
+    private Long updatedBy;
+
+    /** 校区 */
+    @Excel(name = "校区")
+    private String schoolDistrict;
+
+    /** 项目描述 */
+    @Excel(name = "项目描述")
+    private String pjtDescription;
+
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("id", getId())
+            .append("pjtNumber", getPjtNumber())
+            .append("name", getName())
+            .append("pjtType", getPjtType())
+            .append("startDate", getStartDate())
+            .append("expectedEndDate", getExpectedEndDate())
+            .append("actualEndDate", getActualEndDate())
+            .append("status", getStatus())
+            .append("contractName", getContractName())
+            .append("contractorId", getContractorId())
+            .append("supervisorId", getSupervisorId())
+            .append("budget", getBudget())
+            .append("actualCost", getActualCost())
+            .append("createdBy", getCreatedBy())
+            .append("principalId", getPrincipalId())
+            .append("conManagerId", getConManagerId())
+            .append("conManagerPhone", getConManagerPhone())
+            .append("isPkgPjt", getIsPkgPjt())
+            .append("fatherPjtId", getFatherPjtId())
+            .append("updatedBy", getUpdatedBy())
+            .append("createTime", getCreateTime())
+            .append("updateTime", getUpdateTime())
+            .append("schoolDistrict", getSchoolDistrict())
+            .append("pjtDescription", getPjtDescription())
+            .append("completionStatus", getCompletionStatus())
+            .toString();
+    }
+}

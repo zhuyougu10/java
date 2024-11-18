@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqProjectsMapper">
+    
+    <resultMap type="HqProjects" id="HqProjectsResult">
+        <result property="id"    column="id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+        <result property="name"    column="name"    />
+        <result property="pjtType"    column="pjt_type"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="expectedEndDate"    column="expected_end_date"    />
+        <result property="actualEndDate"    column="actual_end_date"    />
+        <result property="status"    column="status"    />
+        <result property="contractName"    column="contract_name"    />
+        <result property="contractorId"    column="contractor_id"    />
+        <result property="supervisorId"    column="supervisor_id"    />
+        <result property="budget"    column="budget"    />
+        <result property="actualCost"    column="actual_cost"    />
+        <result property="createdBy"    column="created_by"    />
+        <result property="principalId"    column="principal_id"    />
+        <result property="conManagerId"    column="con_manager_id"    />
+        <result property="conManagerPhone"    column="con_manager_phone"    />
+        <result property="isPkgPjt"    column="is_pkg_pjt"    />
+        <result property="fatherPjtId"    column="father_pjt_id"    />
+        <result property="updatedBy"    column="updated_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="schoolDistrict"    column="school_district"    />
+        <result property="pjtDescription"    column="pjt_description"    />
+        <result property="completionStatus"    column="completion_status"    />
+    </resultMap>
+
+    <sql id="selectHqProjectsVo">
+        select id, pjt_number, name, pjt_type, start_date, expected_end_date, actual_end_date, status, contract_name, contractor_id, supervisor_id, budget, actual_cost, created_by, principal_id, con_manager_id, con_manager_phone, is_pkg_pjt, father_pjt_id, updated_by, create_time, update_time, school_district, pjt_description, completion_status from hq_projects
+    </sql>
+
+    <select id="selectHqProjectsList" parameterType="HqProjects" resultMap="HqProjectsResult">
+        <include refid="selectHqProjectsVo"/>
+        <where>  
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="pjtType != null "> and pjt_type = #{pjtType}</if>
+            <if test="startDate != null "> and start_date = #{startDate}</if>
+            <if test="expectedEndDate != null "> and expected_end_date = #{expectedEndDate}</if>
+            <if test="actualEndDate != null "> and actual_end_date = #{actualEndDate}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="contractName != null  and contractName != ''"> and contract_name like concat('%', #{contractName}, '%')</if>
+            <if test="contractorId != null "> and contractor_id = #{contractorId}</if>
+            <if test="supervisorId != null "> and supervisor_id = #{supervisorId}</if>
+            <if test="budget != null "> and budget = #{budget}</if>
+            <if test="actualCost != null "> and actual_cost = #{actualCost}</if>
+            <if test="createdBy != null "> and created_by = #{createdBy}</if>
+            <if test="principalId != null "> and principal_id = #{principalId}</if>
+            <if test="conManagerId != null "> and con_manager_id = #{conManagerId}</if>
+            <if test="conManagerPhone != null  and conManagerPhone != ''"> and con_manager_phone = #{conManagerPhone}</if>
+            <if test="isPkgPjt != null "> and is_pkg_pjt = #{isPkgPjt}</if>
+            <if test="fatherPjtId != null "> and father_pjt_id = #{fatherPjtId}</if>
+            <if test="updatedBy != null "> and updated_by = #{updatedBy}</if>
+            <if test="schoolDistrict != null  and schoolDistrict != ''"> and school_district = #{schoolDistrict}</if>
+            <if test="pjtDescription != null  and pjtDescription != ''"> and pjt_description = #{pjtDescription}</if>
+            <if test="completionStatus != null "> and completion_status = #{completionStatus}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqProjectsById" parameterType="Long" resultMap="HqProjectsResult">
+        <include refid="selectHqProjectsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqProjects" parameterType="HqProjects" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_projects
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="pjtType != null">pjt_type,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="expectedEndDate != null">expected_end_date,</if>
+            <if test="actualEndDate != null">actual_end_date,</if>
+            <if test="status != null">status,</if>
+            <if test="contractName != null">contract_name,</if>
+            <if test="contractorId != null">contractor_id,</if>
+            <if test="supervisorId != null">supervisor_id,</if>
+            <if test="budget != null">budget,</if>
+            <if test="actualCost != null">actual_cost,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="principalId != null">principal_id,</if>
+            <if test="conManagerId != null">con_manager_id,</if>
+            <if test="conManagerPhone != null">con_manager_phone,</if>
+            <if test="isPkgPjt != null">is_pkg_pjt,</if>
+            <if test="fatherPjtId != null">father_pjt_id,</if>
+            <if test="updatedBy != null">updated_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="schoolDistrict != null">school_district,</if>
+            <if test="pjtDescription != null">pjt_description,</if>
+            <if test="completionStatus != null">completion_status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="pjtType != null">#{pjtType},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="expectedEndDate != null">#{expectedEndDate},</if>
+            <if test="actualEndDate != null">#{actualEndDate},</if>
+            <if test="status != null">#{status},</if>
+            <if test="contractName != null">#{contractName},</if>
+            <if test="contractorId != null">#{contractorId},</if>
+            <if test="supervisorId != null">#{supervisorId},</if>
+            <if test="budget != null">#{budget},</if>
+            <if test="actualCost != null">#{actualCost},</if>
+            <if test="createdBy != null">#{createdBy},</if>
+            <if test="principalId != null">#{principalId},</if>
+            <if test="conManagerId != null">#{conManagerId},</if>
+            <if test="conManagerPhone != null">#{conManagerPhone},</if>
+            <if test="isPkgPjt != null">#{isPkgPjt},</if>
+            <if test="fatherPjtId != null">#{fatherPjtId},</if>
+            <if test="updatedBy != null">#{updatedBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="schoolDistrict != null">#{schoolDistrict},</if>
+            <if test="pjtDescription != null">#{pjtDescription},</if>
+            <if test="completionStatus != null">#{completionStatus},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqProjects" parameterType="HqProjects">
+        update hq_projects
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="pjtType != null">pjt_type = #{pjtType},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="expectedEndDate != null">expected_end_date = #{expectedEndDate},</if>
+            <if test="actualEndDate != null">actual_end_date = #{actualEndDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="contractName != null">contract_name = #{contractName},</if>
+            <if test="contractorId != null">contractor_id = #{contractorId},</if>
+            <if test="supervisorId != null">supervisor_id = #{supervisorId},</if>
+            <if test="budget != null">budget = #{budget},</if>
+            <if test="actualCost != null">actual_cost = #{actualCost},</if>
+            <if test="createdBy != null">created_by = #{createdBy},</if>
+            <if test="principalId != null">principal_id = #{principalId},</if>
+            <if test="conManagerId != null">con_manager_id = #{conManagerId},</if>
+            <if test="conManagerPhone != null">con_manager_phone = #{conManagerPhone},</if>
+            <if test="isPkgPjt != null">is_pkg_pjt = #{isPkgPjt},</if>
+            <if test="fatherPjtId != null">father_pjt_id = #{fatherPjtId},</if>
+            <if test="updatedBy != null">updated_by = #{updatedBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="schoolDistrict != null">school_district = #{schoolDistrict},</if>
+            <if test="pjtDescription != null">pjt_description = #{pjtDescription},</if>
+            <if test="completionStatus != null">completion_status = #{completionStatus},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqProjectsById" parameterType="Long">
+        delete from hq_projects where id = #{id}
+    </delete>
+
+    <delete id="deleteHqProjectsByIds" parameterType="String">
+        delete from hq_projects where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
