@@ -1,6 +1,5 @@
 package lzpu.logistics.hq.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
@@ -115,7 +114,6 @@ public class HqProjectsController extends BaseController
     @GetMapping("/IndexList")
     @ApiOperation(value = "首页显示项目列表")
     public TableDataInfo IndexList() {
-
         HqProjects hqProjects = new HqProjects();
         hqProjects.setIsPkgPjt(0);
          startPage();
