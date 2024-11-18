@@ -11,6 +11,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="contactPerson"    column="contact_person"    />
         <result property="contactPhone"    column="contact_phone"    />
         <result property="contactEmail"    column="contact_email"    />
+        <result property="licenseUrl"    column="license_url"    />
         <result property="licenseNumber"    column="license_number"    />
         <result property="statusType"    column="status_type"    />
         <result property="type"    column="type"    />
@@ -19,15 +20,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectHqUnitsVo">
-        select id, unit_name, address, contact_person, contact_phone, contact_email, license_number, status_type, type, create_time, update_time from hq_units
+        select id, unit_name, address, contact_person,license_url,contact_phone, contact_email, license_number, status_type, type, create_time, update_time from hq_units
     </sql>
 
     <select id="selectHqUnitsList" parameterType="HqUnits" resultMap="HqUnitsResult">
         <include refid="selectHqUnitsVo"/>
-        <where>  
+        <where>
             <if test="unitName != null  and unitName != ''"> and unit_name like concat('%', #{unitName}, '%')</if>
             <if test="address != null  and address != ''"> and address = #{address}</if>
             <if test="contactPerson != null  and contactPerson != ''"> and contact_person = #{contactPerson}</if>
+             <if test="licenseUrl != null  and licenseUrl != ''"> and license_url = #{licenseUrl}</if>
             <if test="contactPhone != null  and contactPhone != ''"> and contact_phone = #{contactPhone}</if>
             <if test="contactEmail != null  and contactEmail != ''"> and contact_email = #{contactEmail}</if>
             <if test="licenseNumber != null  and licenseNumber != ''"> and license_number = #{licenseNumber}</if>
@@ -47,6 +49,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="unitName != null and unitName != ''">unit_name,</if>
             <if test="address != null">address,</if>
             <if test="contactPerson != null">contact_person,</if>
+            <if test="licenseUrl != null">license_url,</if>
             <if test="contactPhone != null">contact_phone,</if>
             <if test="contactEmail != null">contact_email,</if>
             <if test="licenseNumber != null">license_number,</if>
@@ -57,6 +60,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="unitName != null and unitName != ''">#{unitName},</if>
+            <if test="licenseUrl != null">#{licenseUrl},</if>
             <if test="address != null">#{address},</if>
             <if test="contactPerson != null">#{contactPerson},</if>
             <if test="contactPhone != null">#{contactPhone},</if>
@@ -75,6 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="unitName != null and unitName != ''">unit_name = #{unitName},</if>
             <if test="address != null">address = #{address},</if>
             <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="licenseUrl != null">license_url = #{licenseUrl},</if>
             <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
             <if test="contactEmail != null">contact_email = #{contactEmail},</if>
             <if test="licenseNumber != null">license_number = #{licenseNumber},</if>
@@ -91,7 +96,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteHqUnitsByIds" parameterType="String">
-        delete from hq_units where id in 
+        delete from hq_units where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
