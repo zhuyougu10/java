@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqUserUnitMapper">
+    
+    <resultMap type="HqUserUnit" id="HqUserUnitResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="unitId"    column="unit_id"    />
+    </resultMap>
+
+    <sql id="selectHqUserUnitVo">
+        select id, user_id, unit_id from hq_user_unit
+    </sql>
+
+    <select id="selectHqUserUnitList" parameterType="HqUserUnit" resultMap="HqUserUnitResult">
+        <include refid="selectHqUserUnitVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="unitId != null "> and unit_id = #{unitId}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqUserUnitById" parameterType="Long" resultMap="HqUserUnitResult">
+        <include refid="selectHqUserUnitVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqUserUnit" parameterType="HqUserUnit" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_user_unit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="unitId != null">unit_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="unitId != null">#{unitId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqUserUnit" parameterType="HqUserUnit">
+        update hq_user_unit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="unitId != null">unit_id = #{unitId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqUserUnitById" parameterType="Long">
+        delete from hq_user_unit where id = #{id}
+    </delete>
+
+    <delete id="deleteHqUserUnitByIds" parameterType="String">
+        delete from hq_user_unit where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="insertBatch">
+		insert into hq_user_unit(id,user_id,unit_id)
+		values
+		<foreach collection="hqUserUnitCollection" item="item" separator=",">
+			(#{item.id,jdbcType=NUMERIC},#{item.userId,jdbcType=NUMERIC},#{item.unitId,jdbcType=NUMERIC})
+		</foreach>
+	</insert>
+    <delete id="deleteByUserId">
+        delete
+        from hq_user_unit
+        where user_id = #{userId,jdbcType=NUMERIC}
+    </delete>
+    <delete id="deleteByUserIds">
+		delete
+		from hq_user_unit
+		where user_id in
+		<foreach item="userId" collection="userIds" open="(" separator="," close=")">
+			#{userId,jdbcType=NUMERIC}
+		</foreach>
+    </delete>
+
+</mapper>

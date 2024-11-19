@@ -49,6 +49,9 @@ public class UserVo extends BaseEntity {
     /** 角色组 */
     @ApiModelProperty(value = "角色ID数组", example = "[1, 2, 3]")
     private Long[] roleIds;
+    /** 单位组 */
+    @ApiModelProperty(value = "单位ID数组", example = "[1, 2, 3]")
+    private Long[] unitIds;
 
     /** 删除标志（0代表存在 2代表删除） */
     @ApiModelProperty(value = "删除标志，0表示存在，2表示删除", example = "0")
