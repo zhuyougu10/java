@@ -26,7 +26,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectHqUserUnitVo"/>
         where id = #{id}
     </select>
-
+    <select id="selectUserUnitList" resultType="lzpu.logistics.hq.domain.HqUnits">
+        select hu.id,
+               unit_name unitName,
+               address,
+               contact_person contactPerson,
+               contact_phone contactPhone,
+               contact_email contactEmail, license_url licenseUrl,
+               license_number licenseNumber,
+               status_type statusType,
+               type, hu.create_time createTime,
+               hu.update_time updateTime
+            from hq_units hu left join hq_user_unit huu on hu.id = huu.unit_id
+        left join db_lgt.sys_user su on huu.user_id = su.user_id
+        where su.user_id = #{userId}
+    </select>
+    
     <insert id="insertHqUserUnit" parameterType="HqUserUnit" useGeneratedKeys="true" keyProperty="id">
         insert into hq_user_unit
         <trim prefix="(" suffix=")" suffixOverrides=",">

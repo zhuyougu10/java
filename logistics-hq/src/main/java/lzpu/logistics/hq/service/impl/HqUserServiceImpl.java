@@ -30,13 +30,18 @@ public class HqUserServiceImpl implements IHqUserService {
         BeanUtils.copyBeanProp(sysUser, userVo);
         PageUtils.startPage();
         List<SysUser> sysUsers = userService.selectUserList(sysUser);
-        return BeanUtils.copyList(sysUsers, UserVo.class);
+        List<UserVo> userVos = BeanUtils.copyList(sysUsers, UserVo.class);
+        for (UserVo vo : userVos) {
+            vo.setUnits(userUnitMapper.selectUserUnitList(vo.getUserId()));
+        }
+        return userVos;
     }
 
     @Override
     public int addUser(UserVo userVo) {
         SysUser user = new SysUser();
         BeanUtils.copyBeanProp(user, userVo);
+        user.setRoleIds(new Long[]{userVo.getRoleIds()});
         if (!userService.checkUserNameUnique(user)) {
             throw new IllegalArgumentException("登录账号已存在");
         }
@@ -54,6 +59,7 @@ public class HqUserServiceImpl implements IHqUserService {
     public int editUser(UserVo userVo) {
         SysUser user = new SysUser();
         BeanUtils.copyBeanProp(user, userVo);
+        user.setRoleIds(new Long[]{userVo.getRoleIds()});
         userService.checkUserAllowed(user);
 
         if (!userService.checkUserNameUnique(user)) {

@@ -1,4 +1,5 @@
 package lzpu.logistics.hq.mapper;
+import lzpu.logistics.hq.domain.HqUnits;
 import org.apache.ibatis.annotations.Param;
 import java.util.Collection;
 
@@ -20,6 +21,8 @@ public interface HqUserUnitMapper
      * @return 用户单位关联
      */
     public HqUserUnit selectHqUserUnitById(Long id);
+
+    List<HqUnits> selectUserUnitList(@Param("userId") Long userId);
 
     /**
      * 查询用户单位关联列表
@@ -66,4 +69,5 @@ public interface HqUserUnitMapper
 
     int deleteByUserIds(@Param("userIds") Long[] userIds);
     int deleteByUserId(@Param("userId") Long userId);
+
 }
