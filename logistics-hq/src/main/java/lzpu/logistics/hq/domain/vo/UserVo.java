@@ -50,7 +50,7 @@ public class UserVo extends BaseEntity {
     private String status;
 
     @ApiModelProperty(value = "角色ID")
-    private Long roleIds;
+    private Long roleId;
     /** 单位组 */
     @ApiModelProperty(value = "单位ID数组", example = "[1, 2, 3]")
     private Long[] unitIds;

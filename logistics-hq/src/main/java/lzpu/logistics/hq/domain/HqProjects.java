@@ -38,17 +38,17 @@ public class HqProjects extends BaseEntity
     private Long pjtType;
 
     /** 开始日期 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "开始日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date startDate;
 
     /** 预计结束日期 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "预计结束日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date expectedEndDate;
 
     /** 实际结束日期 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "实际结束日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date actualEndDate;
 

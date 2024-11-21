@@ -41,7 +41,7 @@ public class HqUserServiceImpl implements IHqUserService {
     public int addUser(UserVo userVo) {
         SysUser user = new SysUser();
         BeanUtils.copyBeanProp(user, userVo);
-        user.setRoleIds(new Long[]{userVo.getRoleIds()});
+        user.setRoleIds(new Long[]{userVo.getRoleId()});
         if (!userService.checkUserNameUnique(user)) {
             throw new IllegalArgumentException("登录账号已存在");
         }
@@ -59,7 +59,7 @@ public class HqUserServiceImpl implements IHqUserService {
     public int editUser(UserVo userVo) {
         SysUser user = new SysUser();
         BeanUtils.copyBeanProp(user, userVo);
-        user.setRoleIds(new Long[]{userVo.getRoleIds()});
+        user.setRoleIds(new Long[]{userVo.getRoleId()});
         userService.checkUserAllowed(user);
 
         if (!userService.checkUserNameUnique(user)) {
