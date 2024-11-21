@@ -26,6 +26,8 @@ public class HqUserServiceImpl implements IHqUserService {
 
     @Override
     public List<UserVo> getUserList(UserVo userVo) {
+        boolean school = SecurityUtils.hasRole("school");
+        System.out.println(school);
         SysUser sysUser = new SysUser();
         BeanUtils.copyBeanProp(sysUser, userVo);
         PageUtils.startPage();
