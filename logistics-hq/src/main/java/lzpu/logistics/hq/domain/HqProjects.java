@@ -14,7 +14,7 @@ import lzpu.logistics.common.core.domain.BaseEntity;
  * 项目信息对象 hq_projects
  *
  * @author lgt
- * @date 2024-11-18
+ * @date 2024-11-20
  */
 @Setter
 @Getter
@@ -33,8 +33,8 @@ public class HqProjects extends BaseEntity
     @Excel(name = "项目名称")
     private String name;
 
-    /** 项目类型: 1-一般项目, 2-紧急项目 */
-    @Excel(name = "项目类型: 1-一般项目, 2-紧急项目")
+    /** 项目类型: 1-一般项目, 2-紧急项目，3-逾期项目 */
+    @Excel(name = "项目类型: 1-一般项目, 2-紧急项目，3-逾期项目")
     private Long pjtType;
 
     /** 开始日期 */
@@ -55,10 +55,6 @@ public class HqProjects extends BaseEntity
     /** 项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结 */
     @Excel(name = "项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结")
     private Long status;
-
-    /** 项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期 */
-    @Excel(name = "项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期")
-    private Long completionStatus;
 
     /** 合同名称 */
     @Excel(name = "合同名称")
@@ -116,6 +112,9 @@ public class HqProjects extends BaseEntity
     @Excel(name = "项目描述")
     private String pjtDescription;
 
+    /** 项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期 */
+    @Excel(name = "项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期")
+    private Long completionStatus;
 
     @Override
     public String toString() {
