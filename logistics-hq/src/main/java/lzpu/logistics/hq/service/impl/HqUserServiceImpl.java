@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -26,9 +27,7 @@ public class HqUserServiceImpl implements IHqUserService {
 
     @Override
     public List<UserVo> getUserList(UserVo userVo) {
-        boolean school = SecurityUtils.hasRole("school");
-        System.out.println(school);
-        SysUser sysUser = new SysUser();
+        SysUser sysUser = new SysUser();;
         BeanUtils.copyBeanProp(sysUser, userVo);
         PageUtils.startPage();
         List<SysUser> sysUsers = userService.selectUserList(sysUser);

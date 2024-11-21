@@ -75,9 +75,7 @@ public class SysUserServiceImpl implements ISysUserService
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUserList(SysUser user)
     {
-        List<SysUser> sysUsers = userMapper.selectUserList(user);
-        System.out.println(sysUsers);
-        return sysUsers;
+        return userMapper.selectUserList(user);
     }
 
     /**
