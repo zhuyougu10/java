@@ -3,66 +3,201 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="lzpu.logistics.hq.mapper.HqProjectsMapper">
-    
-    <resultMap type="HqProjects" id="HqProjectsResult">
-        <result property="id"    column="id"    />
-        <result property="pjtNumber"    column="pjt_number"    />
-        <result property="name"    column="name"    />
-        <result property="pjtType"    column="pjt_type"    />
-        <result property="startDate"    column="start_date"    />
-        <result property="expectedEndDate"    column="expected_end_date"    />
-        <result property="actualEndDate"    column="actual_end_date"    />
-        <result property="status"    column="status"    />
-        <result property="contractName"    column="contract_name"    />
-        <result property="contractorId"    column="contractor_id"    />
-        <result property="supervisorId"    column="supervisor_id"    />
-        <result property="budget"    column="budget"    />
-        <result property="actualCost"    column="actual_cost"    />
-        <result property="createdBy"    column="created_by"    />
-        <result property="principalId"    column="principal_id"    />
-        <result property="conManagerId"    column="con_manager_id"    />
-        <result property="conManagerPhone"    column="con_manager_phone"    />
-        <result property="isPkgPjt"    column="is_pkg_pjt"    />
-        <result property="fatherPjtId"    column="father_pjt_id"    />
-        <result property="updatedBy"    column="updated_by"    />
-        <result property="createTime"    column="create_time"    />
-        <result property="updateTime"    column="update_time"    />
-        <result property="schoolDistrict"    column="school_district"    />
-        <result property="pjtDescription"    column="pjt_description"    />
-        <result property="completionStatus"    column="completion_status"    />
-    </resultMap>
+
+<resultMap id="HqProjectsResult" type="HqProjects">
+    <result property="id" column="id" />
+    <result property="pjtNumber" column="pjt_number" />
+    <result property="name" column="name" />
+    <result property="pjtType" column="pjt_type" />
+    <result property="startDate" column="start_date" />
+    <result property="expectedEndDate" column="expected_end_date" />
+    <result property="actualEndDate" column="actual_end_date" />
+    <result property="status" column="status" />
+    <result property="contractName" column="contract_name" />
+    <result property="contractorId" column="contractor_id" />
+    <result property="supervisorId" column="supervisor_id" />
+    <result property="budget" column="budget" />
+    <result property="actualCost" column="actual_cost" />
+    <result property="createdBy" column="created_by" />
+    <result property="principalId" column="principal_id" />
+    <result property="conManagerId" column="con_manager_id" />
+    <result property="conManagerPhone" column="con_manager_phone" />
+    <result property="isPkgPjt" column="is_pkg_pjt" />
+    <result property="fatherPjtId" column="father_pjt_id" />
+    <result property="updatedBy" column="updated_by" />
+    <result property="createTime" column="create_time" />
+    <result property="updateTime" column="update_time" />
+    <result property="schoolDistrict" column="school_district" />
+    <result property="pjtDescription" column="pjt_description" />
+    <result property="completionStatus" column="completion_status" />
+
+    <!-- contractor 映射 -->
+    <association property="contractor" javaType="HqUnits">
+        <result property="id" column="contractor_id"/>
+        <result property="unitName" column="contractor_name"/>
+        <result property="address" column="contractor_address"/>
+        <result property="contactPerson" column="contractor_contact_person"/>
+        <result property="contactPhone" column="contractor_contact_phone"/>
+        <result property="contactEmail" column="contractor_contact_email"/>
+        <result property="licenseUrl" column="contractor_license_url"/>
+        <result property="licenseNumber" column="contractor_license_number"/>
+        <result property="statusType" column="contractor_status"/>
+    </association>
+
+    <!-- supervisor 映射 -->
+    <association property="supervisor" javaType="HqUnits">
+        <result property="id" column="supervisor_id"/>
+        <result property="unitName" column="supervisor_name"/>
+        <result property="address" column="supervisor_address"/>
+        <result property="contactPerson" column="supervisor_contact_person"/>
+        <result property="contactPhone" column="supervisor_contact_phone"/>
+        <result property="contactEmail" column="supervisor_contact_email"/>
+        <result property="licenseUrl" column="supervisor_license_url"/>
+        <result property="licenseNumber" column="supervisor_license_number"/>
+        <result property="statusType" column="supervisor_status"/>
+    </association>
+
+    <!-- principal 映射 -->
+    <association property="principal" javaType="SysUser">
+        <result property="userId" column="principal_id"/>
+        <result property="userName" column="principal_user_name"/>
+        <result property="nickName" column="principal_nick_name"/>
+        <result property="email" column="principal_email"/>
+        <result property="phonenumber" column="principal_phonenumber"/>
+        <result property="sex" column="principal_sex"/>
+        <result property="avatar" column="principal_avatar"/>
+        <result property="status" column="principal_status"/>
+    </association>
+
+    <!-- conManager 映射 -->
+    <association property="conManager" javaType="SysUser">
+        <result property="userId" column="con_manager_id"/>
+        <result property="userName" column="con_manager_user_name"/>
+        <result property="nickName" column="con_manager_nick_name"/>
+        <result property="email" column="con_manager_email"/>
+        <result property="phonenumber" column="con_manager_phonenumber"/>
+        <result property="sex" column="con_manager_sex"/>
+        <result property="avatar" column="con_manager_avatar"/>
+        <result property="status" column="con_manager_status"/>
+    </association>
+
+</resultMap>
+
 
     <sql id="selectHqProjectsVo">
-        select id, pjt_number, name, pjt_type, start_date, expected_end_date, actual_end_date, status, contract_name, contractor_id, supervisor_id, budget, actual_cost, created_by, principal_id, con_manager_id, con_manager_phone, is_pkg_pjt, father_pjt_id, updated_by, create_time, update_time, school_district, pjt_description, completion_status from hq_projects
+        select hp.id,
+               pjt_number,
+               name, pjt_type,
+               start_date,
+               expected_end_date,
+               actual_end_date,
+               hp.status,
+               contract_name,
+               contractor_id,
+               supervisor_id,
+               budget,
+               actual_cost,
+               created_by,
+               principal_id,
+               con_manager_id,
+               con_manager_phone,
+               is_pkg_pjt,
+               father_pjt_id,
+               updated_by,
+               hp.create_time,
+               hp.update_time,
+               school_district,
+               pjt_description,
+               completion_status
+        from hq_projects hp
     </sql>
 
     <select id="selectHqProjectsList" parameterType="HqProjects" resultMap="HqProjectsResult">
-        <include refid="selectHqProjectsVo"/>
-        <where>  
-            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="pjtType != null "> and pjt_type = #{pjtType}</if>
-            <if test="startDate != null "> and start_date = #{startDate}</if>
-            <if test="expectedEndDate != null "> and expected_end_date = #{expectedEndDate}</if>
-            <if test="actualEndDate != null "> and actual_end_date = #{actualEndDate}</if>
-            <if test="status != null "> and status = #{status}</if>
-            <if test="contractName != null  and contractName != ''"> and contract_name like concat('%', #{contractName}, '%')</if>
-            <if test="contractorId != null "> and contractor_id = #{contractorId}</if>
-            <if test="supervisorId != null "> and supervisor_id = #{supervisorId}</if>
-            <if test="budget != null "> and budget = #{budget}</if>
-            <if test="actualCost != null "> and actual_cost = #{actualCost}</if>
-            <if test="createdBy != null "> and created_by = #{createdBy}</if>
-            <if test="principalId != null "> and principal_id = #{principalId}</if>
-            <if test="conManagerId != null "> and con_manager_id = #{conManagerId}</if>
-            <if test="conManagerPhone != null  and conManagerPhone != ''"> and con_manager_phone = #{conManagerPhone}</if>
-            <if test="isPkgPjt != null "> and is_pkg_pjt = #{isPkgPjt}</if>
-            <if test="fatherPjtId != null "> and father_pjt_id = #{fatherPjtId}</if>
-            <if test="updatedBy != null "> and updated_by = #{updatedBy}</if>
-            <if test="schoolDistrict != null  and schoolDistrict != ''"> and school_district = #{schoolDistrict}</if>
-            <if test="pjtDescription != null  and pjtDescription != ''"> and pjt_description = #{pjtDescription}</if>
-            <if test="completionStatus != null "> and completion_status = #{completionStatus}</if>
-        </where>
-    </select>
+    select
+        hp.id,
+        hp.pjt_number,
+        hp.name,
+        hp.pjt_type,
+        hp.start_date,
+        hp.expected_end_date,
+        hp.actual_end_date,
+        hp.status,
+        hp.contract_name,
+        hp.contractor_id,
+        hp.supervisor_id,
+        hp.budget,
+        hp.actual_cost,
+        hp.created_by,
+        hp.principal_id,
+        hp.con_manager_id,
+        hp.con_manager_phone,
+        hp.is_pkg_pjt,
+        hp.father_pjt_id,
+        hp.updated_by,
+        hp.create_time,
+        hp.update_time,
+        hp.school_district,
+        hp.pjt_description,
+        hp.completion_status,
+        
+        -- contractor fields
+        hu1.unit_name AS contractor_name,
+        hu1.address AS contractor_address,
+        hu1.contact_person AS contractor_contact_person,
+        hu1.contact_phone AS contractor_contact_phone,
+        hu1.contact_email AS contractor_contact_email,
+        hu1.license_url AS contractor_license_url,
+        hu1.license_number AS contractor_license_number,
+        hu1.status_type AS contractor_status,
+
+        -- supervisor fields
+        hu2.unit_name AS supervisor_name,
+        hu2.address AS supervisor_address,
+        hu2.contact_person AS supervisor_contact_person,
+        hu2.contact_phone AS supervisor_contact_phone,
+        hu2.contact_email AS supervisor_contact_email,
+        hu2.license_url AS supervisor_license_url,
+        hu2.license_number AS supervisor_license_number,
+        hu2.status_type AS supervisor_status,
+
+        -- principal fields
+        su1.user_name AS principal_user_name,
+        su1.nick_name AS principal_nick_name,
+        su1.email AS principal_email,
+        su1.phonenumber AS principal_phonenumber,
+        su1.sex AS principal_sex,
+        su1.avatar AS principal_avatar,
+        su1.status AS principal_status,
+
+        -- conManager fields
+        su2.user_name AS con_manager_user_name,
+        su2.nick_name AS con_manager_nick_name,
+        su2.email AS con_manager_email,
+        su2.phonenumber AS con_manager_phonenumber,
+        su2.sex AS con_manager_sex,
+        su2.avatar AS con_manager_avatar,
+        su2.status AS con_manager_status
+
+    from hq_projects hp
+    left join sys_user su1 on su1.user_id = hp.principal_id
+    left join sys_user su2 on su2.user_id = hp.con_manager_id
+    left join hq_units hu1 on hu1.id = hp.contractor_id
+    left join hq_units hu2 on hu2.id = hp.supervisor_id
+    <where>
+        <if test="pjtNumber != null and pjtNumber != ''"> and hp.pjt_number = #{pjtNumber}</if>
+        <if test="name != null and name != ''"> and hp.name like concat('%', #{name}, '%')</if>
+        <if test="pjtType != null"> and hp.pjt_type = #{pjtType}</if>
+        <if test="startDate != null"> and hp.start_date = #{startDate}</if>
+        <if test="expectedEndDate != null"> and hp.expected_end_date = #{expectedEndDate}</if>
+        <if test="actualEndDate != null"> and hp.actual_end_date = #{actualEndDate}</if>
+        <if test="status != null"> and hp.status = #{status}</if>
+        <if test="contractName != null and contractName != ''"> and hp.contract_name like concat('%', #{contractName}, '%')</if>
+        <if test="contractorId != null"> and hp.contractor_id = #{contractorId}</if>
+        <if test="supervisorId != null"> and hp.supervisor_id = #{supervisorId}</if>
+        <if test="budget != null"> and hp.budget = #{budget}</if>
+    </where>
+</select>
+
     
     <select id="selectHqProjectsById" parameterType="Long" resultMap="HqProjectsResult">
         <include refid="selectHqProjectsVo"/>
@@ -161,7 +296,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteHqProjectsByIds" parameterType="String">
-        delete from hq_projects where id in 
+        delete from hq_projects where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

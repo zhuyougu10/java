@@ -3,8 +3,11 @@ package lzpu.logistics.hq.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.domain.dto.BudgetDto;
 import lzpu.logistics.hq.domain.vo.IndexListVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,6 +33,7 @@ import lzpu.logistics.common.core.page.TableDataInfo;
  * @author lgt
  * @date 2024-11-20
  */
+@Api(tags = "项目信息管理")
 @RestController
 @RequestMapping("/hq/projects")
 public class HqProjectsController extends BaseController
@@ -40,9 +44,9 @@ public class HqProjectsController extends BaseController
     /**
      * 查询项目信息列表
      */
-//    @PreAuthorize("@ss.hasPermi('hq:projects:list')")
+    @ApiOperation(value = "查询项目信息列表")
     @GetMapping("/list")
-    public TableDataInfo list(HqProjects hqProjects)
+    public TableDataInfo list(@ApiParam(value = "项目信息查询条件") HqProjects hqProjects)
     {
         startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
@@ -52,10 +56,10 @@ public class HqProjectsController extends BaseController
     /**
      * 导出项目信息列表
      */
-//    @PreAuthorize("@ss.hasPermi('hq:projects:export')")
+    @ApiOperation(value = "导出项目信息列表")
     @Log(title = "项目信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, HqProjects hqProjects)
+    public void export(HttpServletResponse response, @ApiParam(value = "项目信息查询条件") HqProjects hqProjects)
     {
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         ExcelUtil<HqProjects> util = new ExcelUtil<HqProjects>(HqProjects.class);
@@ -65,9 +69,9 @@ public class HqProjectsController extends BaseController
     /**
      * 获取项目信息详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('hq:projects:query')")
+    @ApiOperation(value = "获取项目信息详细信息")
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
+    public AjaxResult getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id)
     {
         return success(hqProjectsService.selectHqProjectsById(id));
     }
@@ -75,21 +79,24 @@ public class HqProjectsController extends BaseController
     /**
      * 新增项目信息
      */
-//    @PreAuthorize("@ss.hasPermi('hq:projects:add')")
+    @ApiOperation(value = "新增项目信息")
     @Log(title = "项目信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody HqProjects hqProjects)
+    public AjaxResult add(@ApiParam(value = "项目信息DTO") @RequestBody BudgetDto budgetDto)
     {
+        HqProjects hqProjects = new HqProjects();
+        BeanUtils.copyBeanProp(hqProjects, budgetDto);
+
         return toAjax(hqProjectsService.insertHqProjects(hqProjects));
     }
 
     /**
      * 修改项目信息
      */
-//    @PreAuthorize("@ss.hasPermi('hq:projects:edit')")
+    @ApiOperation(value = "修改项目信息")
     @Log(title = "项目信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody HqProjects hqProjects)
+    public AjaxResult edit(@ApiParam(value = "项目信息") @RequestBody HqProjects hqProjects)
     {
         return toAjax(hqProjectsService.updateHqProjects(hqProjects));
     }
@@ -97,26 +104,26 @@ public class HqProjectsController extends BaseController
     /**
      * 删除项目信息
      */
-//    @PreAuthorize("@ss.hasPermi('hq:projects:remove')")
+    @ApiOperation(value = "删除项目信息")
     @Log(title = "项目信息", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@ApiParam(value = "项目ID数组", required = true) @PathVariable Long[] ids)
     {
         return toAjax(hqProjectsService.deleteHqProjectsByIds(ids));
     }
+
     /**
- * 首页显示列表
- */
-@GetMapping("/IndexList")
-@ApiOperation(value = "首页显示项目列表")
-public TableDataInfo IndexList() {
-    HqProjects hqProjects = new HqProjects();
-    hqProjects.setIsPkgPjt(0);
-    startPage();
-    List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
-    List<IndexListVo> listVos = BeanUtils.copyList(list, IndexListVo.class);
-    return getDataTable(listVos);
-}
-
-
+     * 首页显示列表
+     */
+    @ApiOperation(value = "首页显示项目列表")
+    @GetMapping("/IndexList")
+    public TableDataInfo IndexList()
+    {
+        HqProjects hqProjects = new HqProjects();
+        hqProjects.setIsPkgPjt(0);
+        startPage();
+        List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
+        List<IndexListVo> listVos = BeanUtils.copyList(list, IndexListVo.class);
+        return getDataTable(listVos);
+    }
 }
