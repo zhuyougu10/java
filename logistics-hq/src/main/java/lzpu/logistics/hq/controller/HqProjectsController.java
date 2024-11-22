@@ -7,8 +7,9 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lzpu.logistics.common.utils.bean.BeanUtils;
-import lzpu.logistics.hq.domain.dto.BudgetDto;
-import lzpu.logistics.hq.domain.vo.IndexListVo;
+import lzpu.logistics.hq.domain.dto.BudgetDTO;
+import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
+import lzpu.logistics.hq.domain.vo.IndexListVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,8 +47,10 @@ public class HqProjectsController extends BaseController
      */
     @ApiOperation(value = "查询项目信息列表")
     @GetMapping("/list")
-    public TableDataInfo list(@ApiParam(value = "项目信息查询条件") HqProjects hqProjects)
+    public TableDataInfo list(@ApiParam(value = "项目信息查询条件")HqProjectsQueryDTO hqProjectsQueryDTO)
     {
+        HqProjects hqProjects = new HqProjects();
+        BeanUtils.copyBeanProp(hqProjects,hqProjectsQueryDTO);
         startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         return getDataTable(list);
@@ -82,7 +85,7 @@ public class HqProjectsController extends BaseController
     @ApiOperation(value = "新增项目信息")
     @Log(title = "项目信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@ApiParam(value = "项目信息DTO") @RequestBody BudgetDto budgetDto)
+    public AjaxResult add(@ApiParam(value = "项目信息DTO") @RequestBody BudgetDTO budgetDto)
     {
         HqProjects hqProjects = new HqProjects();
         BeanUtils.copyBeanProp(hqProjects, budgetDto);
@@ -123,7 +126,7 @@ public class HqProjectsController extends BaseController
         hqProjects.setIsPkgPjt(0);
         startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
-        List<IndexListVo> listVos = BeanUtils.copyList(list, IndexListVo.class);
+        List<IndexListVO> listVos = BeanUtils.copyList(list, IndexListVO.class);
         return getDataTable(listVos);
     }
 }

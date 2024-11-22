@@ -6,7 +6,7 @@ import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.StringUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqUserUnit;
-import lzpu.logistics.hq.domain.vo.UserVo;
+import lzpu.logistics.hq.domain.vo.UserVO;
 import lzpu.logistics.hq.mapper.HqUserUnitMapper;
 import lzpu.logistics.hq.service.IHqUserService;
 import lzpu.logistics.system.service.ISysUserService;
@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -26,20 +25,20 @@ public class HqUserServiceImpl implements IHqUserService {
     private HqUserUnitMapper userUnitMapper;
 
     @Override
-    public List<UserVo> getUserList(UserVo userVo) {
+    public List<UserVO> getUserList(UserVO userVo) {
         SysUser sysUser = new SysUser();;
         BeanUtils.copyBeanProp(sysUser, userVo);
         PageUtils.startPage();
         List<SysUser> sysUsers = userService.selectUserList(sysUser);
-        List<UserVo> userVos = BeanUtils.copyList(sysUsers, UserVo.class);
-        for (UserVo vo : userVos) {
+        List<UserVO> userVos = BeanUtils.copyList(sysUsers, UserVO.class);
+        for (UserVO vo : userVos) {
             vo.setUnits(userUnitMapper.selectUserUnitList(vo.getUserId()));
         }
         return userVos;
     }
 
     @Override
-    public int addUser(UserVo userVo) {
+    public int addUser(UserVO userVo) {
         SysUser user = new SysUser();
         BeanUtils.copyBeanProp(user, userVo);
         user.setRoleIds(new Long[]{userVo.getRoleId()});
@@ -57,7 +56,7 @@ public class HqUserServiceImpl implements IHqUserService {
     }
 
     @Override
-    public int editUser(UserVo userVo) {
+    public int editUser(UserVO userVo) {
         SysUser user = new SysUser();
         BeanUtils.copyBeanProp(user, userVo);
         user.setRoleIds(new Long[]{userVo.getRoleId()});
@@ -78,7 +77,7 @@ public class HqUserServiceImpl implements IHqUserService {
     }
 
     @Override
-    public int resetPassword(UserVo userVo) {
+    public int resetPassword(UserVO userVo) {
         SysUser user = new SysUser();
         user.setUserId(userVo.getUserId());
         user.setPassword(SecurityUtils.encryptPassword(userVo.getPassword()));
@@ -110,7 +109,7 @@ public class HqUserServiceImpl implements IHqUserService {
         return userService.deleteUserByIds(userIds);
     }
 
-   private void relatedUnits(UserVo userVo, SysUser user) {
+   private void relatedUnits(UserVO userVo, SysUser user) {
     Long[] unitIds = userVo.getUnitIds();
     if (unitIds == null || unitIds.length == 0) {
         throw new IllegalArgumentException("单位ID列表不能为空");

@@ -11,7 +11,7 @@ import java.util.Date;
 
 @Data
 @ApiModel(description = "项目预算DTO")
-public class BudgetDto {
+public class BudgetDTO {
 
     /** 项目ID */
     @ApiModelProperty(value = "项目ID")

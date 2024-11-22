@@ -8,13 +8,12 @@ import lombok.EqualsAndHashCode;
 import lzpu.logistics.common.annotation.Excel;
 import lzpu.logistics.common.core.domain.BaseEntity;
 
-import java.math.BigDecimal;
 import java.util.Date;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
 @ApiModel(value = "IndexListVo", description = "项目列表视图对象")
-public class IndexListVo extends BaseEntity {
+public class IndexListVO extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /** 项目ID */

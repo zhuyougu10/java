@@ -1,18 +1,18 @@
 package lzpu.logistics.hq.service;
 
-import lzpu.logistics.hq.domain.vo.UserVo;
+import lzpu.logistics.hq.domain.vo.UserVO;
 
 import java.util.List;
 import java.util.Map;
 
 public interface IHqUserService {
-    List<UserVo> getUserList(UserVo userVo);
+    List<UserVO> getUserList(UserVO userVo);
 
-    int addUser(UserVo userVo);
+    int addUser(UserVO userVo);
 
-    int editUser(UserVo userVo);
+    int editUser(UserVO userVo);
 
-    int resetPassword(UserVo userVo);
+    int resetPassword(UserVO userVo);
 
     int changePassword(Map<String, Object> map, Long userId);
 

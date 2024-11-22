@@ -13,7 +13,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @ApiModel(description = "用户视图对象")
-public class UserVo extends BaseEntity {
+public class UserVO extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /** 用户ID */

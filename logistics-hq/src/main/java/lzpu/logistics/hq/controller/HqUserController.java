@@ -6,7 +6,7 @@ import io.swagger.annotations.ApiParam;
 import lzpu.logistics.common.core.controller.BaseController;
 import lzpu.logistics.common.core.domain.AjaxResult;
 import lzpu.logistics.common.core.page.TableDataInfo;
-import lzpu.logistics.hq.domain.vo.UserVo;
+import lzpu.logistics.hq.domain.vo.UserVO;
 import lzpu.logistics.hq.service.IHqUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,29 +26,29 @@ public class HqUserController extends BaseController {
     @GetMapping("/list")
     @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "获取用户列表", notes = "根据查询条件获取用户列表")
-    public TableDataInfo userList(@ApiParam(value = "用户查询条件") UserVo userVo) {
-        List<UserVo> userVos = hqUserService.getUserList(userVo);
+    public TableDataInfo userList(@ApiParam(value = "用户查询条件") UserVO userVo) {
+        List<UserVO> userVos = hqUserService.getUserList(userVo);
         return getDataTable(userVos);
     }
 
     @PostMapping
     @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "新增用户", notes = "新增一个用户")
-    public AjaxResult add(@ApiParam(value = "用户信息") @RequestBody UserVo userVo) {
+    public AjaxResult add(@ApiParam(value = "用户信息") @RequestBody UserVO userVo) {
         return toAjax(hqUserService.addUser(userVo));
     }
 
     @PutMapping
     @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "修改用户", notes = "修改一个用户的信息")
-    public AjaxResult edit(@ApiParam(value = "用户信息") @RequestBody UserVo userVo) {
+    public AjaxResult edit(@ApiParam(value = "用户信息") @RequestBody UserVO userVo) {
         return toAjax(hqUserService.editUser(userVo));
     }
 
     @PutMapping("/resetPwd")
     @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "重置用户密码", notes = "重置指定用户的密码")
-    public AjaxResult resetPwd(@ApiParam(value = "用户信息") @RequestBody UserVo userVo) {
+    public AjaxResult resetPwd(@ApiParam(value = "用户信息") @RequestBody UserVO userVo) {
         return toAjax(hqUserService.resetPassword(userVo));
     }
 
