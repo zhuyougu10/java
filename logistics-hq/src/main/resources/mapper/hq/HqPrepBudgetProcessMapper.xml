@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper">
+	
+	<resultMap type="HqPrepBudgetProcess" id="HqPrepBudgetProcessResult">
+		<result property="procId" column="proc_id"/>
+		<result property="pjtNumber" column="pjt_number"/>
+		<result property="procName" column="proc_name"/>
+		<result property="approvalDep" column="approval_dep"/>
+		<result property="approvalUserId" column="approval_user_id"/>
+		<result property="approvalAt" column="approval_at"/>
+		<result property="description" column="description"/>
+		<result property="isAgree" column="is_agree"/>
+		<result property="nextUserId" column="next_user_id"/>
+		<result property="nextProcId" column="next_proc_id"/>
+		<result property="lastProcId" column="last_proc_id"/>
+		<result property="attachList" column="attach_list"/>
+		<result property="pjtType" column="pjt_type"/>
+	</resultMap>
+	
+	<sql id="selectHqPrepBudgetProcessVo">
+		select proc_id,
+		       pjt_number,
+		       proc_name,
+		       approval_dep,
+		       approval_user_id,
+		       approval_at,
+		       description,
+		       is_agree,
+		       next_user_id,
+		       next_proc_id,
+		       last_proc_id,
+		       attach_list,
+		       pjt_type
+		from hq_prep_budget_process
+	</sql>
+	
+	<select id="selectHqPrepBudgetProcessList" parameterType="HqPrepBudgetProcess"
+	        resultMap="HqPrepBudgetProcessResult">
+		<include refid="selectHqPrepBudgetProcessVo"/>
+		<where>
+			<if test="pjtNumber != null  and pjtNumber != ''">and pjt_number = #{pjtNumber}</if>
+			<if test="procName != null ">and proc_name like concat('%', #{procName}, '%')</if>
+			<if test="approvalDep != null  and approvalDep != ''">and approval_dep = #{approvalDep}</if>
+			<if test="approvalUserId != null ">and approval_user_id = #{approvalUserId}</if>
+			<if test="approvalAt != null ">and approval_at = #{approvalAt}</if>
+			<if test="description != null  and description != ''">and description = #{description}</if>
+			<if test="isAgree != null ">and is_agree = #{isAgree}</if>
+			<if test="nextUserId != null ">and next_user_id = #{nextUserId}</if>
+			<if test="nextProcId != null ">and next_proc_id = #{nextProcId}</if>
+			<if test="lastProcId != null ">and last_proc_id = #{lastProcId}</if>
+			<if test="attachList != null  and attachList != ''">and attach_list = #{attachList}</if>
+			<if test="pjtType != null ">and pjt_type = #{pjtType}</if>
+		</where>
+	</select>
+	
+	<select id="selectHqPrepBudgetProcessByProcId" parameterType="Long" resultMap="HqPrepBudgetProcessResult">
+		<include refid="selectHqPrepBudgetProcessVo"/>
+		where proc_id = #{procId}
+	</select>
+	
+	<insert id="insertHqPrepBudgetProcess" parameterType="HqPrepBudgetProcess" useGeneratedKeys="true"
+	        keyProperty="procId">
+		insert into hq_prep_budget_process
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="pjtNumber != null">pjt_number,</if>
+			<if test="procName != null">proc_name,</if>
+			<if test="approvalDep != null">approval_dep,</if>
+			<if test="approvalUserId != null">approval_user_id,</if>
+			<if test="approvalAt != null">approval_at,</if>
+			<if test="description != null">description,</if>
+			<if test="isAgree != null">is_agree,</if>
+			<if test="nextUserId != null">next_user_id,</if>
+			<if test="nextProcId != null">next_proc_id,</if>
+			<if test="lastProcId != null">last_proc_id,</if>
+			<if test="attachList != null">attach_list,</if>
+			<if test="pjtType != null">pjt_type,</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="pjtNumber != null">#{pjtNumber},</if>
+			<if test="procName != null">#{procName},</if>
+			<if test="approvalDep != null">#{approvalDep},</if>
+			<if test="approvalUserId != null">#{approvalUserId},</if>
+			<if test="approvalAt != null">#{approvalAt},</if>
+			<if test="description != null">#{description},</if>
+			<if test="isAgree != null">#{isAgree},</if>
+			<if test="nextUserId != null">#{nextUserId},</if>
+			<if test="nextProcId != null">#{nextProcId},</if>
+			<if test="lastProcId != null">#{lastProcId},</if>
+			<if test="attachList != null">#{attachList},</if>
+			<if test="pjtType != null">#{pjtType},</if>
+		</trim>
+	</insert>
+	
+	<update id="updateHqPrepBudgetProcess" parameterType="HqPrepBudgetProcess">
+		update hq_prep_budget_process
+		<trim prefix="SET" suffixOverrides=",">
+			<if test="pjtNumber != null">pjt_number = #{pjtNumber},</if>
+			<if test="procName != null">proc_name = #{procName},</if>
+			<if test="approvalDep != null">approval_dep = #{approvalDep},</if>
+			<if test="approvalUserId != null">approval_user_id = #{approvalUserId},</if>
+			<if test="approvalAt != null">approval_at = #{approvalAt},</if>
+			<if test="description != null">description = #{description},</if>
+			<if test="isAgree != null">is_agree = #{isAgree},</if>
+			<if test="nextUserId != null">next_user_id = #{nextUserId},</if>
+			<if test="nextProcId != null">next_proc_id = #{nextProcId},</if>
+			<if test="lastProcId != null">last_proc_id = #{lastProcId},</if>
+			<if test="attachList != null">attach_list = #{attachList},</if>
+			<if test="pjtType != null">pjt_type = #{pjtType},</if>
+		</trim>
+		where proc_id = #{procId}
+	</update>
+	
+	<delete id="deleteHqPrepBudgetProcessByProcId" parameterType="Long">
+		delete
+		from hq_prep_budget_process
+		where proc_id = #{procId}
+	</delete>
+	
+	<delete id="deleteHqPrepBudgetProcessByProcIds" parameterType="String">
+		delete from hq_prep_budget_process where proc_id in
+		<foreach item="procId" collection="array" open="(" separator="," close=")">
+			#{procId}
+		</foreach>
+	</delete>
+</mapper>

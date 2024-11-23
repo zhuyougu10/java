@@ -1,7 +1,13 @@
 package lzpu.logistics.hq.service.impl;
 
 import java.util.List;
+
 import lzpu.logistics.common.utils.DateUtils;
+import lzpu.logistics.common.utils.SecurityUtils;
+import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
+import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
+import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
@@ -10,87 +16,92 @@ import lzpu.logistics.hq.service.IHqProjectsService;
 
 /**
  * 项目信息Service业务层处理
- * 
+ *
  * @author lgt
  * @date 2024-11-20
  */
 @Service
-public class HqProjectsServiceImpl implements IHqProjectsService 
-{
+public class HqProjectsServiceImpl implements IHqProjectsService {
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
+    @Autowired
+    private IHqPrepBudgetProcessService processService;
+
 
     /**
      * 查询项目信息
-     * 
+     *
      * @param id 项目信息主键
      * @return 项目信息
      */
     @Override
-    public HqProjects selectHqProjectsById(Long id)
-    {
+    public HqProjects selectHqProjectsById(Long id) {
         return hqProjectsMapper.selectHqProjectsById(id);
     }
 
     /**
      * 查询项目信息列表
-     * 
+     *
      * @param hqProjects 项目信息
      * @return 项目信息
      */
     @Override
-    public List<HqProjects> selectHqProjectsList(HqProjects hqProjects)
-    {
+    public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
 
     /**
      * 新增项目信息
-     * 
-     * @param hqProjects 项目信息
+     *
+     * @param addProjectsDTO 项目信息
      * @return 结果
      */
     @Override
-    public int insertHqProjects(HqProjects hqProjects)
-    {
+    public int insertHqProjects(AddProjectsDTO addProjectsDTO) {
+        HqProjects hqProjects = new HqProjects();
+        BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
+        hqProjects.setCreatedBy(SecurityUtils.getUserId());
         hqProjects.setCreateTime(DateUtils.getNowDate());
+        HqPrepBudgetProcess process = new HqPrepBudgetProcess();
+        process.setPjtNumber(hqProjects.getPjtNumber());
+        process.setNextUserId(addProjectsDTO.getNextUserId());
+        process.setLastProcId(-1L);
+        process.setPjtType(hqProjects.getPjtType());
+        processService.insertHqPrepBudgetProcess(process);
         return hqProjectsMapper.insertHqProjects(hqProjects);
     }
 
     /**
      * 修改项目信息
-     * 
+     *
      * @param hqProjects 项目信息
      * @return 结果
      */
     @Override
-    public int updateHqProjects(HqProjects hqProjects)
-    {
+    public int updateHqProjects(HqProjects hqProjects) {
         hqProjects.setUpdateTime(DateUtils.getNowDate());
         return hqProjectsMapper.updateHqProjects(hqProjects);
     }
 
     /**
      * 批量删除项目信息
-     * 
+     *
      * @param ids 需要删除的项目信息主键
      * @return 结果
      */
     @Override
-    public int deleteHqProjectsByIds(Long[] ids)
-    {
+    public int deleteHqProjectsByIds(Long[] ids) {
         return hqProjectsMapper.deleteHqProjectsByIds(ids);
     }
 
     /**
      * 删除项目信息信息
-     * 
+     *
      * @param id 项目信息主键
      * @return 结果
      */
     @Override
-    public int deleteHqProjectsById(Long id)
-    {
+    public int deleteHqProjectsById(Long id) {
         return hqProjectsMapper.deleteHqProjectsById(id);
     }
 }

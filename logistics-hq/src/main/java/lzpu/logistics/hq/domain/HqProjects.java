@@ -3,7 +3,9 @@ package lzpu.logistics.hq.domain;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lzpu.logistics.common.core.domain.entity.SysUser;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -23,9 +25,15 @@ import java.util.Date;
 @Setter
 @Getter
 @ApiModel(description = "项目信息对象")
+@AllArgsConstructor
+@NoArgsConstructor
 public class HqProjects extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
+
+    public HqProjects(String pjtNumber) {
+        this.pjtNumber = pjtNumber;
+    }
 
     /** 项目ID */
     @ApiModelProperty(value = "项目ID")
@@ -42,8 +50,8 @@ public class HqProjects extends BaseEntity
     private String name;
 
     /** 项目类型: 1-一般项目, 2-紧急项目，3-逾期项目 */
-    @Excel(name = "项目类型: 1-一般项目, 2-紧急项目，3-逾期项目")
-    @ApiModelProperty(value = "项目类型: 1-一般项目, 2-紧急项目, 3-逾期项目")
+    @Excel(name = "项目类型: 1-一般项目, 2-紧急项目")
+    @ApiModelProperty(value = "项目类型: 1-一般项目, 2-紧急项目")
     private Long pjtType;
 
     /** 开始日期 */
