@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lzpu.logistics.common.core.domain.entity.SysUser;
+import lzpu.logistics.hq.domain.vo.ProjectUserVo;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import lzpu.logistics.common.annotation.Excel;
@@ -119,7 +120,7 @@ public class HqProjects extends BaseEntity
     private Long principalId;
 
     @ApiModelProperty(value = "项目负责人对象")
-    private SysUser principal;
+    private ProjectUserVo principal;
 
     /** 施工经理id */
     @Excel(name = "施工经理id")
@@ -127,7 +128,7 @@ public class HqProjects extends BaseEntity
     private Long conManagerId;
 
     @ApiModelProperty(value = "施工经理对象")
-    private SysUser conManager;
+    private ProjectUserVo conManager;
 
     /** 施工经理电话 */
     @Excel(name = "施工经理电话")

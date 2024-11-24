@@ -65,7 +65,10 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         HqPrepBudgetProcess process = new HqPrepBudgetProcess();
         process.setPjtNumber(hqProjects.getPjtNumber());
         process.setNextUserId(addProjectsDTO.getNextUserId());
+        process.setApprovalUserId(addProjectsDTO.getPrincipalId());
         process.setLastProcId(-1L);
+        process.setApprover(0L);
+        process.setApprovalDep("后勤基建部");
         process.setPjtType(hqProjects.getPjtType());
         processService.insertHqPrepBudgetProcess(process);
         return hqProjectsMapper.insertHqProjects(hqProjects);

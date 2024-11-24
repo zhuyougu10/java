@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.mapper;
 
 import java.util.List;
+
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 
 /**
@@ -9,8 +10,7 @@ import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
  * @author lgt
  * @date 2024-11-23
  */
-public interface HqPrepBudgetProcessMapper
-{
+public interface HqPrepBudgetProcessMapper {
     /**
      * 查询编制预算审批过程
      *
@@ -58,6 +58,17 @@ public interface HqPrepBudgetProcessMapper
      * @return 结果
      */
     public int deleteHqPrepBudgetProcessByProcIds(Integer[] procIds);
+
+    /*
+     *   根据项目编号查询项目流程
+     * */
+    List<HqPrepBudgetProcess> selectProjectFlowWithUsers(String pjtNumber);
+
+    /*
+     *   根据项目编号查询待处理的流程
+     * */
+
+    HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber);
 
 
 }

@@ -31,12 +31,29 @@ public class HqPrepBudgetProcessController extends BaseController {
     @Autowired
     private IHqPrepBudgetProcessService hqPrepBudgetProcessService;
 
+    @ApiOperation(value = "根据项目编号查询未处理流程")
+    @GetMapping("/{pjtNumber}")
+    public AjaxResult selectAllByPjtNumber(@PathVariable String pjtNumber) {
+        return AjaxResult.success(hqPrepBudgetProcessService.selectAllByPjtNumber(pjtNumber));
+    }
 
-    @Log(title = "编制预算审批过程", businessType = BusinessType.UPDATE)
-    @ApiOperation(value = "审批")
+    @ApiOperation(value = "根据项目编号查询项目审批流程")
+    @GetMapping("/flow/{pjtNumber}")
+    public AjaxResult selectProjectFlowWithUsers(@PathVariable String pjtNumber) {
+        return AjaxResult.success(hqPrepBudgetProcessService.selectProjectFlowWithUsers(pjtNumber));
+    }
+
+    @ApiOperation(value = "审批流程")
     @PutMapping("/approval")
     public AjaxResult approval(@RequestBody ApprovalDTO approvalDTO) {
         return toAjax(hqPrepBudgetProcessService.approval(approvalDTO));
+    }
+
+
+    @PutMapping("/updateUserId")
+    @ApiOperation(value = "部门审批修改审批人")
+    public AjaxResult updateApprovalUserId(@RequestParam("procId") Long procId, @RequestParam("userId") Long approvalUserId) {
+        return toAjax(hqPrepBudgetProcessService.updateApprovalUserId(procId, approvalUserId));
     }
 
 

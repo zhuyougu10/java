@@ -6,7 +6,6 @@ import java.util.List;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
-import lzpu.logistics.hq.service.IHqProjectsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
@@ -25,6 +24,8 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     private HqPrepBudgetProcessMapper hqPrepBudgetProcessMapper;
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
+
+    private static final String DEPARTMENT = "后勤基建部";
 
     /**
      * 查询编制预算审批过程
@@ -93,6 +94,31 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     }
 
     @Override
+    public int updateApprovalUserId(Long procId, Long approvalUserId) {
+        HqPrepBudgetProcess process = hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessByProcId(procId);
+        if (process.getProcName() != 2) {
+            throw new RuntimeException("当前流程不是部门审批");
+        } else if (process.getIsAgree() != 0) {
+            throw new RuntimeException("当前流程已审批，请勿重复审批");
+        }
+        process.setApprovalUserId(approvalUserId);
+        return hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(process);
+    }
+
+    @Override
+    public List<HqPrepBudgetProcess> selectProjectFlowWithUsers(String pjtNumber) {
+        return hqPrepBudgetProcessMapper.selectProjectFlowWithUsers(pjtNumber);
+    }
+
+    @Override
+    public HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber) {
+        return hqPrepBudgetProcessMapper.selectAllByPjtNumber(pjtNumber);
+    }
+
+    /**
+     * 审批流程
+     */
+    @Override
     public int approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
@@ -113,6 +139,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         // 更新当前流程记录
         return hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(currentProcess);
     }
+
 
     /**
      * 查询当前流程记录
@@ -192,7 +219,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         } else if (currentProcess.getProcName() == 3) {
             configureProcessForThirdStage(currentProcess, projects, approvalDTO, nextProcess);
         } else if (currentProcess.getProcName() == 4) {
-            finalizeProject(projects);
+            finalizeProject(projects, nextProcess);
         }
 
         return nextProcess;
@@ -203,11 +230,13 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      */
     private void configureProcessForFirstStage(HqPrepBudgetProcess currentProcess, HqProjects projects, HqPrepBudgetProcess nextProcess) {
         if (currentProcess.getPjtType() == 1) { // 一般项目
-            nextProcess.setApprovalDep("施工方");
+            nextProcess.setApprover(1L);
+            nextProcess.setApprovalDep(projects.getContractor().getUnitName());
             nextProcess.setApprovalUserId(projects.getConManagerId());
         } else { // 其他项目
             nextProcess.setApprovalUserId(currentProcess.getNextUserId());
-            nextProcess.setApprovalDep("后勤基建部");
+            nextProcess.setApprover(0L);
+            nextProcess.setApprovalDep(DEPARTMENT);
         }
     }
 
@@ -215,7 +244,8 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 配置第二阶段流程
      */
     private void configureProcessForSecondStage(HqProjects projects, HqPrepBudgetProcess nextProcess) {
-        nextProcess.setApprovalDep("施工方");
+        nextProcess.setApprover(1L);
+        nextProcess.setApprovalDep(projects.getContractor().getUnitName());
         nextProcess.setApprovalUserId(projects.getConManagerId());
     }
 
@@ -227,14 +257,20 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
             throw new RuntimeException("附件或预算不能为空");
         }
         currentProcess.setAttachList(approvalDTO.getAttachList());
-        nextProcess.setApprovalDep("后勤基建部");
+        nextProcess.setApprover(0L);
+        nextProcess.setApprovalDep(DEPARTMENT);
         nextProcess.setApprovalUserId(projects.getPrincipalId());
     }
 
     /**
      * 完成项目并设置状态
      */
-    private void finalizeProject(HqProjects projects) {
+    private void finalizeProject(HqProjects projects, HqPrepBudgetProcess nextProcess) {
+        nextProcess.setApprover(0L);
+        nextProcess.setApprovalDep(DEPARTMENT);
+        nextProcess.setApprovalUserId(projects.getPrincipalId());
+        nextProcess.setIsAgree(1L);
+        nextProcess.setApprovalAt(new Date());
         projects.setStatus(2L); // 项目完成状态
         hqProjectsMapper.updateHqProjects(projects);
     }
@@ -321,7 +357,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         }
         return process;
     }
-
 
 
 }

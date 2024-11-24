@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lzpu.logistics.common.annotation.Excel;
 import lzpu.logistics.common.core.domain.BaseEntity;
+import lzpu.logistics.hq.domain.vo.ReviewerVO;
 
 /**
  * 编制预算审批过程对象 hq_prep_budget_process
@@ -36,6 +37,11 @@ public class HqPrepBudgetProcess extends BaseEntity {
     @Excel(name = "审批过程名", readConverterExp = "审批过程名（1:新增项目, 2:部门审批, 3:施工方上传预算, 4:部门审核, 5:事前审批)")
     private Long procName;
 
+    /**
+     * 审批方(0-学校，1-施工方)
+     */
+    @Excel(name = "审批方(0-学校，1-施工方)")
+    private Long approver;
     /**
      * 审批部门
      */
@@ -97,5 +103,7 @@ public class HqPrepBudgetProcess extends BaseEntity {
     @Excel(name = "项目类型: 1-一般项目, 2-紧急项目")
     private Long pjtType;
 
+    @Excel(name = "审批人信息")
+    private ReviewerVO reviewerVO;
 
 }

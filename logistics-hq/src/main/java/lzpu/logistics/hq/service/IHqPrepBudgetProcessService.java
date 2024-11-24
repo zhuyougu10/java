@@ -61,4 +61,10 @@ public interface IHqPrepBudgetProcessService {
     public int deleteHqPrepBudgetProcessByProcId(Integer procId);
 
     int approval(ApprovalDTO approvalDTO);
+
+    int updateApprovalUserId(Long procId, Long approvalUserId);
+
+    List<HqPrepBudgetProcess> selectProjectFlowWithUsers(String pjtNumber);
+
+    HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber);
 }

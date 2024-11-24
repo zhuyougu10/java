@@ -70,6 +70,6 @@ public class AddProjectsDTO {
     @ApiModelProperty(value = "开始日期", example = "2024-11-20 12:00:00")
     private Date startDate;
 
-    @ApiModelProperty(value = "下一环节处理人ID")
+    @ApiModelProperty(value = "第二环节处理人id")
     private Long nextUserId;
 }

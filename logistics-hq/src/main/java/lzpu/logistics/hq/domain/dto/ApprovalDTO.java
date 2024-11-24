@@ -19,9 +19,6 @@ public class ApprovalDTO {
     @ApiModelProperty(value = "审批描述")
     private String description;
 
-    @ApiModelProperty(value = "下一个审核人ID 只有新建项目的时候填")
-    private Long nextUserId;
-
     @Excel(name = "预算")
     @ApiModelProperty(value = "预算 只有施工方上传预算的时候需要填", example = "100000.00")
     private BigDecimal budget;
