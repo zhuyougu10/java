@@ -6,8 +6,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
 import java.util.Date;
 
 @Data
@@ -70,6 +68,10 @@ public class AddProjectsDTO {
     @ApiModelProperty(value = "开始日期", example = "2024-11-20 12:00:00")
     private Date startDate;
 
+    @ApiModelProperty(value = "校区")
+    private String schoolDistrict;
+
     @ApiModelProperty(value = "第二环节处理人id")
     private Long nextUserId;
+
 }
