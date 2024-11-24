@@ -77,11 +77,14 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     /**
      * 修改项目信息
      *
-     * @param hqProjects 项目信息
+     * @param addProjectsDTO 项目信息
      * @return 结果
      */
     @Override
-    public int updateHqProjects(HqProjects hqProjects) {
+    public int updateHqProjects(AddProjectsDTO addProjectsDTO) {
+        HqProjects hqProjects = new HqProjects();
+        BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
+        hqProjects.setUpdatedBy(SecurityUtils.getUserId());
         hqProjects.setUpdateTime(DateUtils.getNowDate());
         return hqProjectsMapper.updateHqProjects(hqProjects);
     }

@@ -39,10 +39,10 @@ public interface IHqProjectsService
     /**
      * 修改项目信息
      *
-     * @param hqProjects 项目信息
+     * @param addProjectsDTO 项目信息
      * @return 结果
      */
-    public int updateHqProjects(HqProjects hqProjects);
+    public int updateHqProjects(AddProjectsDTO addProjectsDTO);
 
     /**
      * 批量删除项目信息

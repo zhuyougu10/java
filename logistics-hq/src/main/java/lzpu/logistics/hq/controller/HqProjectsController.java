@@ -88,8 +88,8 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "修改项目信息")
     @Log(title = "项目信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@ApiParam(value = "项目信息") @RequestBody HqProjects hqProjects) {
-        return toAjax(hqProjectsService.updateHqProjects(hqProjects));
+    public AjaxResult edit(@ApiParam(value = "项目信息") @RequestBody AddProjectsDTO addProjectsDto) {
+        return toAjax(hqProjectsService.updateHqProjects(addProjectsDto));
     }
 
     /**
