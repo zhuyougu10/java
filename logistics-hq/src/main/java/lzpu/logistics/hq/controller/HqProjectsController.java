@@ -6,15 +6,12 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.common.utils.poi.ExcelUtil;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import lzpu.logistics.common.annotation.Log;
 import lzpu.logistics.common.core.controller.BaseController;
 import lzpu.logistics.common.core.domain.AjaxResult;
@@ -22,6 +19,8 @@ import lzpu.logistics.common.enums.BusinessType;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.service.IHqProjectsService;
 import lzpu.logistics.common.core.page.TableDataInfo;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 项目信息Controller
@@ -58,62 +57,57 @@ public class HqProjectsController extends BaseController {
     }
 
 
-//    /**
-//     * 导出项目信息列表
-//     */
-////    @ApiOperation(value = "导出项目信息列表")
-//    @Log(title = "项目信息", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export")
-//    public void export(HttpServletResponse response, @ApiParam(value = "项目信息查询条件") HqProjects hqProjects)
-//    {
-//        List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
-//        ExcelUtil<HqProjects> util = new ExcelUtil<HqProjects>(HqProjects.class);
-//        util.exportExcel(response, list, "项目信息数据");
-//    }
-//
-//    /**
-//     * 获取项目信息详细信息
-//     */
-//    @ApiOperation(value = "获取项目信息详细信息")
-//    @GetMapping(value = "/{id}")
-//    public AjaxResult getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id)
-//    {
-//        return success(hqProjectsService.selectHqProjectsById(id));
-//    }
+    /**
+     * 导出项目信息列表
+     */
+    @ApiOperation(value = "导出项目信息列表")
+    @Log(title = "项目信息", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, @ApiParam(value = "项目信息查询条件") HqProjects hqProjects) {
+        List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
+        ExcelUtil<HqProjects> util = new ExcelUtil<HqProjects>(HqProjects.class);
+        util.exportExcel(response, list, "项目信息数据");
+    }
+
+    /**
+     * 获取项目信息详细信息
+     */
+    @ApiOperation(value = "获取项目信息详细信息")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id) {
+        return success(hqProjectsService.selectHqProjectsById(id));
+    }
 
     /**
      * 新增项目信息
      */
 
-//    /**
-//     * 修改项目信息
-//     */
-//    @ApiOperation(value = "修改项目信息")
-//    @Log(title = "项目信息", businessType = BusinessType.UPDATE)
-//    @PutMapping
-//    public AjaxResult edit(@ApiParam(value = "项目信息") @RequestBody HqProjects hqProjects)
-//    {
-//        return toAjax(hqProjectsService.updateHqProjects(hqProjects));
-//    }
-//
-//    /**
-//     * 删除项目信息
-//     */
-//    @ApiOperation(value = "删除项目信息")
-//    @Log(title = "项目信息", businessType = BusinessType.DELETE)
-//    @DeleteMapping("/{ids}")
-//    public AjaxResult remove(@ApiParam(value = "项目ID数组", required = true) @PathVariable Long[] ids)
-//    {
-//        return toAjax(hqProjectsService.deleteHqProjectsByIds(ids));
-//    }
-//
+    /**
+     * 修改项目信息
+     */
+    @ApiOperation(value = "修改项目信息")
+    @Log(title = "项目信息", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@ApiParam(value = "项目信息") @RequestBody HqProjects hqProjects) {
+        return toAjax(hqProjectsService.updateHqProjects(hqProjects));
+    }
+
+    /**
+     * 删除项目信息
+     */
+    @ApiOperation(value = "删除项目信息")
+    @Log(title = "项目信息", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@ApiParam(value = "项目ID数组", required = true) @PathVariable Long[] ids) {
+        return toAjax(hqProjectsService.deleteHqProjectsByIds(ids));
+    }
+
     /**
      * 首页显示列表
      */
     @ApiOperation(value = "首页显示项目列表")
     @GetMapping("/IndexList")
-    public TableDataInfo IndexList()
-    {
+    public TableDataInfo IndexList() {
         HqProjects hqProjects = new HqProjects();
         hqProjects.setIsPkgPjt(0);
         startPage();
