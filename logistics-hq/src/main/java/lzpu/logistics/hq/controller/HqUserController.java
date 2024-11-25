@@ -6,6 +6,9 @@ import io.swagger.annotations.ApiParam;
 import lzpu.logistics.common.core.controller.BaseController;
 import lzpu.logistics.common.core.domain.AjaxResult;
 import lzpu.logistics.common.core.page.TableDataInfo;
+import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.domain.dto.DeptPostDTO;
+import lzpu.logistics.hq.domain.dto.UserDTO;
 import lzpu.logistics.hq.domain.vo.UserVO;
 import lzpu.logistics.hq.service.IHqUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,9 +29,10 @@ public class HqUserController extends BaseController {
     @GetMapping("/list")
     @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "获取用户列表", notes = "根据查询条件获取用户列表")
-    public TableDataInfo userList(@ApiParam(value = "用户查询条件") UserVO userVo) {
-        List<UserVO> userVos = hqUserService.getUserList(userVo);
-        return getDataTable(userVos);
+    public TableDataInfo userList(@ApiParam(value = "用户查询条件") UserDTO userDTO) {
+        UserVO userVo = new UserVO();
+        BeanUtils.copyBeanProp(userVo, userDTO);
+        return getDataTable(hqUserService.getUserList(userVo));
     }
 
     @PostMapping
@@ -53,7 +57,7 @@ public class HqUserController extends BaseController {
     }
 
     @PutMapping("/changePassword")
-    @ApiOperation(value = "修改当前用户密码",notes = "{\"oldPassword\": \"旧密码\", \"newPassword\": \"新密码\"}")
+    @ApiOperation(value = "修改当前用户密码", notes = "{\"oldPassword\": \"旧密码\", \"newPassword\": \"新密码\"}")
     public AjaxResult changePassword(@ApiParam(value = "{\"oldPassword\": \"旧密码\", \"newPassword\": \"新密码\"}") @RequestBody Map<String, Object> map) {
         return toAjax(hqUserService.changePassword(map, getUserId()));
     }
@@ -64,6 +68,25 @@ public class HqUserController extends BaseController {
     public AjaxResult remove(@ApiParam(value = "用户ID数组") @PathVariable Long[] userIds) {
         return toAjax(hqUserService.deleteUsers(userIds));
     }
+
+    @GetMapping("/deptOrPost")
+    @ApiOperation(value = "根据部门或岗位查询用户", notes = "根据部门或岗位查询用户")
+    public AjaxResult getUsersByDeptOrPost(DeptPostDTO deptPostDTO) {
+        return AjaxResult.success(hqUserService.getUsersByDeptOrPost(deptPostDTO));
+    }
+
+    @GetMapping("/allDept")
+    @ApiOperation(value = "获取所有部门", notes = "获取所有部门")
+    public AjaxResult getAllDeptHierarchy() {
+        return AjaxResult.success(hqUserService.getAllDeptHierarchy());
+    }
+
+    @GetMapping("/allPost")
+    @ApiOperation(value = "获取所有岗位", notes = "获取所有岗位")
+    public AjaxResult getAllPosts() {
+        return AjaxResult.success(hqUserService.getAllPosts());
+    }
+
 }
 
 

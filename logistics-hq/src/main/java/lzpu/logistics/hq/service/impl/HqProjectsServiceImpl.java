@@ -62,6 +62,10 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
         hqProjects.setCreatedBy(SecurityUtils.getUserId());
         hqProjects.setCreateTime(DateUtils.getNowDate());
+        hqProjects.setPjtNumber("GT" + System.currentTimeMillis());
+        if (addProjectsDTO.getSchoolDistrict().equals("社湾校区")) {
+            hqProjects.setPjtNumber("SW" + System.currentTimeMillis());
+        }
         HqPrepBudgetProcess process = new HqPrepBudgetProcess();
         process.setPjtNumber(hqProjects.getPjtNumber());
         process.setNextUserId(addProjectsDTO.getNextUserId());

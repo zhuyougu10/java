@@ -1,5 +1,8 @@
 package lzpu.logistics.hq.service;
 
+import lzpu.logistics.hq.domain.dto.DeptPostDTO;
+import lzpu.logistics.hq.domain.vo.DeptVO;
+import lzpu.logistics.hq.domain.vo.PostVO;
 import lzpu.logistics.hq.domain.vo.UserVO;
 
 import java.util.List;
@@ -17,5 +20,11 @@ public interface IHqUserService {
     int changePassword(Map<String, Object> map, Long userId);
 
     int deleteUsers(Long[] userIds);
+
+    List<UserVO> getUsersByDeptOrPost(DeptPostDTO deptPostDTO);
+
+    List<DeptVO> getAllDeptHierarchy();
+
+    List<PostVO> getAllPosts();
 }
 

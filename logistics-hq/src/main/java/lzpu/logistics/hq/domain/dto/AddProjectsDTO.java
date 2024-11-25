@@ -18,12 +18,6 @@ public class AddProjectsDTO {
     @ApiModelProperty(value = "项目ID")
     private Long id;
 
-    /**
-     * 项目编号
-     */
-    @Excel(name = "项目编号")
-    @ApiModelProperty(value = "项目编号")
-    private String pjtNumber;
 
     /**
      * 项目名称

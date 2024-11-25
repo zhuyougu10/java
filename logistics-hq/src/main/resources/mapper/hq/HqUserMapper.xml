@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqUserMapper">
+	
+	<resultMap id="UserDTOResultMap" type="lzpu.logistics.hq.domain.vo.UserVO">
+		<id property="userId" column="user_id"/>
+		<result property="userName" column="user_name"/>
+		<result property="nickName" column="nick_name"/>
+		<result property="phonenumber" column="phonenumber"/>
+	</resultMap>
+	<resultMap id="DeptVOResultMap" type="lzpu.logistics.hq.domain.vo.DeptVO">
+		<id property="deptId" column="dept_id"/>
+		<result property="parentId" column="parent_id"/>
+		<result property="deptName" column="dept_name"/>
+	</resultMap>
+	<resultMap id="PostResultMap" type="lzpu.logistics.hq.domain.vo.PostVO">
+		<id column="post_id" property="postId"/>
+		<result column="post_name" property="postName"/>
+	</resultMap>
+	
+	
+	<resultMap id="UserVOResultMap" type="lzpu.logistics.hq.domain.vo.UserVO">
+		<id column="user_id" property="userId"/>
+		<result column="user_name" property="userName"/>
+		<result column="nick_name" property="nickName"/>
+		<result column="phonenumber" property="phonenumber"/>
+		<!-- 其他基本字段的映射 -->
+		
+		<collection property="units" ofType="lzpu.logistics.hq.domain.HqUnits">
+			<id column="id" property="id"/>
+			<result column="unit_name" property="unitName"/>
+			<result column="address" property="address"/>
+			<result column="contact_person" property="contactPerson"/>
+			<result column="contact_phone" property="contactPhone"/>
+			<result column="contact_email" property="contactEmail"/>
+			<result column="license_url" property="licenseUrl"/>
+			<result column="license_number" property="licenseNumber"/>
+			<result column="status_type" property="statusType"/>
+			<result column="type" property="type"/>
+			<result column="create_time" property="createTime"/>
+			<result column="update_time" property="updateTime"/>
+		</collection>
+	</resultMap>
+	
+	<select id="selectUserList" resultMap="UserVOResultMap">
+		select
+		su.user_id,
+		su.user_name,
+		su.nick_name,
+		su.phonenumber,
+		su.email,
+		su.create_time,
+		su.update_time,
+		hu.id,
+		hu.unit_name,
+		hu.address,
+		hu.contact_person,
+		hu.contact_phone,
+		hu.contact_email,
+		hu.license_url,
+		hu.license_number,
+		hu.status_type,
+		hu.type,
+		hu.create_time,
+		hu.update_time
+		from
+		sys_user su
+		left join
+		hq_user_unit huu on su.user_id = huu.user_id
+		left join
+		hq_units hu on huu.unit_id = hu.id
+		<where>
+			<if test="unitId != null ">and huu.unit_id = #{unitId}</if>
+			<if test="userName != null and userName != ''">and su.user_name like concat('%', #{userName}, '%')</if>
+			<if test="nickName != null and nickName != ''">and su.nick_name like concat('%', #{nickName}, '%')</if>
+			<if test="phonenumber != null and phonenumber != ''">and su.phonenumber like
+				concat('%',#{phonenumber},'%')
+			</if>
+			and huu.unit_id is not null
+		</where>
+	</select>
+	
+	<select id="getUsersByDeptOrPost" resultMap="UserDTOResultMap">
+		SELECT
+		su.user_id,
+		su.user_name,
+		su.nick_name,
+		su.phonenumber
+		FROM
+		sys_user su
+		LEFT JOIN
+		sys_dept sd
+		ON
+		su.dept_id = sd.dept_id
+		LEFT JOIN
+		sys_user_post suph
+		ON
+		su.user_id = suph.user_id
+		<where>
+			<if test="deptId != null">
+				sd.dept_id = #{deptId}
+			</if>
+			<if test="postId != null">
+				suph.post_id = #{postId}
+			</if>
+		</where>
+	</select>
+	
+	<select id="getAllDeptHierarchy" resultMap="DeptVOResultMap">
+		WITH RECURSIVE DeptHierarchy AS (SELECT dept_id,
+		                                        parent_id,
+		                                        dept_name
+		                                 FROM sys_dept
+		                                 WHERE parent_id = 0 -- 根部门，假设根部门 parent_id 为 0
+		                                 UNION ALL
+		                                 SELECT sd.dept_id,
+		                                        sd.parent_id,
+		                                        sd.dept_name
+		                                 FROM sys_dept sd
+			                                      INNER JOIN
+		                                      DeptHierarchy dh
+		                                      ON
+			                                      sd.parent_id = dh.dept_id)
+		SELECT dept_id,
+		       parent_id,
+		       dept_name
+		FROM DeptHierarchy;
+	</select>
+	
+	
+	<select id="getAllPosts" resultMap="PostResultMap">
+		SELECT post_id,
+		       post_name
+		FROM sys_post
+		ORDER BY post_sort; -- 按创建时间排序
+	</select>
+
+
+</mapper>
