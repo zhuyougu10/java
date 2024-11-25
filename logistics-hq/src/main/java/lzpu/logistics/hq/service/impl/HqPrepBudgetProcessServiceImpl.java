@@ -27,71 +27,11 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
 
     private static final String DEPARTMENT = "后勤基建部";
 
-    /**
-     * 查询编制预算审批过程
-     *
-     * @param procId 编制预算审批过程主键
-     * @return 编制预算审批过程
-     */
-    @Override
-    public HqPrepBudgetProcess selectHqPrepBudgetProcessByProcId(Long procId) {
-        return hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessByProcId(procId);
-    }
-
-    /**
-     * 查询编制预算审批过程列表
-     *
-     * @param hqPrepBudgetProcess 编制预算审批过程
-     * @return 编制预算审批过程
-     */
-    @Override
-    public List<HqPrepBudgetProcess> selectHqPrepBudgetProcessList(HqPrepBudgetProcess hqPrepBudgetProcess) {
-        return hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessList(hqPrepBudgetProcess);
-    }
-
-    /**
-     * 新增编制预算审批过程
-     *
-     * @param hqPrepBudgetProcess 编制预算审批过程
-     * @return 结果
-     */
     @Override
     public int insertHqPrepBudgetProcess(HqPrepBudgetProcess hqPrepBudgetProcess) {
         return hqPrepBudgetProcessMapper.insertHqPrepBudgetProcess(hqPrepBudgetProcess);
     }
 
-    /**
-     * 修改编制预算审批过程
-     *
-     * @param hqPrepBudgetProcess 编制预算审批过程
-     * @return 结果
-     */
-    @Override
-    public int updateHqPrepBudgetProcess(HqPrepBudgetProcess hqPrepBudgetProcess) {
-        return hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(hqPrepBudgetProcess);
-    }
-
-    /**
-     * 批量删除编制预算审批过程
-     *
-     * @param procIds 需要删除的编制预算审批过程主键
-     * @return 结果
-     */
-    @Override
-    public int deleteHqPrepBudgetProcessByProcIds(Integer[] procIds) {
-        return hqPrepBudgetProcessMapper.deleteHqPrepBudgetProcessByProcIds(procIds);
-    }
-
-    /**
-     * 删除编制预算审批过程信息
-     *
-     * @param procId 编制预算审批过程主键
-     * @return 结果
-     */
-    @Override
-    public int deleteHqPrepBudgetProcessByProcId(Integer procId) {
-        return hqPrepBudgetProcessMapper.deleteHqPrepBudgetProcessByProcId(procId);
-    }
 
     @Override
     public int updateApprovalUserId(Long procId, Long approvalUserId) {

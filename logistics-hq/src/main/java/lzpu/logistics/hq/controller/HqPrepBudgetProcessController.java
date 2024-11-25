@@ -55,6 +55,6 @@ public class HqPrepBudgetProcessController extends BaseController {
     public AjaxResult updateApprovalUserId(@RequestParam("procId") Long procId, @RequestParam("userId") Long approvalUserId) {
         return toAjax(hqPrepBudgetProcessService.updateApprovalUserId(procId, approvalUserId));
     }
-
+    
 
 }

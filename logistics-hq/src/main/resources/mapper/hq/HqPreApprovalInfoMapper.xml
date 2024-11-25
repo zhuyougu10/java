@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper">
+    
+    <resultMap type="HqPreApprovalInfo" id="HqPreApprovalInfoResult">
+        <result property="preApprId"    column="pre_appr_id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+        <result property="status"    column="status"    />
+        <result property="preApprAttach"    column="pre_appr_attach"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="pjtPrice"    column="pjt_price"    />
+        <result property="approvalUserId"    column="approval_user_id"    />
+    </resultMap>
+
+    <sql id="selectHqPreApprovalInfoVo">
+        select pre_appr_id, pjt_number, status, pre_appr_attach, start_time, end_time, pjt_price, approval_user_id from hq_pre_approval_info
+    </sql>
+
+    <select id="selectHqPreApprovalInfoList" parameterType="HqPreApprovalInfo" resultMap="HqPreApprovalInfoResult">
+        <include refid="selectHqPreApprovalInfoVo"/>
+        <where>
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="preApprAttach != null  and preApprAttach != ''"> and pre_appr_attach = #{preApprAttach}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="pjtPrice != null "> and pjt_price = #{pjtPrice}</if>
+            <if test="approvalUserId != null "> and approval_user_id = #{approvalUserId}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqPreApprovalInfoByPreApprId" parameterType="Long" resultMap="HqPreApprovalInfoResult">
+        <include refid="selectHqPreApprovalInfoVo"/>
+        where pre_appr_id = #{preApprId}
+    </select>
+
+    <insert id="insertHqPreApprovalInfo" parameterType="HqPreApprovalInfo" useGeneratedKeys="true" keyProperty="preApprId">
+        insert into hq_pre_approval_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null">pjt_number,</if>
+            <if test="status != null">status,</if>
+            <if test="preApprAttach != null">pre_appr_attach,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="pjtPrice != null">pjt_price,</if>
+            <if test="approvalUserId != null">approval_user_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null">#{pjtNumber},</if>
+            <if test="status != null">#{status},</if>
+            <if test="preApprAttach != null">#{preApprAttach},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="pjtPrice != null">#{pjtPrice},</if>
+            <if test="approvalUserId != null">#{approvalUserId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqPreApprovalInfo" parameterType="HqPreApprovalInfo">
+        update hq_pre_approval_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pjtNumber != null">pjt_number = #{pjtNumber},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="preApprAttach != null">pre_appr_attach = #{preApprAttach},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="pjtPrice != null">pjt_price = #{pjtPrice},</if>
+            <if test="approvalUserId != null">approval_user_id = #{approvalUserId},</if>
+        </trim>
+        where pre_appr_id = #{preApprId}
+    </update>
+
+    <delete id="deleteHqPreApprovalInfoByPreApprId" parameterType="Long">
+        delete from hq_pre_approval_info where pre_appr_id = #{preApprId}
+    </delete>
+
+    <delete id="deleteHqPreApprovalInfoByPreApprIds" parameterType="String">
+        delete from hq_pre_approval_info where pre_appr_id in
+        <foreach item="preApprId" collection="array" open="(" separator="," close=")">
+            #{preApprId}
+        </foreach>
+    </delete>
+	<select id="selectOneByPjtNumber" resultMap="HqPreApprovalInfoResult">
+		<include refid="selectHqPreApprovalInfoVo"/>
+		where
+		pjt_number = #{pjtNumber,jdbcType=VARCHAR}
+	</select>
+</mapper>

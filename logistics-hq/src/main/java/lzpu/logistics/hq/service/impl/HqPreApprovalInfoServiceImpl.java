@@ -1,0 +1,96 @@
+package lzpu.logistics.hq.service.impl;
+
+import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.mapper.HqProjectsMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper;
+import lzpu.logistics.hq.domain.HqPreApprovalInfo;
+import lzpu.logistics.hq.service.IHqPreApprovalInfoService;
+
+/**
+ * 事前审批信息Service业务层处理
+ *
+ * @author lgt
+ * @date 2024-11-26
+ */
+@Service
+public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
+    @Autowired
+    private HqPreApprovalInfoMapper hqPreApprovalInfoMapper;
+
+    @Autowired
+    private HqProjectsMapper projectsMapper;
+
+    @Override
+    public HqPreApprovalInfo selectOneByPjtNumber(String pjtNumber) {
+        return hqPreApprovalInfoMapper.selectOneByPjtNumber(pjtNumber);
+    }
+
+    @Override
+    public int preApproval(HqPreApprovalInfo hqPreApprovalInfo) {
+        validateSubmitStatus(hqPreApprovalInfo.getSubmit());
+
+        HqProjects hqProjects = getProjectForApproval(hqPreApprovalInfo.getPjtNumber());
+
+        updateProjectStatus(hqProjects, hqPreApprovalInfo.getSubmit());
+
+        return saveOrUpdatePreApprovalInfo(hqPreApprovalInfo);
+    }
+
+    /**
+     * 验证提交状态是否合法。
+     *
+     * @param submit 提交状态
+     */
+    private void validateSubmitStatus(Long submit) {
+        if (submit == null || submit < -1 || submit > 1) {
+            throw new IllegalArgumentException("提交状态错误");
+        }
+    }
+
+    /**
+     * 获取符合审批条件的项目。
+     *
+     * @param pjtNumber 项目编号
+     * @return 符合条件的项目
+     */
+    private HqProjects getProjectForApproval(String pjtNumber) {
+        return projectsMapper.selectHqProjectsList(new HqProjects() {
+                    {
+                        setPjtNumber(pjtNumber);
+                        setStatus(2L);
+                    }
+                }).stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("项目不存在或者不处于此流程"));
+    }
+
+    /**
+     * 更新项目状态。
+     *
+     * @param hqProjects 项目实体
+     * @param submit     提交状态
+     */
+    private void updateProjectStatus(HqProjects hqProjects, Long submit) {
+        if (submit == -1) {
+            hqProjects.setStatus(-1L);
+        } else if (submit == 1) {
+            hqProjects.setStatus(3L);
+        }
+        projectsMapper.updateHqProjects(hqProjects);
+    }
+
+    /**
+     * 新增或更新事前审批信息。
+     *
+     * @param hqPreApprovalInfo 事前审批信息实体
+     * @return 操作影响的行数
+     */
+    private int saveOrUpdatePreApprovalInfo(HqPreApprovalInfo hqPreApprovalInfo) {
+        if (hqPreApprovalInfo.getPreApprId() != null) {
+            return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(hqPreApprovalInfo);
+        }
+        return hqPreApprovalInfoMapper.insertHqPreApprovalInfo(hqPreApprovalInfo);
+    }
+}
