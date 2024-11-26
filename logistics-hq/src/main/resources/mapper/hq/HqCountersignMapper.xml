@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqCountersignMapper">
+    
+    <resultMap type="HqCountersign" id="HqCountersignResult">
+        <result property="id"    column="id"    />
+        <result property="processStatus"    column="process_status"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="finishTime"    column="finish_time"    />
+        <result property="countersignUrl"    column="countersign_url"    />
+        <result property="contractUrl"    column="contract_url"    />
+        <result property="operatorOrg"    column="operator_org"    />
+        <result property="approvalUserId"    column="approval_user_id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+    </resultMap>
+
+    <sql id="selectHqCountersignVo">
+        select id, process_status, start_time, finish_time, countersign_url, contract_url, operator_org, approval_user_id, pjt_number from hq_countersign
+    </sql>
+
+    <select id="selectHqCountersignList" parameterType="HqCountersign" resultMap="HqCountersignResult">
+        <include refid="selectHqCountersignVo"/>
+        <where>  
+            <if test="processStatus != null "> and process_status = #{processStatus}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="finishTime != null "> and finish_time = #{finishTime}</if>
+            <if test="countersignUrl != null  and countersignUrl != ''"> and countersign_url = #{countersignUrl}</if>
+            <if test="contractUrl != null  and contractUrl != ''"> and contract_url = #{contractUrl}</if>
+            <if test="operatorOrg != null "> and operator_org = #{operatorOrg}</if>
+            <if test="approvalUserId != null "> and approval_user_id = #{approvalUserId}</if>
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqCountersignById" parameterType="Long" resultMap="HqCountersignResult">
+        <include refid="selectHqCountersignVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqCountersign" parameterType="HqCountersign" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_countersign
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="processStatus != null">process_status,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="finishTime != null">finish_time,</if>
+            <if test="countersignUrl != null">countersign_url,</if>
+            <if test="contractUrl != null">contract_url,</if>
+            <if test="operatorOrg != null">operator_org,</if>
+            <if test="approvalUserId != null">approval_user_id,</if>
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="processStatus != null">#{processStatus},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="finishTime != null">#{finishTime},</if>
+            <if test="countersignUrl != null">#{countersignUrl},</if>
+            <if test="contractUrl != null">#{contractUrl},</if>
+            <if test="operatorOrg != null">#{operatorOrg},</if>
+            <if test="approvalUserId != null">#{approvalUserId},</if>
+            <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqCountersign" parameterType="HqCountersign">
+        update hq_countersign
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="processStatus != null">process_status = #{processStatus},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="finishTime != null">finish_time = #{finishTime},</if>
+            <if test="countersignUrl != null">countersign_url = #{countersignUrl},</if>
+            <if test="contractUrl != null">contract_url = #{contractUrl},</if>
+            <if test="operatorOrg != null">operator_org = #{operatorOrg},</if>
+            <if test="approvalUserId != null">approval_user_id = #{approvalUserId},</if>
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqCountersignById" parameterType="Long">
+        delete from hq_countersign where id = #{id}
+    </delete>
+
+    <delete id="deleteHqCountersignByIds" parameterType="String">
+        delete from hq_countersign where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

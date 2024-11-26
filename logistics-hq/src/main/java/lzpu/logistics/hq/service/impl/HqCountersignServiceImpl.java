@@ -1,0 +1,138 @@
+package lzpu.logistics.hq.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import lzpu.logistics.common.core.redis.RedisCache;
+import lzpu.logistics.common.utils.SecurityUtils;
+import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.dto.SignDTO;
+import lzpu.logistics.hq.domain.dto.StartDTO;
+import lzpu.logistics.hq.mapper.HqProjectsMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import lzpu.logistics.hq.mapper.HqCountersignMapper;
+import lzpu.logistics.hq.domain.HqCountersign;
+import lzpu.logistics.hq.service.IHqCountersignService;
+
+/**
+ * 合同会签信息Service业务层处理
+ *
+ * @author lgt
+ * @date 2024-11-26
+ */
+@Service
+public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, HqCountersign> implements IHqCountersignService {
+    @Autowired
+    private HqCountersignMapper hqCountersignMapper;
+    @Autowired
+    private HqProjectsMapper hqProjectsMapper;
+    @Autowired
+    private RedisCache redisCache;
+
+    /**
+     * 查询合同会签信息
+     *
+     * @param id 合同会签信息主键
+     * @return 合同会签信息
+     */
+    @Override
+    public HqCountersign selectHqCountersignById(Long id) {
+        return hqCountersignMapper.selectHqCountersignById(id);
+    }
+
+    /**
+     * 查询合同会签信息列表
+     *
+     * @param hqCountersign 合同会签信息
+     * @return 合同会签信息
+     */
+    @Override
+    public List<HqCountersign> selectHqCountersignList(HqCountersign hqCountersign) {
+        return hqCountersignMapper.selectHqCountersignList(hqCountersign);
+    }
+
+
+    @Override
+    public int parallel(SignDTO signDTO) {
+        HqCountersign countersign = getById(signDTO.getId());
+
+        if (countersign != null && countersign.getProcessStatus() == 1L && signDTO.getCountersignUrl() != null) {
+            countersign.setProcessStatus(2L);
+        }
+        BeanUtils.copyBeanProp(countersign, signDTO);
+        return baseMapper.updateById(countersign);
+    }
+
+    @Override
+    public int start(StartDTO startDTO) {
+        // 查询项目，校验项目是否存在以及状态是否合法
+        HqProjects projects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+            setPjtNumber(startDTO.getPjtNumber());
+            setStatus(3L);
+        }}).stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
+
+        // 查询会签信息，校验合同签订状态
+        HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>()
+                .eq(HqCountersign::getPjtNumber, startDTO.getPjtNumber())
+                .eq(HqCountersign::getProcessStatus, 2L)
+                .isNotNull(HqCountersign::getContractUrl));
+        if (countersign == null) {
+            throw new RuntimeException("请先完成合同签订");
+        }
+
+        // 如果项目中监督员信息未设置，则进行设置
+        if (projects.getSupervisorUserId() == null || projects.getSupervisorId() == null) {
+            projects.setSupervisorUserId(startDTO.getSupervisorUserId());
+            projects.setSupervisorId(startDTO.getSupervisorId());
+            hqProjectsMapper.updateHqProjects(projects);
+        }
+
+        // 获取当前用户ID
+        Long userId = SecurityUtils.getUserId();
+        String cacheKey = resolveCacheKey(userId, startDTO.getPjtNumber(), projects);
+
+        if (cacheKey != null) {
+            redisCache.setCacheObject(cacheKey, userId);
+        }
+
+        // 校验所有角色是否已经完成会签
+        if (isCountersignComplete(startDTO.getPjtNumber())) {
+            countersign.setProcessStatus(3L);
+            projects.setStatus(4L);
+            hqProjectsMapper.updateHqProjects(projects);
+        }
+
+        // 更新会签记录
+        return baseMapper.updateById(countersign);
+    }
+
+    /**
+     * 根据用户角色解析缓存键
+     */
+    private String resolveCacheKey(Long userId, String projectNumber, HqProjects projects) {
+        if (userId.equals(projects.getPrincipalId())) {
+            return "countersign:principal:" + projectNumber;
+        } else if (userId.equals(projects.getSupervisorUserId())) {
+            return "countersign:supervisor:" + projectNumber;
+        } else if (userId.equals(projects.getConManagerId())) {
+            return "countersign:conManager:" + projectNumber;
+        }
+        return null;
+    }
+
+    /**
+     * 校验是否完成会签
+     */
+    private boolean isCountersignComplete(String projectNumber) {
+        return redisCache.getCacheObject("countersign:principal:" + projectNumber) != null
+                && redisCache.getCacheObject("countersign:supervisor:" + projectNumber) != null
+                && redisCache.getCacheObject("countersign:conManager:" + projectNumber) != null;
+    }
+
+}
