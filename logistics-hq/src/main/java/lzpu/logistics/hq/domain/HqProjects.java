@@ -168,6 +168,10 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "施工经理电话")
     private String conManagerPhone;
 
+    @ApiModelProperty(value = "监理经理id")
+    private Long supervisorUserId;
+
+
     /**
      * 是否打包项目 0-否，1-是
      */

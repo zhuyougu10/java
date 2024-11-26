@@ -1,4 +1,4 @@
-   package lzpu.logistics.hq.controller;
+   package lzpu.logistics.hq.controller.system;
 
    import io.swagger.annotations.Api;
    import io.swagger.annotations.ApiOperation;

@@ -1,6 +1,8 @@
 package lzpu.logistics.hq.service.impl;
 
+import lzpu.logistics.hq.domain.HqCountersign;
 import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.mapper.HqCountersignMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,8 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
 
     @Autowired
     private HqProjectsMapper projectsMapper;
+    @Autowired
+    private HqCountersignMapper hqCountersignMapper;
 
     @Override
     public HqPreApprovalInfo selectOneByPjtNumber(String pjtNumber) {
@@ -35,7 +39,7 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
 
         updateProjectStatus(hqProjects, hqPreApprovalInfo.getSubmit());
 
-        return saveOrUpdatePreApprovalInfo(hqPreApprovalInfo);
+        return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(hqPreApprovalInfo);
     }
 
     /**
@@ -77,20 +81,14 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
             hqProjects.setStatus(-1L);
         } else if (submit == 1) {
             hqProjects.setStatus(3L);
+            hqCountersignMapper.insert(new HqCountersign() {{
+                setPjtNumber(hqProjects.getPjtNumber());
+                setProcessStatus(1L);
+                setOperatorOrg(0L);
+                setApprovalUserId(hqProjects.getPrincipalId());
+            }});
         }
         projectsMapper.updateHqProjects(hqProjects);
     }
 
-    /**
-     * 新增或更新事前审批信息。
-     *
-     * @param hqPreApprovalInfo 事前审批信息实体
-     * @return 操作影响的行数
-     */
-    private int saveOrUpdatePreApprovalInfo(HqPreApprovalInfo hqPreApprovalInfo) {
-        if (hqPreApprovalInfo.getPreApprId() != null) {
-            return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(hqPreApprovalInfo);
-        }
-        return hqPreApprovalInfoMapper.insertHqPreApprovalInfo(hqPreApprovalInfo);
-    }
 }

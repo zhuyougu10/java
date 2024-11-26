@@ -8,10 +8,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import lzpu.logistics.common.annotation.Excel;
-import lzpu.logistics.common.core.domain.BaseEntity;
 
 /**
  * 事前审批信息对象 hq_pre_approval_info
@@ -28,7 +25,7 @@ public class HqPreApprovalInfo implements Serializable {
     /**
      * 事前审批id
      */
-    @ApiModelProperty(value = "事前审批id")
+    @ApiModelProperty(value = "事前审批id 不传id为新增，传入id为修改")
     private Long preApprId;
 
     /**
@@ -55,7 +52,7 @@ public class HqPreApprovalInfo implements Serializable {
     /**
      * 审批流程开始时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "审批流程开始时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "审批流程开始时间", example = "2024-11-26")
     private Date startTime;
@@ -63,7 +60,7 @@ public class HqPreApprovalInfo implements Serializable {
     /**
      * 审批流程完成时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "审批流程完成时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "审批流程完成时间", example = "2024-11-26")
     private Date endTime;

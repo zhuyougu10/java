@@ -3,8 +3,10 @@ package lzpu.logistics.hq.service.impl;
 import java.util.Date;
 import java.util.List;
 
+import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
+import lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,8 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     private HqPrepBudgetProcessMapper hqPrepBudgetProcessMapper;
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
+    @Autowired
+    private HqPreApprovalInfoMapper hqPreApprovalInfoMapper;
 
     private static final String DEPARTMENT = "后勤基建部";
 
@@ -211,7 +215,13 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         nextProcess.setApprovalUserId(projects.getPrincipalId());
         nextProcess.setIsAgree(1L);
         nextProcess.setApprovalAt(new Date());
-        projects.setStatus(2L); // 项目完成状态
+        projects.setStatus(2L);
+
+        hqPreApprovalInfoMapper.insertHqPreApprovalInfo(new HqPreApprovalInfo() {{
+            setPjtNumber(projects.getPjtNumber());
+            setApprovalUserId(projects.getPrincipalId());
+        }});
+
         hqProjectsMapper.updateHqProjects(projects);
     }
 
