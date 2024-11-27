@@ -7,6 +7,8 @@ import lombok.Data;
 @Data
 @ApiModel(description = "项目查询条件DTO")
 public class HqProjectsQueryDTO {
+    @ApiModelProperty(value = "校区", example = "官塘校区")
+    private String schoolDistrict;
 
     @ApiModelProperty(value = "项目编号", example = "PJT001")
     private String pjtNumber; // 项目编号
