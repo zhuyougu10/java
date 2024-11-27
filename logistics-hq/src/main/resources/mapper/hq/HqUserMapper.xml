@@ -26,6 +26,8 @@
 		<result column="user_name" property="userName"/>
 		<result column="nick_name" property="nickName"/>
 		<result column="phonenumber" property="phonenumber"/>
+		<result column="status" property="status"/>
+		<result column="create_time" property="createTime"/>
 		<!-- 其他基本字段的映射 -->
 		
 		<collection property="units" ofType="lzpu.logistics.hq.domain.HqUnits">
@@ -51,6 +53,7 @@
 		su.nick_name,
 		su.phonenumber,
 		su.email,
+		su.status,
 		su.create_time,
 		su.update_time,
 		hu.id,

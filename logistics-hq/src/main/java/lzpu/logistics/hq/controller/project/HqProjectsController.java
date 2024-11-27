@@ -112,6 +112,7 @@ public class HqProjectsController extends BaseController {
         startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         List<IndexListVO> listVos = BeanUtils.copyList(list, IndexListVO.class);
+        // todo 等超时捋清楚之后再修改完成状态
         return getDataTable(listVos);
     }
 }

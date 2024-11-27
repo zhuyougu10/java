@@ -75,9 +75,10 @@ public class BaseController {
     @SuppressWarnings({"rawtypes", "unchecked"})
     protected <T> TableDataInfo<T> getDataTable(List<T> list) {
         TableDataInfo rspData = new TableDataInfo();
-        rspData.setCode(200);
-        rspData.setRows(list);
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setMsg("查询成功");
         rspData.setTotal(new PageInfo(list).getTotal());
+        rspData.setRows(list);
         return rspData;
     }
 
