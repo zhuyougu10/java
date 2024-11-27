@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import lzpu.logistics.common.annotation.Log;
 import lzpu.logistics.common.core.controller.BaseController;
-import lzpu.logistics.common.core.domain.AjaxResult;
+import lzpu.logistics.common.core.domain.R;
 import lzpu.logistics.common.enums.BusinessType;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.service.IHqProjectsService;
@@ -40,7 +40,7 @@ public class HqProjectsController extends BaseController {
      */
     @ApiOperation(value = "查询项目信息列表")
     @GetMapping("/list")
-    public TableDataInfo list(@ApiParam(value = "项目信息查询条件") HqProjectsQueryDTO hqProjectsQueryDTO) {
+    public TableDataInfo<HqProjects> list(@ApiParam(value = "项目信息查询条件") HqProjectsQueryDTO hqProjectsQueryDTO) {
 
         HqProjects hqProjects = new HqProjects();
         BeanUtils.copyBeanProp(hqProjects, hqProjectsQueryDTO);
@@ -52,8 +52,8 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "编制预算新增项目")
     @Log(title = "项目信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
-        return toAjax(hqProjectsService.insertHqProjects(addProjectsDto));
+    public R add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
+        return R.toAjax(hqProjectsService.insertHqProjects(addProjectsDto));
     }
 
 
@@ -74,8 +74,8 @@ public class HqProjectsController extends BaseController {
      */
     @ApiOperation(value = "获取项目信息详细信息")
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id) {
-        return success(hqProjectsService.selectHqProjectsById(id));
+    public R getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id) {
+        return R.ok(hqProjectsService.selectHqProjectsById(id));
     }
 
     /**
@@ -88,8 +88,8 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "修改项目信息")
     @Log(title = "项目信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@ApiParam(value = "项目信息") @RequestBody AddProjectsDTO addProjectsDto) {
-        return toAjax(hqProjectsService.updateHqProjects(addProjectsDto));
+    public R edit(@ApiParam(value = "项目信息") @RequestBody AddProjectsDTO addProjectsDto) {
+        return R.toAjax(hqProjectsService.updateHqProjects(addProjectsDto));
     }
 
     /**
@@ -98,8 +98,8 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "删除项目信息")
     @Log(title = "项目信息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
-    public AjaxResult remove(@ApiParam(value = "项目ID数组", required = true) @PathVariable Long[] ids) {
-        return toAjax(hqProjectsService.deleteHqProjectsByIds(ids));
+    public R remove(@ApiParam(value = "项目ID数组", required = true) @PathVariable Long[] ids) {
+        return R.toAjax(hqProjectsService.deleteHqProjectsByIds(ids));
     }
 
     /**
@@ -107,7 +107,7 @@ public class HqProjectsController extends BaseController {
      */
     @ApiOperation(value = "首页显示项目列表")
     @GetMapping("/IndexList")
-    public TableDataInfo IndexList() {
+    public TableDataInfo<IndexListVO> IndexList() {
         HqProjects hqProjects = new HqProjects();
         hqProjects.setIsPkgPjt(0);
         startPage();

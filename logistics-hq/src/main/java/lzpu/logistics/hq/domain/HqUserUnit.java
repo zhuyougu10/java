@@ -15,22 +15,28 @@ import lzpu.logistics.common.core.domain.BaseEntity;
  */
 @Setter
 @Getter
-public class HqUserUnit extends BaseEntity
-{
+public class HqUserUnit extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** $column.columnComment */
+    /**
+     * $column.columnComment
+     */
     private Long id;
 
-    /** 用户id */
+    /**
+     * 用户id
+     */
     @Excel(name = "用户id")
     private Long userId;
 
-    /** 单位id */
+    /**
+     * 单位id
+     */
     @Excel(name = "单位id")
     private Long unitId;
 
-    public HqUserUnit() {}
+    public HqUserUnit() {
+    }
 
     public HqUserUnit(Long userId, Long unitId) {
         super();
@@ -38,10 +44,10 @@ public class HqUserUnit extends BaseEntity
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("userId", getUserId())
-            .append("unitId", getUnitId())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("id", getId())
+                .append("userId", getUserId())
+                .append("unitId", getUnitId())
+                .toString();
     }
 }

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import lzpu.logistics.common.core.controller.BaseController;
-import lzpu.logistics.common.core.domain.AjaxResult;
+import lzpu.logistics.common.core.domain.R;
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.service.IHqPreApprovalInfoService;
 
@@ -28,15 +28,15 @@ public class HqPreApprovalInfoController extends BaseController {
 
     @ApiOperation(value = "根据项目编号查询事前审批信息")
     @GetMapping("/{pjtNumber}")
-    public AjaxResult selectOneByPjtNumber(@PathVariable String pjtNumber) {
-        return AjaxResult.success(hqPreApprovalInfoService.selectOneByPjtNumber(pjtNumber));
+    public R<HqPreApprovalInfo> selectOneByPjtNumber(@PathVariable String pjtNumber) {
+        return R.ok(hqPreApprovalInfoService.selectOneByPjtNumber(pjtNumber));
 
     }
 
     @ApiOperation(value = "事前审批")
     @PostMapping("/preApproval")
-    public AjaxResult preApproval(HqPreApprovalInfo hqPreApprovalInfo) {
-        return toAjax(hqPreApprovalInfoService.preApproval(hqPreApprovalInfo));
+    public R preApproval(HqPreApprovalInfo hqPreApprovalInfo) {
+        return R.toAjax(hqPreApprovalInfoService.preApproval(hqPreApprovalInfo));
     }
 
 

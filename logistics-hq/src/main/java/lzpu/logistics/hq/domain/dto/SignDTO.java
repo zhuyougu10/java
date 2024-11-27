@@ -3,30 +3,30 @@ package lzpu.logistics.hq.domain.dto;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
 
 import java.util.Date;
 
 @Data
+@ApiModel(description = "会签数据传输对象")
 public class SignDTO {
     /**
      * 会签流水号id
      */
     @TableId(value = "id", type = IdType.AUTO)
+    @ApiModelProperty(value = "会签流水号id", example = "1")
     private Long id;
 
-    /**
-     * 流程状态（1: 合同会签 2: 合同签订 3 施工）
-     */
-    @Excel(name = "流程状态", readConverterExp = "1: 合同会签 2: 合同签订 3 施工")
-    private Long processStatus;
 
     /**
      * 会签开始时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "会签开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "会签开始时间", example = "2023-10-01 12:00:00")
     private Date startTime;
 
     /**
@@ -34,17 +34,20 @@ public class SignDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
     @Excel(name = "会签完成时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "会签完成时间", example = "2023-10-01 12:00:00")
     private Date finishTime;
 
     /**
      * 合同会签单url
      */
     @Excel(name = "合同会签单url")
+    @ApiModelProperty(value = "合同会签单url", example = "http://example.com/countersign.pdf")
     private String countersignUrl;
 
     /**
      * 合同url
      */
     @Excel(name = "合同url")
+    @ApiModelProperty(value = "合同url", example = "http://example.com/contract.pdf")
     private String contractUrl;
 }
