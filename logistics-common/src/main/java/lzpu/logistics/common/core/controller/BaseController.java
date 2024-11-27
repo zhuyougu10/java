@@ -75,7 +75,7 @@ public class BaseController {
     @SuppressWarnings({"rawtypes", "unchecked"})
     protected <T> TableDataInfo<T> getDataTable(List<T> list) {
         TableDataInfo rspData = new TableDataInfo();
-        rspData.setCode(0);
+        rspData.setCode(200);
         rspData.setRows(list);
         rspData.setTotal(new PageInfo(list).getTotal());
         return rspData;
