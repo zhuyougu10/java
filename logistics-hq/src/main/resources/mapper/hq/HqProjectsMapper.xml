@@ -177,7 +177,7 @@
 		left join hq_units hu1 on hu1.id = hp.contractor_id
 		left join hq_units hu2 on hu2.id = hp.supervisor_id
 		<where>
-            <if test="schoolDistrict != null and schoolDistrict != ''">and hp.schoolDistrict = #{schoolDistrict}</if>
+            <if test="schoolDistrict != null and schoolDistrict != ''">and hp.school_district = #{schoolDistrict}</if>
 			<if test="pjtNumber != null and pjtNumber != ''">and hp.pjt_number = #{pjtNumber}</if>
 			<if test="name != null and name != ''">and hp.name like concat('%', #{name}, '%')</if>
 			<if test="pjtType != null">and hp.pjt_type = #{pjtType}</if>
