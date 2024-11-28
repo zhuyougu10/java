@@ -80,7 +80,7 @@ public class ${ClassName}Controller extends BaseController {
     @ApiOperation(value = "获取${functionName}详细信息", notes = "根据主键查询${functionName}详细信息")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:query')")
     @GetMapping(value = "/{${pkColumn.javaField}}")
-    public R getInfo(@ApiParam(value = "${functionName}主键", required = true)
+    public R<${ClassName}> getInfo(@ApiParam(value = "${functionName}主键", required = true)
                      @PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
         return R.ok(${className}Service.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField}));
     }
