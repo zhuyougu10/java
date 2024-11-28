@@ -3,6 +3,7 @@ package lzpu.logistics.hq.service.impl;
 import java.util.List;
 
 import lzpu.logistics.common.utils.DateUtils;
+import lzpu.logistics.common.utils.PageUtils;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
@@ -47,6 +48,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
+        PageUtils.startPage();
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
 
