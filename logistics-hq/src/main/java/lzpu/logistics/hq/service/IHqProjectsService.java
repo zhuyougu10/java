@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.service;
 
 import java.util.List;
+
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 
@@ -10,8 +11,7 @@ import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
  * @author lgt
  * @date 2024-11-20
  */
-public interface IHqProjectsService
-{
+public interface IHqProjectsService {
     /**
      * 查询项目信息
      *
@@ -34,7 +34,7 @@ public interface IHqProjectsService
      * @param addProjectsDTO 项目信息
      * @return 结果
      */
-    public int insertHqProjects(AddProjectsDTO addProjectsDTO);
+    public HqProjects insertHqProjects(AddProjectsDTO addProjectsDTO);
 
     /**
      * 修改项目信息

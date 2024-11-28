@@ -51,7 +51,7 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "编制预算新增项目")
     @Log(title = "项目信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public R add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
+    public R<HqProjects> add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
         return R.toAjax(hqProjectsService.insertHqProjects(addProjectsDto));
     }
 
@@ -73,7 +73,7 @@ public class HqProjectsController extends BaseController {
      */
     @ApiOperation(value = "获取项目信息详细信息")
     @GetMapping(value = "/{id}")
-    public R getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id) {
+    public R<HqProjects> getInfo(@ApiParam(value = "项目ID", required = true) @PathVariable("id") Long id) {
         return R.ok(hqProjectsService.selectHqProjectsById(id));
     }
 

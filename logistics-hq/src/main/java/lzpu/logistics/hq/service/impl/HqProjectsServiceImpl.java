@@ -57,7 +57,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      * @return 结果
      */
     @Override
-    public int insertHqProjects(AddProjectsDTO addProjectsDTO) {
+    public HqProjects insertHqProjects(AddProjectsDTO addProjectsDTO) {
         HqProjects hqProjects = new HqProjects();
         BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
         hqProjects.setCreatedBy(SecurityUtils.getUserId());
@@ -75,7 +75,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         process.setApprovalDep("后勤基建部");
         process.setPjtType(hqProjects.getPjtType());
         processService.insertHqPrepBudgetProcess(process);
-        return hqProjectsMapper.insertHqProjects(hqProjects);
+        hqProjectsMapper.insertHqProjects(hqProjects);
+        return hqProjects;
     }
 
     /**

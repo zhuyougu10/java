@@ -64,7 +64,11 @@ public class R<T> implements Serializable {
         return restResult(null, code, msg);
     }
 
-    public static R toAjax(int rows) {
+    public static <T> R<T> toAjax(T data) {
+        return data != null ? R.ok(data) : R.fail();
+    }
+
+    public static <T> R<T> toAjax(int rows) {
         return rows > 0 ? R.ok() : R.fail();
     }
 
