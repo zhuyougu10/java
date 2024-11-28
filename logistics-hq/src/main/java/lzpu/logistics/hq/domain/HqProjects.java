@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lzpu.logistics.common.core.domain.entity.SysUser;
 import lzpu.logistics.hq.domain.vo.ProjectUserVo;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -30,10 +29,6 @@ import java.util.Date;
 @NoArgsConstructor
 public class HqProjects extends BaseEntity {
     private static final long serialVersionUID = 1L;
-
-    public HqProjects(String pjtNumber) {
-        this.pjtNumber = pjtNumber;
-    }
 
     /**
      * 项目ID
@@ -213,6 +208,9 @@ public class HqProjects extends BaseEntity {
     @Excel(name = "项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期")
     @ApiModelProperty(value = "项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期")
     private Long completionStatus;
+
+    @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
+    private Integer submissionStatus;
 
     @Override
     public String toString() {

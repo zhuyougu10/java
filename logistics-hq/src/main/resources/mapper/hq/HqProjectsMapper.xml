@@ -176,8 +176,9 @@
 		left join sys_user su2 on su2.user_id = hp.con_manager_id
 		left join hq_units hu1 on hu1.id = hp.contractor_id
 		left join hq_units hu2 on hu2.id = hp.supervisor_id
+		left join hq_prep_budget_process hpbp on hp.pjt_number = hpbp.pjt_number
 		<where>
-            <if test="schoolDistrict != null and schoolDistrict != ''">and hp.school_district = #{schoolDistrict}</if>
+			<if test="schoolDistrict != null and schoolDistrict != ''">and hp.school_district = #{schoolDistrict}</if>
 			<if test="pjtNumber != null and pjtNumber != ''">and hp.pjt_number = #{pjtNumber}</if>
 			<if test="name != null and name != ''">and hp.name like concat('%', #{name}, '%')</if>
 			<if test="pjtType != null">and hp.pjt_type = #{pjtType}</if>
@@ -191,6 +192,7 @@
 			<if test="contractorId != null">and hp.contractor_id = #{contractorId}</if>
 			<if test="supervisorId != null">and hp.supervisor_id = #{supervisorId}</if>
 			<if test="budget != null">and hp.budget = #{budget}</if>
+			<if test="submissionStatus !=null">and hpbp.proc_name = #{submissionStatus}</if>
 		</where>
 	</select>
 	

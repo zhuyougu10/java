@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 @ApiModel(description = "项目查询条件DTO")
 public class HqProjectsQueryDTO {
@@ -41,5 +43,8 @@ public class HqProjectsQueryDTO {
     private Long supervisorId;
 
     @ApiModelProperty(value = "预算", example = "1000000.00")
-    private Double budget;
+    private BigDecimal budget;
+
+    @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
+    private Integer submissionStatus;
 }
