@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqShigoongApprMapper">
+    
+    <resultMap type="HqShigoongAppr" id="HqShigoongApprResult">
+        <result property="id"    column="id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+        <result property="checkRound"    column="check_round"    />
+        <result property="checkPeopleIdList"    column="check_people_id_list"    />
+        <result property="content"    column="content"    />
+        <result property="recordTime"    column="record_time"    />
+        <result property="attachUrl"    column="attach_url"    />
+        <result property="description"    column="description"    />
+        <result property="operatorOrg"    column="operator_org"    />
+        <result property="isFinish"    column="is_finish"    />
+    </resultMap>
+
+    <sql id="selectHqShigoongApprVo">
+        select id, pjt_number, check_round, check_people_id_list, content, record_time, attach_url, description, operator_org, is_finish from hq_shigoong_appr
+    </sql>
+
+    <select id="selectHqShigoongApprList" parameterType="HqShigoongAppr" resultMap="HqShigoongApprResult">
+        <include refid="selectHqShigoongApprVo"/>
+        <where>  
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+            <if test="checkRound != null "> and check_round = #{checkRound}</if>
+            <if test="checkPeopleIdList != null  and checkPeopleIdList != ''"> and check_people_id_list = #{checkPeopleIdList}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="recordTime != null "> and record_time = #{recordTime}</if>
+            <if test="attachUrl != null  and attachUrl != ''"> and attach_url = #{attachUrl}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="operatorOrg != null "> and operator_org = #{operatorOrg}</if>
+            <if test="isFinish != null "> and is_finish = #{isFinish}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqShigoongApprById" parameterType="Long" resultMap="HqShigoongApprResult">
+        <include refid="selectHqShigoongApprVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqShigoongAppr" parameterType="HqShigoongAppr" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_shigoong_appr
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
+            <if test="checkRound != null">check_round,</if>
+            <if test="checkPeopleIdList != null">check_people_id_list,</if>
+            <if test="content != null">content,</if>
+            <if test="recordTime != null">record_time,</if>
+            <if test="attachUrl != null">attach_url,</if>
+            <if test="description != null">description,</if>
+            <if test="operatorOrg != null">operator_org,</if>
+            <if test="isFinish != null">is_finish,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
+            <if test="checkRound != null">#{checkRound},</if>
+            <if test="checkPeopleIdList != null">#{checkPeopleIdList},</if>
+            <if test="content != null">#{content},</if>
+            <if test="recordTime != null">#{recordTime},</if>
+            <if test="attachUrl != null">#{attachUrl},</if>
+            <if test="description != null">#{description},</if>
+            <if test="operatorOrg != null">#{operatorOrg},</if>
+            <if test="isFinish != null">#{isFinish},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqShigoongAppr" parameterType="HqShigoongAppr">
+        update hq_shigoong_appr
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
+            <if test="checkRound != null">check_round = #{checkRound},</if>
+            <if test="checkPeopleIdList != null">check_people_id_list = #{checkPeopleIdList},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="recordTime != null">record_time = #{recordTime},</if>
+            <if test="attachUrl != null">attach_url = #{attachUrl},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="operatorOrg != null">operator_org = #{operatorOrg},</if>
+            <if test="isFinish != null">is_finish = #{isFinish},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqShigoongApprById" parameterType="Long">
+        delete from hq_shigoong_appr where id = #{id}
+    </delete>
+
+    <delete id="deleteHqShigoongApprByIds" parameterType="String">
+        delete from hq_shigoong_appr where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
