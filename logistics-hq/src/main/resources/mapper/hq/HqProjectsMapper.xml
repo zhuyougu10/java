@@ -176,7 +176,6 @@
 		left join sys_user su2 on su2.user_id = hp.con_manager_id
 		left join hq_units hu1 on hu1.id = hp.contractor_id
 		left join hq_units hu2 on hu2.id = hp.supervisor_id
-		left join hq_prep_budget_process hpbp on hp.pjt_number = hpbp.pjt_number
 		<where>
 			<if test="schoolDistrict != null and schoolDistrict != ''">and hp.school_district = #{schoolDistrict}</if>
 			<if test="pjtNumber != null and pjtNumber != ''">and hp.pjt_number = #{pjtNumber}</if>

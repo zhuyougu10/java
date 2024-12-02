@@ -4,6 +4,11 @@ import java.beans.PropertyEditorSupport;
 import java.util.Date;
 import java.util.List;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lzpu.logistics.common.constant.SqlConstants;
+import org.apache.poi.ss.formula.functions.T;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.WebDataBinder;
@@ -73,7 +78,7 @@ public class BaseController {
      * 响应请求分页数据
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    protected <T> TableDataInfo<T> getDataTable(List<T> list) {
+    protected <E> TableDataInfo<E> getDataTable(List<E> list) {
         TableDataInfo rspData = new TableDataInfo();
         rspData.setCode(HttpStatus.SUCCESS);
         rspData.setMsg("查询成功");
@@ -81,6 +86,41 @@ public class BaseController {
         rspData.setRows(list);
         return rspData;
     }
+
+    protected <E> TableDataInfo<E> getDataTable(IPage<E> page) {
+        TableDataInfo rspData = new TableDataInfo();
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setMsg("查询成功");
+        rspData.setRows(page.getRecords());
+        rspData.setTotal(page.getTotal());
+        return rspData;
+    }
+
+    protected Page getPage() {
+        Page<T> page = new Page<>();
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+        Integer pageNum = pageDomain.getPageNum();
+        Integer pageSize = pageDomain.getPageSize();
+        String orderColumn = pageDomain.getOrderByColumn();
+        String isAsc = pageDomain.getIsAsc();
+
+        if (StringUtils.isNotNull(pageNum) && StringUtils.isNotNull(pageSize)) {
+            page.setCurrent(pageNum);
+            page.setSize(pageSize);
+            page.setOptimizeCountSql(false);
+            page.setMaxLimit(500L);
+        }
+        //排序
+        if (StringUtils.isNotBlank(orderColumn)) {
+            if (SqlConstants.ASC.equalsIgnoreCase(isAsc)) {
+                page.addOrder(OrderItem.asc(orderColumn));
+            } else {
+                page.addOrder(OrderItem.desc(orderColumn));
+            }
+        }
+        return page;
+    }
+
 
     /**
      * 返回成功
