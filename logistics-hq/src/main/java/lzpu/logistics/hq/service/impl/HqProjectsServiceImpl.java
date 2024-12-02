@@ -41,7 +41,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         // todo 规范链表查询
         HqProjects hqProjects = hqProjectsMapper.selectHqProjectsById(id);
         HqPrepBudgetProcess hqPrepBudgetProcess = hqPrepBudgetProcessService.selectAllByPjtNumber(hqProjects.getPjtNumber());
-        hqProjects.setNextUserId(hqPrepBudgetProcess.getNextUserId());
+        if (hqPrepBudgetProcess != null) hqProjects.setNextUserId(hqPrepBudgetProcess.getNextUserId());
         return hqProjects;
     }
 
