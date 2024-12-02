@@ -202,6 +202,7 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "项目描述")
     private String pjtDescription;
 
+
     /**
      * 项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期
      */
