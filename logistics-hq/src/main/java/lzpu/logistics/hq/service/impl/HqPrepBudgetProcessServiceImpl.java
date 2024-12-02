@@ -197,9 +197,10 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 配置第三阶段流程（预算提交）
      */
     private void configureProcessForThirdStage(HqPrepBudgetProcess currentProcess, HqProjects projects, ApprovalDTO approvalDTO, HqPrepBudgetProcess nextProcess) {
-        if (approvalDTO.getAttachList() == null || approvalDTO.getBudget() == null) {
-            throw new RuntimeException("附件或预算不能为空");
-        }
+        // todo 错误的拦截了第一阶段
+        // if (approvalDTO.getAttachList() == null || approvalDTO.getBudget() == null) {
+        //     throw new RuntimeException("附件或预算不能为空");
+        // }
         currentProcess.setAttachList(approvalDTO.getAttachList());
         nextProcess.setApprover(0L);
         nextProcess.setApprovalDep(DEPARTMENT);
