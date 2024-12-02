@@ -212,6 +212,11 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
     private Integer submissionStatus;
 
+    // todo 记得挪到 Vo
+    @Excel(name = "下一处理人")
+    @ApiModelProperty(value = "下一处理人")
+    private Long nextUserId;
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)

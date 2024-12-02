@@ -8,6 +8,7 @@ import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
+import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
     @Autowired
-    private IHqPrepBudgetProcessService processService;
+    private IHqPrepBudgetProcessService hqPrepBudgetProcessService;
 
 
     /**
@@ -37,7 +38,11 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public HqProjects selectHqProjectsById(Long id) {
-        return hqProjectsMapper.selectHqProjectsById(id);
+        // todo 规范链表查询
+        HqProjects hqProjects = hqProjectsMapper.selectHqProjectsById(id);
+        HqPrepBudgetProcess hqPrepBudgetProcess = hqPrepBudgetProcessService.selectAllByPjtNumber(hqProjects.getPjtNumber());
+        hqProjects.setNextUserId(hqPrepBudgetProcess.getNextUserId());
+        return hqProjects;
     }
 
     /**
@@ -76,7 +81,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         process.setApprover(0L);
         process.setApprovalDep("后勤基建部");
         process.setPjtType(hqProjects.getPjtType());
-        processService.insertHqPrepBudgetProcess(process);
+        hqPrepBudgetProcessService.insertHqPrepBudgetProcess(process);
         hqProjectsMapper.insertHqProjects(hqProjects);
         return hqProjects;
     }
@@ -89,12 +94,19 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public int updateHqProjects(AddProjectsDTO addProjectsDTO) {
-        HqProjects hqProjects = new HqProjects();
+        // todo 改为规范用法 - 修改下一处理人
+        HqProjects hqProjects = hqProjectsMapper.selectHqProjectsById(addProjectsDTO.getId());
         BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
         hqProjects.setUpdatedBy(SecurityUtils.getUserId());
         hqProjects.setUpdateTime(DateUtils.getNowDate());
+        HqPrepBudgetProcess hqPrepBudgetProcess = hqPrepBudgetProcessService.selectAllByPjtNumber(hqProjects.getPjtNumber());
+        hqPrepBudgetProcess.setNextUserId(addProjectsDTO.getNextUserId());
+        hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(hqPrepBudgetProcess);
         return hqProjectsMapper.updateHqProjects(hqProjects);
     }
+
+    @Autowired
+    HqPrepBudgetProcessMapper hqPrepBudgetProcessMapper;
 
     /**
      * 批量删除项目信息
