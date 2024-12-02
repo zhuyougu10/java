@@ -66,6 +66,13 @@
 			<result property="phonenumber" column="principal_phonenumber"/>
 		</association>
 		
+		<association property="supervisorUser" javaType="ProjectUserVo">
+			<result property="userId" column="supervisor_user"/>
+			<result property="userName" column="supervisor_user_name"/>
+			<result property="nickName" column="supervisor_nick_name"/>
+			<result property="phonenumber" column="supervisor_phonenumber"/>
+		</association>
+		
 		<!-- conManager 映射 -->
 		<association property="conManager" javaType="ProjectUserVo">
 			<result property="userId" column="con_manager_id"/>
@@ -73,6 +80,7 @@
 			<result property="nickName" column="con_manager_nick_name"/>
 			<result property="phonenumber" column="con_manager_phonenumber"/>
 		</association>
+		
 	
 	</resultMap>
 	
@@ -135,7 +143,7 @@
 		hp.pjt_description,
 		hp.completion_status,
 		
-		-- contractor fields
+		/* contractor fields */
 		hu1.unit_name AS contractor_name,
 		hu1.address AS contractor_address,
 		hu1.contact_person AS contractor_contact_person,
@@ -145,7 +153,7 @@
 		hu1.license_number AS contractor_license_number,
 		hu1.status_type AS contractor_status,
 		
-		-- supervisor fields
+		/* supervisor fields */
 		hu2.unit_name AS supervisor_name,
 		hu2.address AS supervisor_address,
 		hu2.contact_person AS supervisor_contact_person,
@@ -155,7 +163,8 @@
 		hu2.license_number AS supervisor_license_number,
 		hu2.status_type AS supervisor_status,
 		
-		-- principal fields
+		/* principal fields */
+		su1.user_id AS principal_id,
 		su1.user_name AS principal_user_name,
 		su1.nick_name AS principal_nick_name,
 		su1.email AS principal_email,
@@ -164,21 +173,36 @@
 		su1.avatar AS principal_avatar,
 		su1.status AS principal_status,
 		
-		-- conManager fields
+		/* conManager fields */
+		su2.user_id AS con_manager_id,
 		su2.user_name AS con_manager_user_name,
 		su2.nick_name AS con_manager_nick_name,
 		su2.email AS con_manager_email,
 		su2.phonenumber AS con_manager_phonenumber,
 		su2.sex AS con_manager_sex,
 		su2.avatar AS con_manager_avatar,
-		su2.status AS con_manager_status
+		su2.status AS con_manager_status,
 		
+		/* supervisorUser fields */
+		su3.user_id AS supervisor_user,
+		su3.user_name AS supervisor_user_name,
+		su3.nick_name AS supervisor_nick_name,
+		su3.email AS supervisor_email,
+		su3.phonenumber AS supervisor_phonenumber,
+		su3.sex AS supervisor_sex,
+		su3.avatar AS supervisor_avatar,
+		su3.status AS supervisor_status
 		from hq_projects hp
 		left join sys_user su1 on su1.user_id = hp.principal_id
 		left join sys_user su2 on su2.user_id = hp.con_manager_id
 		left join sys_user su3 on su3.user_id = hp.supervisor_user_id
 		left join hq_units hu1 on hu1.id = hp.contractor_id
 		left join hq_units hu2 on hu2.id = hp.supervisor_id
+		left join (
+		select pjt_number, max(proc_name) as proc_name
+		from hq_prep_budget_process
+		group by pjt_number
+		) hpbp on hp.pjt_number = hpbp.pjt_number
 		<where>
 			<if test="schoolDistrict != null and schoolDistrict != ''">and hp.school_district = #{schoolDistrict}</if>
 			<if test="pjtNumber != null and pjtNumber != ''">and hp.pjt_number = #{pjtNumber}</if>
@@ -197,6 +221,8 @@
 			<if test="submissionStatus !=null">and hpbp.proc_name = #{submissionStatus}</if>
 		</where>
 	</select>
+
+
 	
 	
 	<select id="selectHqProjectsById" parameterType="Long" resultMap="HqProjectsResult">

@@ -166,6 +166,9 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "监理经理id")
     private Long supervisorUserId;
 
+    @ApiModelProperty(value = "监理经理对象")
+    private ProjectUserVo supervisorUser;
+
 
     /**
      * 是否打包项目 0-否，1-是
