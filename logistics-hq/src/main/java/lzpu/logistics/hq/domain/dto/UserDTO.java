@@ -10,6 +10,8 @@ import lombok.Data;
 @Data
 @ApiModel(description = "用户查询参数")
 public class UserDTO {
+    @ApiModelProperty(value = "用户ID", example = "1")
+    private Long userId;
 
     @ApiModelProperty(value = "单位ID", example = "123")
     private Long unitId;

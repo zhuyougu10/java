@@ -10,11 +10,11 @@ import java.util.List;
 public interface HqUserMapper {
     List<UserVO> selectUserList(UserVO userVo);
 
+    List<UserVO> selectUserById(Long userId);
+
     List<UserVO> getUsersByDeptOrPost(DeptPostDTO deptPostDTO);
 
     List<DeptVO> getAllDeptHierarchy();
 
     List<PostVO> getAllPosts();
-
-
 }
