@@ -248,6 +248,7 @@
 			<if test="createdBy != null">created_by,</if>
 			<if test="principalId != null">principal_id,</if>
 			<if test="conManagerId != null">con_manager_id,</if>
+			<if test="supervisorUserId != null">supervisor_user_id,</if>
 			<if test="conManagerPhone != null">con_manager_phone,</if>
 			<if test="isPkgPjt != null">is_pkg_pjt,</if>
 			<if test="fatherPjtId != null">father_pjt_id,</if>
@@ -299,6 +300,7 @@
 			<if test="contractName != null">contract_name = #{contractName},</if>
 			<if test="contractorId != null">contractor_id = #{contractorId},</if>
 			<if test="supervisorId != null">supervisor_id = #{supervisorId},</if>
+			<if test="supervisorUserId !=null">supervisor_user_id = #{supervisorUserId},</if>
 			<if test="budget != null">budget = #{budget},</if>
 			<if test="actualCost != null">actual_cost = #{actualCost},</if>
 			<if test="createdBy != null">created_by = #{createdBy},</if>

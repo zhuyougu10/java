@@ -13,13 +13,9 @@ import java.util.Date;
 @Data
 @ApiModel(description = "会签数据传输对象")
 public class SignDTO {
-    /**
-     * 会签流水号id
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    @ApiModelProperty(value = "会签流水号id", example = "1")
-    private Long id;
 
+    @ApiModelProperty(value = "项目编号", example = "1")
+    private String pjtNumber;
 
     /**
      * 会签开始时间

@@ -170,6 +170,7 @@ public class HqProjects extends BaseEntity {
     private ProjectUserVo supervisorUser;
 
 
+
     /**
      * 是否打包项目 0-否，1-是
      */

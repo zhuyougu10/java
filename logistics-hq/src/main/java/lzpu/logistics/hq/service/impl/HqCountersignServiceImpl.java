@@ -60,7 +60,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
 
     @Override
     public int parallel(SignDTO signDTO) {
-        HqCountersign countersign = getById(signDTO.getId());
+        HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>().eq(HqCountersign::getPjtNumber, signDTO.getPjtNumber()));
 
         if (countersign != null && countersign.getProcessStatus() == 1L && signDTO.getCountersignUrl() != null) {
             countersign.setProcessStatus(2L);
@@ -84,6 +84,11 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
                 .isNotNull(HqCountersign::getContractUrl));
         if (countersign == null) {
             throw new RuntimeException("请先完成合同签订");
+        }
+
+        if (!projects.getPrincipalId().equals(SecurityUtils.getUserId())
+                && redisCache.getCacheObject("countersign:principal:" + startDTO.getPjtNumber()) == null) {
+            throw new RuntimeException("请等待项目管理员发送开工通知");
         }
 
         // 如果项目中监督员信息未设置，则进行设置
@@ -118,8 +123,6 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     private String resolveCacheKey(Long userId, String projectNumber, HqProjects projects) {
         if (userId.equals(projects.getPrincipalId())) {
             return "countersign:principal:" + projectNumber;
-        } else if (userId.equals(projects.getSupervisorUserId())) {
-            return "countersign:supervisor:" + projectNumber;
         } else if (userId.equals(projects.getConManagerId())) {
             return "countersign:conManager:" + projectNumber;
         }
@@ -131,7 +134,6 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
      */
     private boolean isCountersignComplete(String projectNumber) {
         return redisCache.getCacheObject("countersign:principal:" + projectNumber) != null
-                && redisCache.getCacheObject("countersign:supervisor:" + projectNumber) != null
                 && redisCache.getCacheObject("countersign:conManager:" + projectNumber) != null;
     }
 

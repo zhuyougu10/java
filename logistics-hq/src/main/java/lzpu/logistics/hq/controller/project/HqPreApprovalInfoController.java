@@ -4,11 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lzpu.logistics.hq.domain.dto.PreApprovalInfoDTO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import lzpu.logistics.common.core.controller.BaseController;
 import lzpu.logistics.common.core.domain.R;
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
@@ -36,7 +32,7 @@ public class HqPreApprovalInfoController extends BaseController {
 
     @ApiOperation(value = "事前审批")
     @PostMapping("/preApproval")
-    public R preApproval(PreApprovalInfoDTO dto) {
+    public R preApproval(@RequestBody PreApprovalInfoDTO dto) {
         return R.toAjax(hqPreApprovalInfoService.preApproval(dto));
     }
 

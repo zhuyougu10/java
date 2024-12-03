@@ -175,4 +175,8 @@ public class SecurityUtils
                 .anyMatch(x -> Constants.SUPER_ADMIN.equals(x) || PatternMatchUtils.simpleMatch(x, role));
     }
 
+    public static void main(String[] args) {
+        System.out.println(encryptPassword("admin123"));
+    }
+
 }
