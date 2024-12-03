@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper;
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.service.IHqPreApprovalInfoService;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 事前审批信息Service业务层处理
@@ -34,6 +35,7 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
     }
 
     @Override
+    @Transactional
     public int preApproval(PreApprovalInfoDTO dto) {
 
         validateSubmitStatus(dto.getSubmit());

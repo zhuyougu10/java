@@ -50,7 +50,7 @@ public class HqPreApprovalInfo implements Serializable {
     /**
      * 审批流程开始时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "审批流程开始时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "审批流程开始时间", example = "2024-11-26")
     private Date startTime;
@@ -58,7 +58,7 @@ public class HqPreApprovalInfo implements Serializable {
     /**
      * 审批流程完成时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "审批流程完成时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "审批流程完成时间", example = "2024-11-26")
     private Date endTime;

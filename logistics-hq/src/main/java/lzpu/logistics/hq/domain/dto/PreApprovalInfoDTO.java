@@ -28,14 +28,14 @@ public class PreApprovalInfoDTO {
     /**
      * 审批流程开始时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "审批流程开始时间", example = "2024-11-26")
     private Date startTime;
 
     /**
      * 审批流程完成时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "审批流程完成时间", example = "2024-11-26")
     private Date endTime;
 

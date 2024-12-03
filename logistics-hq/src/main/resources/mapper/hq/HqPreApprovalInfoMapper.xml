@@ -58,7 +58,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="approvalUserId != null">#{approvalUserId},</if>
          </trim>
     </insert>
-
+    
     <update id="updateHqPreApprovalInfo" parameterType="HqPreApprovalInfo">
         update hq_pre_approval_info
         <trim prefix="SET" suffixOverrides=",">
@@ -69,10 +69,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endTime != null">end_time = #{endTime},</if>
             <if test="pjtPrice != null">pjt_price = #{pjtPrice},</if>
             <if test="approvalUserId != null">approval_user_id = #{approvalUserId},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where pre_appr_id = #{preApprId}
     </update>
-
+    
+    
     <delete id="deleteHqPreApprovalInfoByPreApprId" parameterType="Long">
         delete from hq_pre_approval_info where pre_appr_id = #{preApprId}
     </delete>

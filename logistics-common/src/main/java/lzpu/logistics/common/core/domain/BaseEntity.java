@@ -5,10 +5,12 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,12 +28,14 @@ public class BaseEntity implements Serializable {
      */
     @Getter
     @JsonIgnore
+    @TableField(exist = false)
     private String searchValue;
 
     /**
      * 创建者
      */
     @Getter
+    @TableField(value = "create_by", fill = FieldFill.INSERT)
     private String createBy;
 
     /**
@@ -39,12 +43,14 @@ public class BaseEntity implements Serializable {
      */
     @Getter
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @TableField(value = "create_time", fill = FieldFill.INSERT)
     private Date createTime;
 
     /**
      * 更新者
      */
     @Getter
+    @TableField(value = "update_by", fill = FieldFill.UPDATE)
     private String updateBy;
 
     /**
@@ -52,12 +58,14 @@ public class BaseEntity implements Serializable {
      */
     @Getter
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @TableField(value = "update_time", fill = FieldFill.UPDATE)
     private Date updateTime;
 
     /**
      * 备注
      */
     @Getter
+    @ApiModelProperty(value = "备注")
     private String remark;
 
     /**

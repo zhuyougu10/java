@@ -20,7 +20,7 @@ public class SignDTO {
     /**
      * 会签开始时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "会签开始时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "会签开始时间", example = "2023-10-01 12:00:00")
     private Date startTime;
@@ -28,7 +28,7 @@ public class SignDTO {
     /**
      * 会签完成时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "会签完成时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "会签完成时间", example = "2023-10-01 12:00:00")
     private Date finishTime;
