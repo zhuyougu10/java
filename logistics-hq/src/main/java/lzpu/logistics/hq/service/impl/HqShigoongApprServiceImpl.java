@@ -3,6 +3,7 @@ package lzpu.logistics.hq.service.impl;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.Date;
 import java.util.List;
 
 import lzpu.logistics.common.utils.SecurityUtils;
@@ -75,6 +76,7 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
         if (dto.getContent() == null) {
             hqShigoongAppr.setContent("常规检查");
         }
+        hqShigoongAppr.setRecordTime(new Date());
         hqShigoongAppr.setRemark(dto.getRemark());
         hqShigoongAppr.setOperatorOrg(getOperatorOrg());
         return baseMapper.insert(hqShigoongAppr);
