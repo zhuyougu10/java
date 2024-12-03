@@ -1,8 +1,7 @@
 package lzpu.logistics.hq.service;
 
-import java.util.List;
-
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
+import lzpu.logistics.hq.domain.dto.PreApprovalInfoDTO;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -14,6 +13,6 @@ import org.apache.ibatis.annotations.Param;
 public interface IHqPreApprovalInfoService {
     HqPreApprovalInfo selectOneByPjtNumber(@Param("pjtNumber") String pjtNumber);
 
-    int preApproval(HqPreApprovalInfo hqPreApprovalInfo);
+    int preApproval(PreApprovalInfoDTO dto);
 }
 

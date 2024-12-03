@@ -2,6 +2,7 @@ package lzpu.logistics.hq.controller.project;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lzpu.logistics.hq.domain.dto.PreApprovalInfoDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,8 +36,8 @@ public class HqPreApprovalInfoController extends BaseController {
 
     @ApiOperation(value = "事前审批")
     @PostMapping("/preApproval")
-    public R preApproval(HqPreApprovalInfo hqPreApprovalInfo) {
-        return R.toAjax(hqPreApprovalInfoService.preApproval(hqPreApprovalInfo));
+    public R preApproval(PreApprovalInfoDTO dto) {
+        return R.toAjax(hqPreApprovalInfoService.preApproval(dto));
     }
 
 

@@ -6,8 +6,7 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
 
 /**
@@ -17,15 +16,14 @@ import lzpu.logistics.common.annotation.Excel;
  * @date 2024-11-26
  */
 @ApiModel(description = "事前审批信息对象")
-@Setter
-@Getter
+@Data
 public class HqPreApprovalInfo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
      * 事前审批id
      */
-    @ApiModelProperty(value = "事前审批id 不传id为新增，传入id为修改")
+    @ApiModelProperty(value = "事前审批id")
     private Long preApprId;
 
     /**
@@ -79,9 +77,4 @@ public class HqPreApprovalInfo implements Serializable {
     @ApiModelProperty(value = "经办人id", example = "1")
     private Long approvalUserId;
 
-    /**
-     * 提交状态 0-保存 1-提交 -1终止项目
-     */
-    @ApiModelProperty(value = "提交状态 0-保存 1-提交 -1终止项目", example = "1")
-    private Long submit;
 }

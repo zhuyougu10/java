@@ -1,7 +1,9 @@
 package lzpu.logistics.hq.service.impl;
 
+import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqCountersign;
 import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.dto.PreApprovalInfoDTO;
 import lzpu.logistics.hq.mapper.HqCountersignMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,14 +34,16 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
     }
 
     @Override
-    public int preApproval(HqPreApprovalInfo hqPreApprovalInfo) {
-        validateSubmitStatus(hqPreApprovalInfo.getSubmit());
+    public int preApproval(PreApprovalInfoDTO dto) {
 
-        HqProjects hqProjects = getProjectForApproval(hqPreApprovalInfo.getPjtNumber());
+        validateSubmitStatus(dto.getSubmit());
 
-        updateProjectStatus(hqProjects, hqPreApprovalInfo.getSubmit());
+        HqProjects hqProjects = getProjectForApproval(dto.getPjtNumber());
 
-        return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(hqPreApprovalInfo);
+        updateProjectStatus(hqProjects, dto.getSubmit());
+        HqPreApprovalInfo info = hqPreApprovalInfoMapper.selectOneByPjtNumber(dto.getPjtNumber());
+        BeanUtils.copyBeanProp(info, dto);
+        return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(info);
     }
 
     /**
