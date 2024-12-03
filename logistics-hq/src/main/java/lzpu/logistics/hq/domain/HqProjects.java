@@ -60,7 +60,7 @@ public class HqProjects extends BaseEntity {
     /**
      * 开始日期
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "开始日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "开始日期", example = "2024-11-20 12:00:00")
     private Date startDate;
@@ -68,7 +68,7 @@ public class HqProjects extends BaseEntity {
     /**
      * 预计结束日期
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "预计结束日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "预计结束日期", example = "2024-12-20 12:00:00")
     private Date expectedEndDate;
@@ -76,7 +76,7 @@ public class HqProjects extends BaseEntity {
     /**
      * 实际结束日期
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "实际结束日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "实际结束日期", example = "2024-12-25 12:00:00")
     private Date actualEndDate;
