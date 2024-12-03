@@ -1,7 +1,15 @@
 package lzpu.logistics.hq.service.impl;
 
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
 import java.util.List;
+
+import lzpu.logistics.common.utils.SecurityUtils;
+import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
+import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqShigoongApprMapper;
@@ -18,6 +26,8 @@ import lzpu.logistics.hq.service.IHqShigoongApprService;
 public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper, HqShigoongAppr> implements IHqShigoongApprService {
     @Autowired
     private HqShigoongApprMapper hqShigoongApprMapper;
+    @Autowired
+    private HqProjectsMapper hqProjectsMapper;
 
     /**
      * 查询施工审批流程信息
@@ -44,13 +54,65 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
     /**
      * 新增施工审批流程信息
      *
-     * @param hqShigoongAppr 施工审批流程信息
+     * @param dto 施工审批流程信息
      * @return 结果
      */
     @Override
-    public int insertHqShigoongAppr(HqShigoongAppr hqShigoongAppr) {
-            return hqShigoongApprMapper.insertHqShigoongAppr(hqShigoongAppr);
+    public int insertHqShigoongAppr(AddShigoongApprDTO dto) {
+        validatePermissions();
+        validateProject(dto.getPjtNumber());
+
+        HqShigoongAppr hqShigoongAppr = getExistingShigoongAppr(dto.getPjtNumber());
+
+        if (hqShigoongAppr != null) {
+            hqShigoongAppr.setCheckRound(hqShigoongAppr.getCheckRound() + 1);
+        } else {
+            hqShigoongAppr = createNewShigoongAppr();
+        }
+
+        hqShigoongAppr.setId(null);
+        BeanUtils.copyProperties(dto, hqShigoongAppr);
+        if (dto.getContent() == null) {
+            hqShigoongAppr.setContent("常规检查");
+        }
+        hqShigoongAppr.setRemark(dto.getRemark());
+        hqShigoongAppr.setOperatorOrg(getOperatorOrg());
+        return baseMapper.insert(hqShigoongAppr);
     }
+
+    private void validatePermissions() {
+        boolean school = SecurityUtils.hasRole("school");
+        boolean supervisor = SecurityUtils.hasRole("supervisor");
+        if (!school && !supervisor) {
+            throw new RuntimeException("权限不足");
+        }
+    }
+
+    private void validateProject(String pjtNumber) {
+        hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+                    setPjtNumber(pjtNumber);
+                    setStatus(4L);
+                }}).stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
+    }
+
+    private HqShigoongAppr getExistingShigoongAppr(String pjtNumber) {
+        LambdaQueryChainWrapper<HqShigoongAppr> wrapper = lambdaQuery().eq(HqShigoongAppr::getPjtNumber, pjtNumber);
+        wrapper.eq(HqShigoongAppr::getOperatorOrg, getOperatorOrg());
+        return wrapper.list().stream().reduce((first, second) -> second).orElse(null);
+    }
+
+    private HqShigoongAppr createNewShigoongAppr() {
+        HqShigoongAppr newShigoongAppr = new HqShigoongAppr();
+        newShigoongAppr.setCheckRound(1L);
+        return newShigoongAppr;
+    }
+
+    private Long getOperatorOrg() {
+        return SecurityUtils.hasRole("school") ? 0L : 1L;
+    }
+
 
     /**
      * 修改施工审批流程信息

@@ -57,7 +57,7 @@ public class AddProjectsDTO {
     /**
      * 开始日期
      */
-    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "开始日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "开始日期", example = "2024-11-20 12:00:00")
     private Date startDate;

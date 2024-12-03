@@ -3,6 +3,7 @@ package lzpu.logistics.hq.service;
 import java.util.List;
 import lzpu.logistics.hq.domain.HqShigoongAppr;
 import com.baomidou.mybatisplus.extension.service.IService;
+import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
 
 /**
  * 施工审批流程信息Service接口
@@ -30,10 +31,10 @@ public interface IHqShigoongApprService extends IService<HqShigoongAppr> {
     /**
      * 新增施工审批流程信息
      *
-     * @param hqShigoongAppr 施工审批流程信息
+     * @param dto 施工审批流程信息
      * @return 结果
      */
-    public int insertHqShigoongAppr(HqShigoongAppr hqShigoongAppr);
+    public int insertHqShigoongAppr(AddShigoongApprDTO dto);
 
     /**
      * 修改施工审批流程信息

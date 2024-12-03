@@ -1,0 +1,42 @@
+package lzpu.logistics.hq.domain.vo;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lzpu.logistics.common.annotation.Excel;
+import lzpu.logistics.common.core.domain.BaseEntity;
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class ShigoongApprListVO extends BaseEntity {
+    /**
+     * 工作记录次数
+     */
+    @Excel(name = "工作记录次数")
+    @ApiModelProperty(value = "工作记录次数")
+    private Long checkRound;
+
+    /**
+     * 执行人员名单(传nickName,顿号隔开)
+     */
+    @Excel(name = "执行人员名单(传nickName,顿号隔开)")
+    @ApiModelProperty(value = "执行人员名单(传nickName,顿号隔开)")
+    private String checkPeopleIdList;
+
+    /**
+     * 记录内容
+     */
+    @Excel(name = "记录内容")
+    @ApiModelProperty(value = "记录内容")
+    private String content;
+
+    /**
+     * 记录附件url
+     */
+    @Excel(name = "记录附件url")
+    @ApiModelProperty(value = "记录附件url")
+    private String attachUrl;
+
+}

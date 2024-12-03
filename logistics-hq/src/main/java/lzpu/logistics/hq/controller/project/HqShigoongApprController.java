@@ -3,6 +3,9 @@ package lzpu.logistics.hq.controller.project;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
+import lzpu.logistics.hq.domain.vo.ShigoongApprListVO;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,71 +45,75 @@ public class HqShigoongApprController extends BaseController {
     /**
      * 查询施工审批流程信息列表
      */
-    @ApiOperation(value = "查询施工审批流程信息列表", notes = "查询施工审批流程信息列表数据")
-    @PreAuthorize("@ss.hasPermi('hq:appr:list')")
+    @ApiOperation(value = "根据项目编号查询施工审批流程信息列表", notes = "查询施工审批流程信息列表数据")
+//    @PreAuthorize("@ss.hasPermi('hq:appr:list')")
     @GetMapping("/list")
-    public TableDataInfo<HqShigoongAppr> list(HqShigoongAppr hqShigoongAppr) {
-        List<HqShigoongAppr> list = hqShigoongApprService.selectHqShigoongApprList(hqShigoongAppr);
-        return getDataTable(list);
+    public TableDataInfo<ShigoongApprListVO> list(String pjtNumber) {
+        startPage();
+        List<HqShigoongAppr> list = hqShigoongApprService.selectHqShigoongApprList(new HqShigoongAppr() {{
+            setPjtNumber(pjtNumber);
+        }});
+        return getDataTable(BeanUtils.copyList(list, ShigoongApprListVO.class));
     }
 
-    /**
-     * 导出施工审批流程信息列表
-     */
-    @ApiOperation(value = "导出施工审批流程信息列表", notes = "导出施工审批流程信息列表数据")
-    @PreAuthorize("@ss.hasPermi('hq:appr:export')")
-    @Log(title = "施工审批流程信息", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, HqShigoongAppr hqShigoongAppr) {
-        List<HqShigoongAppr> list = hqShigoongApprService.selectHqShigoongApprList(hqShigoongAppr);
-        ExcelUtil<HqShigoongAppr> util = new ExcelUtil<HqShigoongAppr>(HqShigoongAppr.class);
-        util.exportExcel(response, list, "施工审批流程信息数据");
-    }
+//    /**
+//     * 导出施工审批流程信息列表
+//     */
+//    @ApiOperation(value = "导出施工审批流程信息列表", notes = "导出施工审批流程信息列表数据")
+////    @PreAuthorize("@ss.hasPermi('hq:appr:export')")
+//    @Log(title = "施工审批流程信息", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export")
+//    public void export(HttpServletResponse response, HqShigoongAppr hqShigoongAppr) {
+//        List<HqShigoongAppr> list = hqShigoongApprService.selectHqShigoongApprList(hqShigoongAppr);
+//        ExcelUtil<HqShigoongAppr> util = new ExcelUtil<HqShigoongAppr>(HqShigoongAppr.class);
+//        util.exportExcel(response, list, "施工审批流程信息数据");
+//    }
 
-    /**
-     * 获取施工审批流程信息详细信息
-     */
-    @ApiOperation(value = "获取施工审批流程信息详细信息", notes = "根据主键查询施工审批流程信息详细信息")
-    @PreAuthorize("@ss.hasPermi('hq:appr:query')")
-    @GetMapping(value = "/{id}")
-    public R<HqShigoongAppr> getInfo(@ApiParam(value = "施工审批流程信息主键", required = true)
-                                     @PathVariable("id") Long id) {
-        return R.ok(hqShigoongApprService.selectHqShigoongApprById(id));
-    }
+//    /**
+//     * 获取施工审批流程信息详细信息
+//     */
+//    @ApiOperation(value = "获取施工审批流程信息详细信息", notes = "根据主键查询施工审批流程信息详细信息")
+////    @PreAuthorize("@ss.hasPermi('hq:appr:query')")
+//    @GetMapping(value = "/{id}")
+//    public R<HqShigoongAppr> getInfo(@ApiParam(value = "施工审批流程信息主键", required = true)
+//                                     @PathVariable("id") Long id) {
+//        return R.ok(hqShigoongApprService.selectHqShigoongApprById(id));
+//    }
 
     /**
      * 新增施工审批流程信息
      */
-    @ApiOperation(value = "新增施工审批流程信息", notes = "新增施工审批流程信息信息")
-    @PreAuthorize("@ss.hasPermi('hq:appr:add')")
+    @ApiOperation(value = "添加工作记录", notes = "新增工作记录")
+//    @PreAuthorize("@ss.hasPermi('hq:appr:add')")
     @Log(title = "施工审批流程信息", businessType = BusinessType.INSERT)
     @PostMapping
     public R add(@ApiParam(value = "施工审批流程信息对象", required = true)
-                 @RequestBody HqShigoongAppr hqShigoongAppr) {
-        return R.toAjax(hqShigoongApprService.insertHqShigoongAppr(hqShigoongAppr));
+                 @RequestBody AddShigoongApprDTO dto) {
+
+        return R.toAjax(hqShigoongApprService.insertHqShigoongAppr(dto));
     }
 
-    /**
-     * 修改施工审批流程信息
-     */
-    @ApiOperation(value = "修改施工审批流程信息", notes = "修改施工审批流程信息信息")
-    @PreAuthorize("@ss.hasPermi('hq:appr:edit')")
-    @Log(title = "施工审批流程信息", businessType = BusinessType.UPDATE)
-    @PutMapping
-    public R edit(@ApiParam(value = "施工审批流程信息对象", required = true)
-                  @RequestBody HqShigoongAppr hqShigoongAppr) {
-        return R.toAjax(hqShigoongApprService.updateHqShigoongAppr(hqShigoongAppr));
-    }
-
-    /**
-     * 删除施工审批流程信息
-     */
-    @ApiOperation(value = "删除施工审批流程信息", notes = "根据主键删除施工审批流程信息信息")
-    @PreAuthorize("@ss.hasPermi('hq:appr:remove')")
-    @Log(title = "施工审批流程信息", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
-    public R remove(@ApiParam(value = "施工审批流程信息主键数组", required = true)
-                    @PathVariable Long[] ids) {
-        return R.toAjax(hqShigoongApprService.deleteHqShigoongApprByIds(ids));
-    }
+//    /**
+//     * 修改施工审批流程信息
+//     */
+//    @ApiOperation(value = "修改施工审批流程信息", notes = "修改施工审批流程信息信息")
+////    @PreAuthorize("@ss.hasPermi('hq:appr:edit')")
+//    @Log(title = "施工审批流程信息", businessType = BusinessType.UPDATE)
+//    @PutMapping
+//    public R edit(@ApiParam(value = "施工审批流程信息对象", required = true)
+//                  @RequestBody HqShigoongAppr hqShigoongAppr) {
+//        return R.toAjax(hqShigoongApprService.updateHqShigoongAppr(hqShigoongAppr));
+//    }
+//
+//    /**
+//     * 删除施工审批流程信息
+//     */
+//    @ApiOperation(value = "删除施工审批流程信息", notes = "根据主键删除施工审批流程信息信息")
+////    @PreAuthorize("@ss.hasPermi('hq:appr:remove')")
+//    @Log(title = "施工审批流程信息", businessType = BusinessType.DELETE)
+//    @DeleteMapping("/{ids}")
+//    public R remove(@ApiParam(value = "施工审批流程信息主键数组", required = true)
+//                    @PathVariable Long[] ids) {
+//        return R.toAjax(hqShigoongApprService.deleteHqShigoongApprByIds(ids));
+//    }
 }
