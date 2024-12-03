@@ -48,13 +48,6 @@ public class HqProjectsController extends BaseController {
         return getDataTable(list);
     }
 
-    @ApiOperation(value = "编制预算新增项目")
-    @Log(title = "项目信息", businessType = BusinessType.INSERT)
-    @PostMapping
-    public R<HqProjects> add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
-        return R.toAjax(hqProjectsService.insertHqProjects(addProjectsDto));
-    }
-
 
     /**
      * 导出项目信息列表
@@ -80,6 +73,12 @@ public class HqProjectsController extends BaseController {
     /**
      * 新增项目信息
      */
+    @ApiOperation(value = "编制预算新增项目")
+    @Log(title = "项目信息", businessType = BusinessType.INSERT)
+    @PostMapping
+    public R<HqProjects> add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
+        return R.toAjax(hqProjectsService.insertHqProjects(addProjectsDto));
+    }
 
     /**
      * 修改项目信息
