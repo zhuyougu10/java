@@ -1,8 +1,11 @@
 package lzpu.logistics.hq.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
+
+import java.util.Date;
 
 @Data
 public class AddShigoongApprDTO {
@@ -26,6 +29,13 @@ public class AddShigoongApprDTO {
     @Excel(name = "记录内容")
     @ApiModelProperty(value = "记录内容")
     private String content;
+    /**
+     * 记录时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "记录时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "记录时间")
+    private Date recordTime;
 
     /**
      * 记录附件url
