@@ -1,7 +1,5 @@
 package lzpu.logistics.hq.domain.vo;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -39,4 +37,10 @@ public class ShigoongApprListVO extends BaseEntity {
     @ApiModelProperty(value = "记录附件url")
     private String attachUrl;
 
+    /**
+     * 经办方（0:学校 1监理）
+     */
+    @Excel(name = "经办方（0学校 1监理）")
+    @ApiModelProperty(value = "经办方（0学校 1监理）")
+    private Long operatorOrg;
 }
