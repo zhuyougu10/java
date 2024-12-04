@@ -50,11 +50,4 @@ public class AddShigoongApprDTO {
     @Excel(name = "备注")
     @ApiModelProperty(value = "备注")
     private String remark;
-
-    /**
-     * 经办方（0:学校 1监理）
-     */
-    @Excel(name = "经办方（0学校 1监理）")
-    @ApiModelProperty(value = "经办方（0学校 1监理）")
-    private Long operatorOrg;
 }
