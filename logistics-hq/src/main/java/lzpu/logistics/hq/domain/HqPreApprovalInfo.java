@@ -7,7 +7,9 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lzpu.logistics.common.annotation.Excel;
+import lzpu.logistics.common.core.domain.BaseEntity;
 
 /**
  * 事前审批信息对象 hq_pre_approval_info
@@ -15,9 +17,10 @@ import lzpu.logistics.common.annotation.Excel;
  * @author lgt
  * @date 2024-11-26
  */
+@EqualsAndHashCode(callSuper = true)
 @ApiModel(description = "事前审批信息对象")
 @Data
-public class HqPreApprovalInfo implements Serializable {
+public class HqPreApprovalInfo extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**

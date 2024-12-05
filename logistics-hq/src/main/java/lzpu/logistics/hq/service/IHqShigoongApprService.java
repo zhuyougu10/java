@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.service;
 
 import java.util.List;
+
 import lzpu.logistics.hq.domain.HqShigoongAppr;
 import com.baomidou.mybatisplus.extension.service.IService;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
@@ -59,4 +60,6 @@ public interface IHqShigoongApprService extends IService<HqShigoongAppr> {
      * @return 结果
      */
     public int deleteHqShigoongApprById(Long id);
+
+    int toBeFinished(String pjtNumber);
 }

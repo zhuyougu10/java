@@ -82,10 +82,10 @@ public class HqProjects extends BaseEntity {
     private Date actualEndDate;
 
     /**
-     * 项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结
+     * 项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-验收, 6-工程评价, 7-结算送审, 8-请款, -1-项目终止
      */
     @Excel(name = "项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结")
-    @ApiModelProperty(value = "项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-待验收, 6-已验收, 7-结算送审, 8-审结, -1-项目终止")
+    @ApiModelProperty(value = "项目状态: 1-编制预算, 2-事前审批, 3-合同会签, 4-施工, 5-验收, 6-工程评价, 7-结算送审, 8-请款, -1-项目终止")
     private Long status;
 
     /**
@@ -168,7 +168,6 @@ public class HqProjects extends BaseEntity {
 
     @ApiModelProperty(value = "监理经理对象")
     private ProjectUserVo supervisorUser;
-
 
 
     /**

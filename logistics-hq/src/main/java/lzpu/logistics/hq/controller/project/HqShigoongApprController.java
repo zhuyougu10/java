@@ -30,12 +30,12 @@ import lzpu.logistics.common.utils.poi.ExcelUtil;
 import lzpu.logistics.common.core.page.TableDataInfo;
 
 /**
- * 施工审批流程信息Controller
+ * 施工流程信息Controller
  *
  * @author lgt
  * @date 2024-11-28
  */
-@Api(tags = "施工审批流程信息管理")
+@Api(tags = "施工流程信息管理")
 @RestController
 @RequestMapping("/hq/appr")
 public class HqShigoongApprController extends BaseController {
@@ -89,9 +89,16 @@ public class HqShigoongApprController extends BaseController {
     @PostMapping
     public R add(@ApiParam(value = "施工审批流程信息对象", required = true)
                  @RequestBody AddShigoongApprDTO dto) {
-
+        //todo 推送施工单位和监理单位
         return R.toAjax(hqShigoongApprService.insertHqShigoongAppr(dto));
     }
+
+    @PostMapping("/toBeFinished")
+    @ApiOperation(value = "标记项目为完工", notes = "根据项目编号将项目状态标记为完工，进入验收状态")
+    public R toBeFinished(String pjtNumber) {
+        return R.toAjax(hqShigoongApprService.toBeFinished(pjtNumber));
+    }
+
 
 //    /**
 //     * 修改施工审批流程信息

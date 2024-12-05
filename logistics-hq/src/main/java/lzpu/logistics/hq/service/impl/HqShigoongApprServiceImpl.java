@@ -3,7 +3,6 @@ package lzpu.logistics.hq.service.impl;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import java.util.Date;
 import java.util.List;
 
 import lzpu.logistics.common.utils.SecurityUtils;
@@ -25,6 +24,7 @@ import lzpu.logistics.hq.service.IHqShigoongApprService;
  */
 @Service
 public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper, HqShigoongAppr> implements IHqShigoongApprService {
+
     @Autowired
     private HqShigoongApprMapper hqShigoongApprMapper;
     @Autowired
@@ -89,8 +89,8 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
         }
     }
 
-    private void validateProject(String pjtNumber) {
-        hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+    private HqProjects validateProject(String pjtNumber) {
+        return hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
                     setPjtNumber(pjtNumber);
                     setStatus(4L);
                 }}).stream()
@@ -146,5 +146,13 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
     @Override
     public int deleteHqShigoongApprById(Long id) {
         return hqShigoongApprMapper.deleteHqShigoongApprById(id);
+    }
+
+    @Override
+    public int toBeFinished(String pjtNumber) {
+        //todo 定时推送
+        HqProjects projects = validateProject(pjtNumber);
+        projects.setStatus(5L);
+        return hqProjectsMapper.updateHqProjects(projects);
     }
 }
