@@ -80,8 +80,7 @@ public class ${ClassName}Controller extends BaseController {
     @ApiOperation(value = "获取${functionName}详细信息", notes = "根据主键查询${functionName}详细信息")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:query')")
     @GetMapping(value = "/{${pkColumn.javaField}}")
-    public R<${ClassName}> getInfo(@ApiParam(value = "${functionName}主键", required = true)
-                     @PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+    public R<${ClassName}> getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
         return R.ok(${className}Service.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField}));
     }
 
@@ -92,7 +91,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping
-    public R add(@ApiParam(value = "${functionName}对象", required = true)
+    public R add(
                  @RequestBody ${ClassName} ${className}) {
         return R.toAjax(${className}Service.insert${ClassName}(${className}));
     }
@@ -104,7 +103,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping
-    public R edit(@ApiParam(value = "${functionName}对象", required = true)
+    public R edit(
                   @RequestBody ${ClassName} ${className}) {
         return R.toAjax(${className}Service.update${ClassName}(${className}));
     }
@@ -116,8 +115,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
     @Log(title = "${functionName}", businessType = BusinessType.DELETE)
     @DeleteMapping("/{${pkColumn.javaField}s}")
-    public R remove(@ApiParam(value = "${functionName}主键数组", required = true)
-                    @PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+    public R remove(@PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
         return R.toAjax(${className}Service.delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaField}s));
     }
 }

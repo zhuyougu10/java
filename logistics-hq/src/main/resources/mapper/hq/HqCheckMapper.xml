@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqCheckMapper">
+    
+    <resultMap type="HqCheck" id="HqCheckResult">
+        <result property="id"    column="id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+        <result property="checkStatus"    column="check_status"    />
+        <result property="budgetFile"    column="budget_file"    />
+        <result property="completionFile"    column="completion_file"    />
+        <result property="settlementFile"    column="settlement_file"    />
+        <result property="unqualifiedList"    column="unqualified_list"    />
+        <result property="budgetOpinion"    column="budget_opinion"    />
+        <result property="completionOpinion"    column="completion_opinion"    />
+        <result property="settlementOpinion"    column="settlement_opinion"    />
+        <result property="checkUnit"    column="check_unit"    />
+        <result property="checkFile"    column="check_file"    />
+        <result property="checkTime"    column="check_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectHqCheckVo">
+        select id, pjt_number, check_status, budget_file, completion_file, settlement_file, unqualified_list, budget_opinion, completion_opinion, settlement_opinion, check_unit, check_file, check_time, create_by, create_time, update_by, update_time, remark from hq_check_list
+    </sql>
+
+    <select id="selectHqCheckList" parameterType="HqCheck" resultMap="HqCheckResult">
+        <include refid="selectHqCheckVo"/>
+        <where>
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+            <if test="checkStatus != null "> and check_status = #{checkStatus}</if>
+            <if test="budgetFile != null  and budgetFile != ''"> and budget_file = #{budgetFile}</if>
+            <if test="completionFile != null  and completionFile != ''"> and completion_file = #{completionFile}</if>
+            <if test="settlementFile != null  and settlementFile != ''"> and settlement_file = #{settlementFile}</if>
+            <if test="unqualifiedList != null  and unqualifiedList != ''"> and unqualified_list = #{unqualifiedList}</if>
+            <if test="budgetOpinion != null  and budgetOpinion != ''"> and budget_opinion = #{budgetOpinion}</if>
+            <if test="completionOpinion != null  and completionOpinion != ''"> and completion_opinion = #{completionOpinion}</if>
+            <if test="settlementOpinion != null  and settlementOpinion != ''"> and settlement_opinion = #{settlementOpinion}</if>
+            <if test="checkUnit != null "> and check_unit = #{checkUnit}</if>
+            <if test="checkFile != null  and checkFile != ''"> and check_file = #{checkFile}</if>
+            <if test="checkTime != null "> and check_time = #{checkTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqCheckByPjtNumber" parameterType="string" resultMap="HqCheckResult">
+        <include refid="selectHqCheckVo"/>
+        where pjt_number = #{pjtNumber}
+    </select>
+
+    <insert id="insertHqCheck" parameterType="HqCheck" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_check_list
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null">pjt_number,</if>
+            <if test="checkStatus != null">check_status,</if>
+            <if test="budgetFile != null">budget_file,</if>
+            <if test="completionFile != null">completion_file,</if>
+            <if test="settlementFile != null">settlement_file,</if>
+            <if test="unqualifiedList != null">unqualified_list,</if>
+            <if test="budgetOpinion != null">budget_opinion,</if>
+            <if test="completionOpinion != null">completion_opinion,</if>
+            <if test="settlementOpinion != null">settlement_opinion,</if>
+            <if test="checkUnit != null">check_unit,</if>
+            <if test="checkFile != null">check_file,</if>
+            <if test="checkTime != null">check_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null">#{pjtNumber},</if>
+            <if test="checkStatus != null">#{checkStatus},</if>
+            <if test="budgetFile != null">#{budgetFile},</if>
+            <if test="completionFile != null">#{completionFile},</if>
+            <if test="settlementFile != null">#{settlementFile},</if>
+            <if test="unqualifiedList != null">#{unqualifiedList},</if>
+            <if test="budgetOpinion != null">#{budgetOpinion},</if>
+            <if test="completionOpinion != null">#{completionOpinion},</if>
+            <if test="settlementOpinion != null">#{settlementOpinion},</if>
+            <if test="checkUnit != null">#{checkUnit},</if>
+            <if test="checkFile != null">#{checkFile},</if>
+            <if test="checkTime != null">#{checkTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqCheck" parameterType="HqCheck">
+        update hq_check_list
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pjtNumber != null">pjt_number = #{pjtNumber},</if>
+            <if test="checkStatus != null">check_status = #{checkStatus},</if>
+            <if test="budgetFile != null">budget_file = #{budgetFile},</if>
+            <if test="completionFile != null">completion_file = #{completionFile},</if>
+            <if test="settlementFile != null">settlement_file = #{settlementFile},</if>
+            <if test="unqualifiedList != null">unqualified_list = #{unqualifiedList},</if>
+            <if test="budgetOpinion != null">budget_opinion = #{budgetOpinion},</if>
+            <if test="completionOpinion != null">completion_opinion = #{completionOpinion},</if>
+            <if test="settlementOpinion != null">settlement_opinion = #{settlementOpinion},</if>
+            <if test="checkUnit != null">check_unit = #{checkUnit},</if>
+            <if test="checkFile != null">check_file = #{checkFile},</if>
+            <if test="checkTime != null">check_time = #{checkTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqCheckById" parameterType="Long">
+        delete from hq_check_list where id = #{id}
+    </delete>
+
+    <delete id="deleteHqCheckByIds" parameterType="String">
+        delete from hq_check_list where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
