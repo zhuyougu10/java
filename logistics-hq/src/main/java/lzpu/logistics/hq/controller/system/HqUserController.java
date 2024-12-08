@@ -89,6 +89,8 @@ public class HqUserController extends BaseController {
         return R.ok(hqUserService.getAllPosts());
     }
 
+
+
 }
 
 

@@ -3,6 +3,8 @@ package lzpu.logistics.common.utils;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import lzpu.logistics.common.utils.sign.Md5Utils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -89,29 +91,55 @@ public class SecurityUtils
         return SecurityContextHolder.getContext().getAuthentication();
     }
 
-    /**
-     * 生成BCryptPasswordEncoder密码
-     *
-     * @param password 密码
-     * @return 加密字符串
-     */
-    public static String encryptPassword(String password)
-    {
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        return passwordEncoder.encode(password);
-    }
+//    /**
+//     * 生成BCryptPasswordEncoder密码
+//     *
+//     * @param password 密码
+//     * @return 加密字符串
+//     */
+//    public static String encryptPassword(String password)
+//    {
+//        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+//        return passwordEncoder.encode(password);
+//    }
+/**
+ * 加密密码字符串
+ * 使用 MD5 加密算法对原始密码进行加密，以提高安全性
+ *
+ * @param password 原始密码字符串，需要进行加密处理
+ * @return 加密后的密码字符串
+ */
+public static String encryptPassword(String password) {
+    // 使用 Md5Utils 的 hash 方法进行 MD5 加密
+    return Md5Utils.hash(password);
+}
+
+
+//    /**
+//     * 判断密码是否相同
+//     *
+//     * @param rawPassword 真实密码
+//     * @param encodedPassword 加密后字符
+//     * @return 结果
+//     */
+//    public static boolean matchesPassword(String rawPassword, String encodedPassword)
+//    {
+//        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+//        return passwordEncoder.matches(rawPassword, encodedPassword);
+//    }
 
     /**
      * 判断密码是否相同
      *
-     * @param rawPassword 真实密码
-     * @param encodedPassword 加密后字符
+     * @param rawPassword     真实密码（未加密）
+     * @param encodedPassword 加密后的密码
      * @return 结果
      */
-    public static boolean matchesPassword(String rawPassword, String encodedPassword)
-    {
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        return passwordEncoder.matches(rawPassword, encodedPassword);
+    public static boolean matchesPassword(String rawPassword, String encodedPassword) {
+        // 对真实密码进行 MD5 加密
+        String hashedPassword = Md5Utils.hash(rawPassword);
+        // 比较加密后的结果是否一致
+        return hashedPassword != null && hashedPassword.equals(encodedPassword);
     }
 
     /**

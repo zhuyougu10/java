@@ -26,5 +26,6 @@ public interface IHqUserService {
     List<DeptVO> getAllDeptHierarchy();
 
     List<PostVO> getAllPosts();
+
 }
 

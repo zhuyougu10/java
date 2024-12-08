@@ -32,6 +32,7 @@ public class HqUserServiceImpl implements IHqUserService {
     @Override
     public List<UserVO> getUserList(UserVO userVo) {
         if (userVo.getUserId() != null) return userMapper.selectUserById(userVo.getUserId());
+
         return userMapper.selectUserList(userVo);
     }
 
@@ -174,6 +175,7 @@ public class HqUserServiceImpl implements IHqUserService {
     public List<PostVO> getAllPosts() {
         return userMapper.getAllPosts();
     }
+
 
 }
 
