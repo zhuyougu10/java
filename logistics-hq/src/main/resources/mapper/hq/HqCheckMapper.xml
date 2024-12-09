@@ -26,7 +26,26 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectHqCheckVo">
-        select id, pjt_number, check_status, budget_file, completion_file, settlement_file, unqualified_list, budget_opinion, completion_opinion, settlement_opinion, check_unit, check_file, check_time, create_by, create_time, update_by, update_time, remark from hq_check_list
+	    select id,
+	           status,
+	           pjt_number,
+	           check_status,
+	           budget_file,
+	           completion_file,
+	           settlement_file,
+	           unqualified_list,
+	           budget_opinion,
+	           completion_opinion,
+	           settlement_opinion,
+	           check_unit,
+	           check_file,
+	           check_time,
+	           create_by,
+	           create_time,
+	           update_by,
+	           update_time,
+	           remark
+	    from hq_check
     </sql>
 
     <select id="selectHqCheckList" parameterType="HqCheck" resultMap="HqCheckResult">
@@ -53,7 +72,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
     <insert id="insertHqCheck" parameterType="HqCheck" useGeneratedKeys="true" keyProperty="id">
-        insert into hq_check_list
+        insert into hq_check
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="pjtNumber != null">pjt_number,</if>
             <if test="checkStatus != null">check_status,</if>
@@ -95,7 +114,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </insert>
 
     <update id="updateHqCheck" parameterType="HqCheck">
-        update hq_check_list
+        update hq_check
         <trim prefix="SET" suffixOverrides=",">
             <if test="pjtNumber != null">pjt_number = #{pjtNumber},</if>
             <if test="checkStatus != null">check_status = #{checkStatus},</if>
@@ -119,11 +138,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteHqCheckById" parameterType="Long">
-        delete from hq_check_list where id = #{id}
+        delete from hq_check where id = #{id}
     </delete>
 
     <delete id="deleteHqCheckByIds" parameterType="String">
-        delete from hq_check_list where id in
+        delete from hq_check where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

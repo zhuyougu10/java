@@ -1,13 +1,14 @@
 package lzpu.logistics.hq.service.impl;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import lzpu.logistics.common.utils.DateUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.HqProjects;
-import lzpu.logistics.hq.domain.dto.AddFIleDTO;
+import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
@@ -62,22 +63,22 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
      * @return 结果
      */
     @Override
-    public boolean insertHqCheck(AddFIleDTO dto) {
+    public boolean insertHqCheck(AddFileDTO dto) {
         validateProject(dto.getPjtNumber());
         HqCheck check = baseMapper.selectHqCheckByPjtNumber(dto.getPjtNumber());
+
         if (dto.getBudgetFile() == null) {
-            HqPrepBudgetProcess process = budgetProcessMapper
+            dto.setBudgetFile(budgetProcessMapper
                     .selectHqPrepBudgetProcessList(new HqPrepBudgetProcess() {{
                         setPjtNumber(dto.getPjtNumber());
                         setProcName(3L);
                     }})
                     .stream()
                     .reduce((first, second) -> second)
-                    .orElseThrow(() -> new RuntimeException("未找到该项目预算书，请手动上传"));
-            dto.setBudgetFile(process
-                    .getAttachList());
+                    .orElseThrow(() -> new RuntimeException("未找到该项目预算书，请手动上传")).getAttachList());
         }
         if (check != null) {
+            BeanUtils.copyProperties(dto, check);
             return updateById(check);
         }
         check = new HqCheck();
@@ -99,10 +100,16 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         validateProject(dto.getPjtNumber());
         HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
         if (check == null) {
-            throw new RuntimeException("未找到该项目,请检查");
+            throw new RuntimeException("未找到项目,请检查");
+        }
+        boolean adopt = Arrays.stream(check.getUnqualifiedList().split(","))
+                .map(Long::parseLong)
+                .collect(Collectors.toList()).contains(0L);
+        if (adopt) {
+            throw new RuntimeException("项目已通过审核,请勿重复操作");
         }
         BeanUtils.copyProperties(dto, check);
-        if (dto.getUnqualifiedList().isEmpty()) {
+        if (!dto.getUnqualifiedList().isEmpty()) {
             check.setStatus(1L);
             check.setUnqualifiedList(dto.getUnqualifiedList().toString());
         }

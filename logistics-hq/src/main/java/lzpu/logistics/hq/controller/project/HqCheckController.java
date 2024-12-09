@@ -1,6 +1,6 @@
 package lzpu.logistics.hq.controller.project;
 
-import lzpu.logistics.hq.domain.dto.AddFIleDTO;
+import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,28 +34,6 @@ public class HqCheckController extends BaseController {
     @Autowired
     private IHqCheckService hqCheckService;
 
-///**
-// * 查询验收列表
-// */
-//@ApiOperation(value = "查询验收列表", notes = "查询验收列表数据")
-//@GetMapping("/list")
-//    public TableDataInfo<HqCheck> list(HqCheck hqCheck) {
-//        startPage();
-//        List<HqCheck> list = hqCheckService.selectHqCheckList(hqCheck);
-//        return getDataTable(list);
-//    }
-
-//    /**
-//     * 导出验收列表
-//     */
-//    @ApiOperation(value = "导出验收列表", notes = "导出验收列表数据")
-//    @Log(title = "验收", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export")
-//    public void export(HttpServletResponse response, HqCheck hqCheck) {
-//        List<HqCheck> list = hqCheckService.selectHqCheckList(hqCheck);
-//        ExcelUtil<HqCheck> util = new ExcelUtil<HqCheck>(HqCheck.class);
-//        util.exportExcel(response, list, "验收数据");
-//    }
 
     /**
      * 获取验收详细信息
@@ -69,10 +47,10 @@ public class HqCheckController extends BaseController {
     /**
      * 新增验收
      */
-    @ApiOperation(value = "新增验收", notes = "施工方新增验收信息")
+    @ApiOperation(value = "提交验收", notes = "施工方提交验收信息")
     @Log(title = "验收", businessType = BusinessType.INSERT)
     @PostMapping
-    public R add(@RequestBody AddFIleDTO dto) {
+    public R add(@RequestBody AddFileDTO dto) {
         return R.toAjax(hqCheckService.insertHqCheck(dto));
     }
 
@@ -81,10 +59,16 @@ public class HqCheckController extends BaseController {
      */
     @ApiOperation(value = "学校方审核", notes = "学校方审核项目验收信息")
     @Log(title = "验收", businessType = BusinessType.UPDATE)
-    @PutMapping
+    @PutMapping("/school")
     public R edit(@RequestBody AuditingCheckDTO dto) {
         return R.toAjax(hqCheckService.updateHqCheck(dto));
     }
+
+    @ApiOperation(value = "监理方审核", notes = "监理方审核项目验收信息")
+    public R supervisor() {
+        return R.toAjax(true);
+    }
+
 
     /**
      * 删除验收

@@ -25,7 +25,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(description = "验收对象 hq_check_list")
+@ApiModel(description = "验收对象 hq_check")
 @TableName(resultMap = "lzpu.logistics.hq.mapper.HqCheckMapper.HqCheckResult")
 public class HqCheck extends BaseEntity {
     private static final long serialVersionUID = 1L;

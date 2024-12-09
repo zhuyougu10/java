@@ -3,7 +3,7 @@ package lzpu.logistics.hq.service;
 import java.util.List;
 import lzpu.logistics.hq.domain.HqCheck;
 import com.baomidou.mybatisplus.extension.service.IService;
-import lzpu.logistics.hq.domain.dto.AddFIleDTO;
+import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
 
 /**
@@ -35,7 +35,7 @@ public interface IHqCheckService extends IService<HqCheck> {
      * @param dto 验收
      * @return 结果
      */
-    public boolean insertHqCheck(AddFIleDTO dto);
+    public boolean insertHqCheck(AddFileDTO dto);
 
     /**
      * 修改验收

@@ -7,7 +7,7 @@ import lzpu.logistics.common.annotation.Excel;
 
 @Data
 @ApiModel(description = "施工方上传附件dto")
-public class AddFIleDTO {
+public class AddFileDTO {
     /**
      * 项目编号
      */
