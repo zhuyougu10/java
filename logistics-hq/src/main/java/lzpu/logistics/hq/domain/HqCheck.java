@@ -127,6 +127,8 @@ public class HqCheck extends BaseEntity {
     @Excel(name = "验收时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "验收时间")
     private Date checkTime;
+    @ApiModelProperty(value = "验收地点")
+    private String checkAddress;
 
 
 }
