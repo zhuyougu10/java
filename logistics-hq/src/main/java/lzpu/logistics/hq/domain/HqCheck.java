@@ -130,5 +130,4 @@ public class HqCheck extends BaseEntity {
     @ApiModelProperty(value = "验收地点")
     private String checkAddress;
 
-
 }

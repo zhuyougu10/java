@@ -11,9 +11,11 @@ import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.HqUnits;
 import lzpu.logistics.hq.domain.dto.SignDTO;
 import lzpu.logistics.hq.domain.dto.StartDTO;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
+import lzpu.logistics.hq.mapper.HqUnitsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqCountersignMapper;
@@ -35,6 +37,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     @Autowired
     private RedisCache redisCache;
 
+
     /**
      * 查询合同会签信息
      *
@@ -54,14 +57,20 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
      */
     @Override
     public List<HqCountersign> selectHqCountersignList(HqCountersign hqCountersign) {
-        return hqCountersignMapper.selectHqCountersignList(hqCountersign);
+        HqProjects projects = getProjects(hqCountersign.getPjtNumber());
+        List<HqCountersign> hqCountersigns = hqCountersignMapper.selectHqCountersignList(hqCountersign);
+        if (projects.getSupervisorUserId() != null && projects.getSupervisorId() != null)
+            hqCountersigns.forEach(countersign -> {
+                countersign.setSupervisorUserName(projects.getSupervisorUser().getUserName());
+                countersign.setSupervisorName(projects.getSupervisor().getUnitName());
+            });
+        return hqCountersigns;
     }
 
 
     @Override
     public int parallel(SignDTO signDTO) {
         HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>().eq(HqCountersign::getPjtNumber, signDTO.getPjtNumber()));
-
         if (countersign != null && countersign.getProcessStatus() == 1L && signDTO.getCountersignUrl() != null) {
             countersign.setProcessStatus(2L);
         }
@@ -71,11 +80,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
 
     @Override
     public int start(StartDTO startDTO) {
-        // 查询项目，校验项目是否存在以及状态是否合法
-        HqProjects projects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
-            setPjtNumber(startDTO.getPjtNumber());
-            setStatus(3L);
-        }}).stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
+        HqProjects projects = getProjects(startDTO.getPjtNumber());
 
         // 查询会签信息，校验合同签订状态
         HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>()
@@ -102,6 +107,10 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         Long userId = SecurityUtils.getUserId();
         String cacheKey = resolveCacheKey(userId, startDTO.getPjtNumber(), projects);
 
+        if (SecurityUtils.getUserId().equals(projects.getConManagerId())) {
+            countersign.setOperatorOrg(1L);
+        }
+
         if (cacheKey != null) {
             redisCache.setCacheObject(cacheKey, userId);
         }
@@ -115,6 +124,14 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
 
         // 更新会签记录
         return baseMapper.updateById(countersign);
+    }
+
+    private HqProjects getProjects(String pjtNumber) {
+        // 查询项目，校验项目是否存在以及状态是否合法
+        return hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+            setPjtNumber(pjtNumber);
+            setStatus(3L);
+        }}).stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
     }
 
     /**

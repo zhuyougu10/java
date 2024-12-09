@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -8,6 +9,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import lzpu.logistics.common.annotation.Excel;
@@ -23,6 +25,7 @@ import java.util.Date;
  */
 @Setter
 @Getter
+@ToString
 @TableName(resultMap = "lzpu.logistics.hq.mapper.HqCountersignMapper.HqCountersignResult")
 @ApiModel(description = "合同会签信息对象")
 public class HqCountersign implements Serializable {
@@ -76,7 +79,7 @@ public class HqCountersign implements Serializable {
      * 经办方（0:“学校方”、1:“施工方”、2:“监理方”）
      */
     @Excel(name = "经办方", readConverterExp = "0=:“学校方”、1:“施工方”、2:“监理方”")
-    @ApiModelProperty(value = "经办方 (0: 学校方 1: 施工方 2: 监理方)", example = "0")
+    @ApiModelProperty(value = "经办方 (0: 学校方 1: 施工方)", example = "0")
     private Long operatorOrg;
 
     /**
@@ -93,18 +96,12 @@ public class HqCountersign implements Serializable {
     @ApiModelProperty(value = "项目编号", example = "PJT-001")
     private String pjtNumber;
 
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("processStatus", getProcessStatus())
-                .append("startTime", getStartTime())
-                .append("finishTime", getFinishTime())
-                .append("countersignUrl", getCountersignUrl())
-                .append("contractUrl", getContractUrl())
-                .append("operatorOrg", getOperatorOrg())
-                .append("approvalUserId", getApprovalUserId())
-                .append("pjtNumber", getPjtNumber())
-                .toString();
-    }
+    @Excel(name = "监理单位ID")
+    @ApiModelProperty(value = "监理单位")
+    @TableField(exist = false)
+    private String supervisorName;
+    @ApiModelProperty(value = "监理人")
+    @TableField(exist = false)
+    private String supervisorUserName;
+
 }
