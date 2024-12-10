@@ -1,20 +1,18 @@
 package lzpu.logistics.hq.service.impl;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.dto.AcceptanceNoticeDTO;
 import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
 import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import lzpu.logistics.hq.service.IHqCheckService;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqCheckMapper;
@@ -115,7 +113,6 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         }
 
         BeanUtils.copyProperties(dto, check);
-
         if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains("0")) {
             check.setStatus(1L);
             check.setCheckUnit(1L);
@@ -146,17 +143,33 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         return hqCheckMapper.deleteHqCheckById(id);
     }
 
+    @Override
+    public boolean acceptanceNotice(AcceptanceNoticeDTO dto) {
+        validateProject(dto.getPjtNumber());
+        HqCheck hqCheck = hqCheckMapper.selectHqCheckByPjtNumber(dto.getPjtNumber());
+        BeanUtils.copyProperties(dto, hqCheck);
+        hqCheck.setStatus(3L);
+        hqCheck.setCheckUnit(2L);
+        //todo 发送邮件或短信通知施工方
+        return updateById(hqCheck);
+    }
 
     @Override
     public boolean supervisorAuditing(SupervisorAuditingDTO dto) {
-        validateProject(dto.getPjtNumber());
+        HqProjects projects = validateProject(dto.getPjtNumber());
         HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
         BeanUtils.copyProperties(dto, check);
+        if (dto.getCheckStatus() == 0L) {
+            check.setStatus(1L);
+            check.setCheckUnit(1L);
+        } else {
+            hqProjectsMapper.updateHqProjects(projects);
+        }
         return updateById(check);
     }
 
-    private void validateProject(String pjtNumber) {
-        hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+    private HqProjects validateProject(String pjtNumber) {
+        return hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
                     setPjtNumber(pjtNumber);
                     setStatus(5L);
                 }}).stream()

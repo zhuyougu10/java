@@ -1,8 +1,10 @@
 package lzpu.logistics.hq.service;
 
 import java.util.List;
+
 import lzpu.logistics.hq.domain.HqCheck;
 import com.baomidou.mybatisplus.extension.service.IService;
+import lzpu.logistics.hq.domain.dto.AcceptanceNoticeDTO;
 import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
 import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
@@ -63,4 +65,6 @@ public interface IHqCheckService extends IService<HqCheck> {
     public int deleteHqCheckById(Long id);
 
     boolean supervisorAuditing(SupervisorAuditingDTO dto);
+
+    boolean acceptanceNotice(AcceptanceNoticeDTO dto);
 }

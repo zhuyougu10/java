@@ -70,18 +70,13 @@ public class HqCheckController extends BaseController {
     @ApiOperation(value = "验收通知", notes = "通知施工方验收")
     @PostMapping("/acceptanceNotice")
     public R acceptanceNotice(@RequestBody AcceptanceNoticeDTO dto) {
-        HqCheck hqCheck = hqCheckService.selectHqCheckByPjtNumber(dto.getPjtNumber());
-        BeanUtils.copyProperties(dto, hqCheck);
-        hqCheck.setStatus(3L);
-        hqCheck.setCheckUnit(3L);
-        //todo 发送邮件或短信通知施工方
-        return R.toAjax(hqCheckService.updateById(hqCheck));
+        return R.toAjax(hqCheckService.acceptanceNotice(dto));
+
     }
 
     @ApiOperation(value = "监理方审核", notes = "监理方审核项目验收信息")
     @PostMapping("/supervisor")
     public R supervisor(SupervisorAuditingDTO dto) {
-
         return R.toAjax(hqCheckService.supervisorAuditing(dto));
     }
 
