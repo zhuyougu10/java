@@ -107,24 +107,16 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             throw new RuntimeException("未找到项目,请检查");
         }
 
-        List<Long> checkUnqualifiedList = Arrays.stream(check.getUnqualifiedList().replaceAll("[\\[\\]\\s]", "").split(","))
-                .filter(s -> !s.isEmpty())
-                .map(Long::parseLong)
-                .collect(Collectors.toList());
-
-        if (!checkUnqualifiedList.isEmpty()) {
-            boolean adopt = checkUnqualifiedList.contains(0L);
+        if (!check.getUnqualifiedList().isEmpty()) {
+            boolean adopt = check.getUnqualifiedList().contains("0");
             if (adopt) {
                 throw new RuntimeException("项目已通过审核,请勿重复操作");
             }
         }
 
         BeanUtils.copyProperties(dto, check);
-        check.setUnqualifiedList(dto.getUnqualifiedList().stream()
-                .map(String::valueOf)
-                .collect(Collectors.joining(",")));
 
-        if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains(0L)) {
+        if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains("0")) {
             check.setStatus(1L);
             check.setCheckUnit(1L);
         }
