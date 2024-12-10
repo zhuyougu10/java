@@ -115,9 +115,9 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             }
         }
         BeanUtils.copyProperties(dto, check);
+        check.setUnqualifiedList(dto.getUnqualifiedList().toString());
         if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains(0L)) {
             check.setStatus(1L);
-            check.setUnqualifiedList(dto.getUnqualifiedList().toString());
             check.setCheckUnit(1L);
         }
         return updateById(check);
@@ -144,7 +144,6 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
     public int deleteHqCheckById(Long id) {
         return hqCheckMapper.deleteHqCheckById(id);
     }
-
 
 
     @Override
