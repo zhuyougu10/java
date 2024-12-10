@@ -79,12 +79,13 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         }
         if (check != null) {
             BeanUtils.copyProperties(dto, check);
+            check.setStatus(2L);
             return updateById(check);
         }
         check = new HqCheck();
-        BeanUtils.copyProperties(dto, check);
         check.setCheckUnit(0L);
         check.setStatus(2L);
+        BeanUtils.copyProperties(dto, check);
         return save(check);
     }
 

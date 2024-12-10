@@ -104,7 +104,7 @@ public class HqCheck extends BaseEntity {
      * 经办单位（经办单位0学校 1施工 2监理）
      */
     @Excel(name = "经办单位", readConverterExp = "经办单位0学校 1施工 2监理")
-    @ApiModelProperty(value = "经办单位0学校 1施工 2监理")
+    @ApiModelProperty(value = "经办单位 0学校 1施工 2监理")
     private Long checkUnit;
 
     /**
