@@ -65,8 +65,8 @@ public class ${ClassName} extends ${Entity} {
                 #end
             #end
             #if($column.isPk == 1)
-     @TableId(value = "$column.columnName", type = IdType.AUTO)
-     @ApiModelProperty(value = "主键", required = true)
+    @TableId(value = "$column.columnName", type = IdType.AUTO)
+    @ApiModelProperty(value = "主键", required = true)
             #end
      private $column.javaType $column.javaField;
 

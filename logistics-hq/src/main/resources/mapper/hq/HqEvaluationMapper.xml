@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqEvaluationMapper">
+    
+    <resultMap type="HqEvaluation" id="HqEvaluationResult">
+        <result property="id"    column="id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+        <result property="averageScore"    column="average_score"    />
+        <result property="evaluationFilePath"    column="evaluation_file_path"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectHqEvaluationVo">
+        select id, pjt_number, average_score, evaluation_file_path, create_by, create_time, update_by, update_time, remark from hq_evaluation
+    </sql>
+
+    <select id="selectHqEvaluationList" parameterType="HqEvaluation" resultMap="HqEvaluationResult">
+        <include refid="selectHqEvaluationVo"/>
+        <where>  
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+            <if test="averageScore != null "> and average_score = #{averageScore}</if>
+            <if test="evaluationFilePath != null  and evaluationFilePath != ''"> and evaluation_file_path = #{evaluationFilePath}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqEvaluationById" parameterType="Long" resultMap="HqEvaluationResult">
+        <include refid="selectHqEvaluationVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqEvaluation" parameterType="HqEvaluation" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_evaluation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
+            <if test="averageScore != null">average_score,</if>
+            <if test="evaluationFilePath != null">evaluation_file_path,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
+            <if test="averageScore != null">#{averageScore},</if>
+            <if test="evaluationFilePath != null">#{evaluationFilePath},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqEvaluation" parameterType="HqEvaluation">
+        update hq_evaluation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
+            <if test="averageScore != null">average_score = #{averageScore},</if>
+            <if test="evaluationFilePath != null">evaluation_file_path = #{evaluationFilePath},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqEvaluationById" parameterType="Long">
+        delete from hq_evaluation where id = #{id}
+    </delete>
+
+    <delete id="deleteHqEvaluationByIds" parameterType="String">
+        delete from hq_evaluation where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
