@@ -112,7 +112,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             }
         }
         BeanUtils.copyProperties(dto, check);
-        if (!dto.getUnqualifiedList().isEmpty()) {
+        if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains(0L)) {
             check.setStatus(1L);
             check.setUnqualifiedList(dto.getUnqualifiedList().toString());
         }
