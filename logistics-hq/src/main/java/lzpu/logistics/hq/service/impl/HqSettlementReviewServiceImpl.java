@@ -122,8 +122,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         } else if (settlementReview.getSubmissionStatus() == 2) {
             settlementReview.setSubmissionStatus(3L);
             return updateById(settlementReview);
-        }
-        if (settlementReview.getSubmissionStatus() == 3) {
+        } else if (settlementReview.getSubmissionStatus() == 3) {
             settlementReview.setSubmissionStatus(4L);
             return updateById(settlementReview);
         }
