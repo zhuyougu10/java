@@ -4,6 +4,7 @@ import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.dto.AcceptanceNoticeDTO;
 import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
+import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -72,14 +73,16 @@ public class HqCheckController extends BaseController {
         HqCheck hqCheck = hqCheckService.selectHqCheckByPjtNumber(dto.getPjtNumber());
         BeanUtils.copyProperties(dto, hqCheck);
         hqCheck.setStatus(3L);
+        hqCheck.setCheckUnit(3L);
         //todo 发送邮件或短信通知施工方
         return R.toAjax(hqCheckService.updateById(hqCheck));
     }
 
     @ApiOperation(value = "监理方审核", notes = "监理方审核项目验收信息")
     @PostMapping("/supervisor")
-    public R supervisor() {
-        return R.toAjax(true);
+    public R supervisor(SupervisorAuditingDTO dto) {
+
+        return R.toAjax(hqCheckService.supervisorAuditing(dto));
     }
 
 

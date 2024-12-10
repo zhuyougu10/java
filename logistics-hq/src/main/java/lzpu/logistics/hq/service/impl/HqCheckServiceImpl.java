@@ -10,6 +10,7 @@ import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
+import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import lzpu.logistics.hq.service.IHqCheckService;
@@ -79,13 +80,14 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         }
         if (check != null) {
             BeanUtils.copyProperties(dto, check);
+            check.setCheckUnit(0L);
             check.setStatus(2L);
             return updateById(check);
         }
         check = new HqCheck();
+        BeanUtils.copyProperties(dto, check);
         check.setCheckUnit(0L);
         check.setStatus(2L);
-        BeanUtils.copyProperties(dto, check);
         return save(check);
     }
 
@@ -116,6 +118,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains(0L)) {
             check.setStatus(1L);
             check.setUnqualifiedList(dto.getUnqualifiedList().toString());
+            check.setCheckUnit(1L);
         }
         return updateById(check);
     }
@@ -142,6 +145,16 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         return hqCheckMapper.deleteHqCheckById(id);
     }
 
+
+
+    @Override
+    public boolean supervisorAuditing(SupervisorAuditingDTO dto) {
+        validateProject(dto.getPjtNumber());
+        HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
+        BeanUtils.copyProperties(dto, check);
+        return updateById(check);
+    }
+
     private void validateProject(String pjtNumber) {
         hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
                     setPjtNumber(pjtNumber);
@@ -150,5 +163,4 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
     }
-
 }

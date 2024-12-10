@@ -5,6 +5,7 @@ import lzpu.logistics.hq.domain.HqCheck;
 import com.baomidou.mybatisplus.extension.service.IService;
 import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
+import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
 
 /**
  * 验收Service接口
@@ -60,4 +61,6 @@ public interface IHqCheckService extends IService<HqCheck> {
      * @return 结果
      */
     public int deleteHqCheckById(Long id);
+
+    boolean supervisorAuditing(SupervisorAuditingDTO dto);
 }
