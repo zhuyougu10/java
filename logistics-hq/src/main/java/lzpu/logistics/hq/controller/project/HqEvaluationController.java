@@ -1,14 +1,9 @@
 package lzpu.logistics.hq.controller.project;
 
-import java.util.List;
-import javax.servlet.http.HttpServletResponse;
-
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,8 +17,6 @@ import lzpu.logistics.common.core.controller.BaseController;
 import lzpu.logistics.common.enums.BusinessType;
 import lzpu.logistics.hq.domain.HqEvaluation;
 import lzpu.logistics.hq.service.IHqEvaluationService;
-import lzpu.logistics.common.utils.poi.ExcelUtil;
-import lzpu.logistics.common.core.page.TableDataInfo;
 
 /**
  * 工程评价Controller
@@ -42,7 +35,7 @@ public class HqEvaluationController extends BaseController {
     /**
      * 获取工程评价详细信息
      */
-    @ApiOperation(value = "获取工程评价详细信息", notes = "根据主键查询工程评价详细信息")
+    @ApiOperation(value = "获取工程评价详细信息", notes = "根据项目编号查询工程评价详细信息")
     @GetMapping(value = "/{pjtNumber}")
     public R<HqEvaluation> getInfo(@PathVariable("pjtNumber") String pjtNumber) {
         return R.ok(hqEvaluationService.selectHqEvaluationByNumber(pjtNumber));

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqSettlementReviewMapper">
+	
+	<resultMap type="HqSettlementReview" id="HqSettlementReviewResult">
+		<result property="id" column="id"/>
+		<result property="pjtNumber" column="pjt_number"/>
+		<result property="completionDrawing" column="completion_drawing"/>
+		<result property="settlementFile" column="settlement_file"/>
+		<result property="unqualifiedList" column="unqualified_list"/>
+		<result property="settlementOpinion" column="settlement_opinion"/>
+		<result property="completionOpinion" column="completion_opinion"/>
+		<result property="submissionStatus" column="submission_status"/>
+		<result property="operatorOrg" column="operator_org"/>
+		<result property="createBy" column="create_by"/>
+		<result property="createTime" column="create_time"/>
+		<result property="updateBy" column="update_by"/>
+		<result property="updateTime" column="update_time"/>
+		<result property="remark" column="remark"/>
+	</resultMap>
+	
+	<sql id="selectHqSettlementReviewVo">
+		select id,
+		       pjt_number,
+		       completion_drawing,
+		       settlement_file,
+		       unqualified_list,
+		       settlement_opinion,
+		       completion_opinion,
+		       submission_status,
+		       operator_org,
+		       create_by,
+		       create_time,
+		       update_by,
+		       update_time,
+		       remark
+		from hq_settlement_review
+	</sql>
+	
+	<select id="selectHqSettlementReviewList" parameterType="HqSettlementReview" resultMap="HqSettlementReviewResult">
+		<include refid="selectHqSettlementReviewVo"/>
+		<where>
+			<if test="pjtNumber != null  and pjtNumber != ''">and pjt_number = #{pjtNumber}</if>
+			<if test="completionDrawing != null  and completionDrawing != ''">and completion_drawing =
+				#{completionDrawing}
+			</if>
+			<if test="settlementFile != null  and settlementFile != ''">and settlement_file = #{settlementFile}</if>
+			<if test="unqualifiedList != null  and unqualifiedList != ''">and unqualified_list = #{unqualifiedList}</if>
+			<if test="settlementOpinion != null  and settlementOpinion != ''">and settlement_opinion =
+				#{settlementOpinion}
+			</if>
+			<if test="completionOpinion != null  and completionOpinion != ''">and completion_opinion =
+				#{completionOpinion}
+			</if>
+			<if test="submissionStatus != null ">and submission_status = #{submissionStatus}</if>
+			<if test="operatorOrg != null ">and operator_org = #{operatorOrg}</if>
+		</where>
+	</select>
+	
+	<select id="selectHqSettlementReviewById" parameterType="Long" resultMap="HqSettlementReviewResult">
+		<include refid="selectHqSettlementReviewVo"/>
+		where id = #{id}
+	</select>
+	
+	<insert id="insertHqSettlementReview" parameterType="HqSettlementReview" useGeneratedKeys="true" keyProperty="id">
+		insert into hq_settlement_review
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
+			<if test="completionDrawing != null">completion_drawing,</if>
+			<if test="settlementFile != null">settlement_file,</if>
+			<if test="unqualifiedList != null">unqualified_list,</if>
+			<if test="settlementOpinion != null">settlement_opinion,</if>
+			<if test="completionOpinion != null">completion_opinion,</if>
+			<if test="submissionStatus != null">submission_status,</if>
+			<if test="operatorOrg != null">operator_org,</if>
+			<if test="createBy != null">create_by,</if>
+			<if test="createTime != null">create_time,</if>
+			<if test="updateBy != null">update_by,</if>
+			<if test="updateTime != null">update_time,</if>
+			<if test="remark != null">remark,</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
+			<if test="completionDrawing != null">#{completionDrawing},</if>
+			<if test="settlementFile != null">#{settlementFile},</if>
+			<if test="unqualifiedList != null">#{unqualifiedList},</if>
+			<if test="settlementOpinion != null">#{settlementOpinion},</if>
+			<if test="completionOpinion != null">#{completionOpinion},</if>
+			<if test="submissionStatus != null">#{submissionStatus},</if>
+			<if test="operatorOrg != null">#{operatorOrg},</if>
+			<if test="createBy != null">#{createBy},</if>
+			<if test="createTime != null">#{createTime},</if>
+			<if test="updateBy != null">#{updateBy},</if>
+			<if test="updateTime != null">#{updateTime},</if>
+			<if test="remark != null">#{remark},</if>
+		</trim>
+	</insert>
+	
+	<update id="updateHqSettlementReview" parameterType="HqSettlementReview">
+		update hq_settlement_review
+		<trim prefix="SET" suffixOverrides=",">
+			<if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
+			<if test="completionDrawing != null">completion_drawing = #{completionDrawing},</if>
+			<if test="settlementFile != null">settlement_file = #{settlementFile},</if>
+			<if test="unqualifiedList != null">unqualified_list = #{unqualifiedList},</if>
+			<if test="settlementOpinion != null">settlement_opinion = #{settlementOpinion},</if>
+			<if test="completionOpinion != null">completion_opinion = #{completionOpinion},</if>
+			<if test="submissionStatus != null">submission_status = #{submissionStatus},</if>
+			<if test="operatorOrg != null">operator_org = #{operatorOrg},</if>
+			<if test="createBy != null">create_by = #{createBy},</if>
+			<if test="createTime != null">create_time = #{createTime},</if>
+			<if test="updateBy != null">update_by = #{updateBy},</if>
+			<if test="updateTime != null">update_time = #{updateTime},</if>
+			<if test="remark != null">remark = #{remark},</if>
+		</trim>
+		where id = #{id}
+	</update>
+	
+	<delete id="deleteHqSettlementReviewById" parameterType="Long">
+		delete
+		from hq_settlement_review
+		where id = #{id}
+	</delete>
+	
+	<delete id="deleteHqSettlementReviewByIds" parameterType="String">
+		delete from hq_settlement_review where id in
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+</mapper>
