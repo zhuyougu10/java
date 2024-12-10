@@ -14,6 +14,7 @@ import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import lzpu.logistics.hq.service.IHqCheckService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqCheckMapper;
@@ -105,23 +106,31 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (check == null) {
             throw new RuntimeException("未找到项目,请检查");
         }
-        String checkUnqualifiedList = check.getUnqualifiedList();
-        if (checkUnqualifiedList != null) {
-            boolean adopt = Arrays.stream(checkUnqualifiedList.split(","))
-                    .map(Long::parseLong)
-                    .collect(Collectors.toList()).contains(0L);
+
+        List<Long> checkUnqualifiedList = Arrays.stream(check.getUnqualifiedList().replaceAll("[\\[\\]\\s]", "").split(","))
+                .filter(s -> !s.isEmpty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+
+        if (!checkUnqualifiedList.isEmpty()) {
+            boolean adopt = checkUnqualifiedList.contains(0L);
             if (adopt) {
                 throw new RuntimeException("项目已通过审核,请勿重复操作");
             }
         }
+
         BeanUtils.copyProperties(dto, check);
-        check.setUnqualifiedList(dto.getUnqualifiedList().toString());
+        check.setUnqualifiedList(dto.getUnqualifiedList().stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(",")));
+
         if (!dto.getUnqualifiedList().isEmpty() && !dto.getUnqualifiedList().contains(0L)) {
             check.setStatus(1L);
             check.setCheckUnit(1L);
         }
         return updateById(check);
     }
+
 
     /**
      * 批量删除验收
