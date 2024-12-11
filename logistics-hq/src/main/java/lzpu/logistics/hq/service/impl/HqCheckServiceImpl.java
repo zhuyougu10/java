@@ -105,8 +105,9 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             throw new RuntimeException("未找到项目,请检查");
         }
 
-        if (!check.getUnqualifiedList().isEmpty()) {
-            boolean adopt = check.getUnqualifiedList().contains("0");
+        String unqualifiedList = check.getUnqualifiedList();
+        if (unqualifiedList != null && !unqualifiedList.isEmpty()) {
+            boolean adopt = unqualifiedList.contains("0");
             if (adopt) {
                 throw new RuntimeException("项目已通过审核,请勿重复操作");
             }

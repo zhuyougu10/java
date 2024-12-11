@@ -70,10 +70,9 @@ public class HqShigoongApprController extends BaseController {
     }
 
     @PostMapping("/toBeFinished")
-    @PreAuthorize("@ss.hasAnyRoles('school')")
+    @PreAuthorize("@ss.hasAnyRoles('construction')")
     @ApiOperation(value = "标记项目为完工", notes = "根据项目编号将项目状态标记为完工，进入验收状态")
     public R toBeFinished(String pjtNumber) {
         return R.toAjax(hqShigoongApprService.toBeFinished(pjtNumber));
     }
-
 }

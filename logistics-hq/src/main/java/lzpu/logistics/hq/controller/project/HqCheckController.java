@@ -75,7 +75,6 @@ public class HqCheckController extends BaseController {
     @PreAuthorize("@ss.hasAnyRoles('school')")
     public R acceptanceNotice(@RequestBody AcceptanceNoticeDTO dto) {
         return R.toAjax(hqCheckService.acceptanceNotice(dto));
-
     }
 
     @ApiOperation(value = "监理方审核", notes = "监理方审核项目验收信息")
