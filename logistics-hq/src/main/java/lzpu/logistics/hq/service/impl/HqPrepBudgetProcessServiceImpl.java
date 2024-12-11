@@ -219,7 +219,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 完成项目并设置状态
      */
     private void finalizeProject(HqProjects projects, HqPrepBudgetProcess nextProcess) {
-        if (!SecurityUtils.getUserId().equals(projects.getContractorId())) {
+        if (!SecurityUtils.getUserId().equals(projects.getPrincipalId())) {
             throw new RuntimeException("提交失败，您不是项目负责人");
         }
         nextProcess.setApprover(0L);

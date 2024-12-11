@@ -29,6 +29,9 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     @Autowired
     private IHqPrepBudgetProcessService hqPrepBudgetProcessService;
 
+    @Autowired
+    HqPrepBudgetProcessMapper hqPrepBudgetProcessMapper;
+
 
     /**
      * 查询项目信息
@@ -84,7 +87,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         process.setApprovalUserId(addProjectsDTO.getPrincipalId());
         process.setLastProcId(-1L);
         process.setApprover(0L);
-        process.setApprovalDep("后勤基建部");
+        process.setApprovalDep("后勤基建科");
         process.setPjtType(hqProjects.getPjtType());
         hqPrepBudgetProcessService.insertHqPrepBudgetProcess(process);
         hqProjectsMapper.insertHqProjects(hqProjects);
@@ -110,8 +113,6 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         return hqProjectsMapper.updateHqProjects(hqProjects);
     }
 
-    @Autowired
-    HqPrepBudgetProcessMapper hqPrepBudgetProcessMapper;
 
     /**
      * 批量删除项目信息
