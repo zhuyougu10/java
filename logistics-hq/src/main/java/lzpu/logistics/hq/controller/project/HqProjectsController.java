@@ -110,7 +110,7 @@ public class HqProjectsController extends BaseController {
     @GetMapping("/IndexList")
     public TableDataInfo<IndexListVO> IndexList() {
         HqProjects hqProjects = new HqProjects();
-        hqProjects.setIsPkgPjt(0);
+        hqProjects.setIsPkgPjt(0L);
         startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         List<IndexListVO> listVos = BeanUtils.copyList(list, IndexListVO.class);
