@@ -84,7 +84,7 @@ public class HqShigoongApprController extends BaseController {
      * 新增施工审批流程信息
      */
     @ApiOperation(value = "添加工作记录", notes = "新增工作记录")
-//    @PreAuthorize("@ss.hasPermi('hq:appr:add')")
+    @PreAuthorize("@ss.hasAnyRoles('school,supervision')")
     @Log(title = "施工审批流程信息", businessType = BusinessType.INSERT)
     @PostMapping
     public R add(@ApiParam(value = "施工审批流程信息对象", required = true)
@@ -94,6 +94,7 @@ public class HqShigoongApprController extends BaseController {
     }
 
     @PostMapping("/toBeFinished")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "标记项目为完工", notes = "根据项目编号将项目状态标记为完工，进入验收状态")
     public R toBeFinished(String pjtNumber) {
         return R.toAjax(hqShigoongApprService.toBeFinished(pjtNumber));

@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.controller.project;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -47,6 +48,7 @@ public class HqEvaluationController extends BaseController {
     @ApiOperation(value = "新增工程评价", notes = "新增工程评价信息")
     @Log(title = "工程评价", businessType = BusinessType.INSERT)
     @PostMapping
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R add(@RequestBody HqEvaluation hqEvaluation) {
         return R.toAjax(hqEvaluationService.insertHqEvaluation(hqEvaluation));
     }
@@ -57,6 +59,7 @@ public class HqEvaluationController extends BaseController {
     @ApiOperation(value = "修改工程评价", notes = "修改工程评价信息")
     @Log(title = "工程评价", businessType = BusinessType.UPDATE)
     @PutMapping
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R edit(@RequestBody HqEvaluation hqEvaluation) {
         return R.toAjax(hqEvaluationService.updateHqEvaluation(hqEvaluation));
     }

@@ -7,6 +7,7 @@ import io.swagger.annotations.ApiOperation;
 import lzpu.logistics.hq.domain.dto.SignDTO;
 import lzpu.logistics.hq.domain.dto.StartDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,12 +44,14 @@ public class HqCountersignController extends BaseController {
 
     @PostMapping("/parallel")
     @ApiOperation(value = "会签流程")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R parallel(@RequestBody SignDTO signDTO) {
         return R.toAjax(hqCountersignService.parallel(signDTO));
     }
 
     @ApiOperation(value = "发送开工通知", notes = "如果是项目负责人则是发送开工通知，如果是施工方或监理方则是开工")
     @PostMapping("/start")
+    @PreAuthorize("@ss.hasAnyRoles('school,construction')")
     public R start(@RequestBody StartDTO startDTO) {
         return R.toAjax(hqCountersignService.start(startDTO));
     }

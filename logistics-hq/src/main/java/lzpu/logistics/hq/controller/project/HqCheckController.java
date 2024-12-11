@@ -54,7 +54,7 @@ public class HqCheckController extends BaseController {
     @ApiOperation(value = "提交验收", notes = "施工方提交验收信息")
     @Log(title = "验收", businessType = BusinessType.INSERT)
     @PostMapping
-//    @PreAuthorize("@ss.hasAnyRoles('school')")
+    @PreAuthorize("@ss.hasAnyRoles('construction')")
     public R add(@RequestBody AddFileDTO dto) {
         return R.toAjax(hqCheckService.insertHqCheck(dto));
     }
@@ -65,12 +65,14 @@ public class HqCheckController extends BaseController {
     @ApiOperation(value = "学校方审核", notes = "学校方审核项目验收信息")
     @Log(title = "验收", businessType = BusinessType.UPDATE)
     @PostMapping("/school")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R edit(@RequestBody AuditingCheckDTO dto) {
         return R.toAjax(hqCheckService.updateHqCheck(dto));
     }
 
     @ApiOperation(value = "验收通知", notes = "通知施工方验收")
     @PostMapping("/acceptanceNotice")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R acceptanceNotice(@RequestBody AcceptanceNoticeDTO dto) {
         return R.toAjax(hqCheckService.acceptanceNotice(dto));
 
@@ -78,6 +80,7 @@ public class HqCheckController extends BaseController {
 
     @ApiOperation(value = "监理方审核", notes = "监理方审核项目验收信息")
     @PostMapping("/supervisor")
+    @PreAuthorize("@ss.hasAnyRoles('supervisor')")
     public R supervisor(SupervisorAuditingDTO dto) {
         return R.toAjax(hqCheckService.supervisorAuditing(dto));
     }
