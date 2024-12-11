@@ -56,30 +56,6 @@ public class HqShigoongApprController extends BaseController {
         return getDataTable(BeanUtils.copyList(list, ShigoongApprListVO.class));
     }
 
-//    /**
-//     * 导出施工审批流程信息列表
-//     */
-//    @ApiOperation(value = "导出施工审批流程信息列表", notes = "导出施工审批流程信息列表数据")
-////    @PreAuthorize("@ss.hasPermi('hq:appr:export')")
-//    @Log(title = "施工审批流程信息", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export")
-//    public void export(HttpServletResponse response, HqShigoongAppr hqShigoongAppr) {
-//        List<HqShigoongAppr> list = hqShigoongApprService.selectHqShigoongApprList(hqShigoongAppr);
-//        ExcelUtil<HqShigoongAppr> util = new ExcelUtil<HqShigoongAppr>(HqShigoongAppr.class);
-//        util.exportExcel(response, list, "施工审批流程信息数据");
-//    }
-
-//    /**
-//     * 获取施工审批流程信息详细信息
-//     */
-//    @ApiOperation(value = "获取施工审批流程信息详细信息", notes = "根据主键查询施工审批流程信息详细信息")
-////    @PreAuthorize("@ss.hasPermi('hq:appr:query')")
-//    @GetMapping(value = "/{id}")
-//    public R<HqShigoongAppr> getInfo(@ApiParam(value = "施工审批流程信息主键", required = true)
-//                                     @PathVariable("id") Long id) {
-//        return R.ok(hqShigoongApprService.selectHqShigoongApprById(id));
-//    }
-
     /**
      * 新增施工审批流程信息
      */
@@ -100,28 +76,4 @@ public class HqShigoongApprController extends BaseController {
         return R.toAjax(hqShigoongApprService.toBeFinished(pjtNumber));
     }
 
-
-//    /**
-//     * 修改施工审批流程信息
-//     */
-//    @ApiOperation(value = "修改施工审批流程信息", notes = "修改施工审批流程信息信息")
-////    @PreAuthorize("@ss.hasPermi('hq:appr:edit')")
-//    @Log(title = "施工审批流程信息", businessType = BusinessType.UPDATE)
-//    @PutMapping
-//    public R edit(@ApiParam(value = "施工审批流程信息对象", required = true)
-//                  @RequestBody HqShigoongAppr hqShigoongAppr) {
-//        return R.toAjax(hqShigoongApprService.updateHqShigoongAppr(hqShigoongAppr));
-//    }
-//
-//    /**
-//     * 删除施工审批流程信息
-//     */
-//    @ApiOperation(value = "删除施工审批流程信息", notes = "根据主键删除施工审批流程信息信息")
-////    @PreAuthorize("@ss.hasPermi('hq:appr:remove')")
-//    @Log(title = "施工审批流程信息", businessType = BusinessType.DELETE)
-//    @DeleteMapping("/{ids}")
-//    public R remove(@ApiParam(value = "施工审批流程信息主键数组", required = true)
-//                    @PathVariable Long[] ids) {
-//        return R.toAjax(hqShigoongApprService.deleteHqShigoongApprByIds(ids));
-//    }
 }

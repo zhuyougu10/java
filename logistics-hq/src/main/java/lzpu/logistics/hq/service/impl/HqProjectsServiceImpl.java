@@ -53,6 +53,11 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
+        if (SecurityUtils.hasRole("construction")) {
+            hqProjects.setConManagerId(SecurityUtils.getUserId());
+        } else if (SecurityUtils.hasRole("supervisor")) {
+            hqProjects.setSupervisorUserId(SecurityUtils.getUserId());
+        }
         PageUtils.startPage();
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
