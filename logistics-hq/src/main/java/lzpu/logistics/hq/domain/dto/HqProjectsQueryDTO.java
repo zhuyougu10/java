@@ -19,7 +19,7 @@ public class HqProjectsQueryDTO {
     private String name; // 项目名称
 
     @ApiModelProperty(value = "项目类型", example = "1")
-    private Integer pjtType; // 项目类型
+    private Long pjtType; // 项目类型
 
     @ApiModelProperty(value = "开始日期", example = "2023-01-01")
     private java.util.Date startDate; // 开始日期
@@ -31,7 +31,7 @@ public class HqProjectsQueryDTO {
     private java.util.Date actualEndDate; // 实际结束日期
 
     @ApiModelProperty(value = "项目状态", example = "1")
-    private Integer status; // 项目状态
+    private Long status; // 项目状态
 
     @ApiModelProperty(value = "合同名称", example = "合同A")
     private String contractName; // 合同名称
@@ -46,5 +46,5 @@ public class HqProjectsQueryDTO {
     private BigDecimal budget;
 
     @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
-    private Integer submissionStatus;
+    private Long submissionStatus;
 }

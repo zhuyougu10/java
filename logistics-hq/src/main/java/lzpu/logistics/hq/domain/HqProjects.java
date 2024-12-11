@@ -175,7 +175,7 @@ public class HqProjects extends BaseEntity {
      */
     @Excel(name = "是否打包项目 0-否，1-是")
     @ApiModelProperty(value = "是否打包项目 0-否，1-是")
-    private Integer isPkgPjt;
+    private Long isPkgPjt;
 
     /**
      * 父项目ID
@@ -214,7 +214,7 @@ public class HqProjects extends BaseEntity {
     private Long completionStatus;
 
     @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
-    private Integer submissionStatus;
+    private Long submissionStatus;
 
     // todo 记得挪到 Vo
     @Excel(name = "下一处理人")

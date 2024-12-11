@@ -44,7 +44,6 @@ public class HqProjectsController extends BaseController {
     public TableDataInfo<HqProjects> list(@ApiParam(value = "项目信息查询条件") HqProjectsQueryDTO hqProjectsQueryDTO) {
         HqProjects hqProjects = new HqProjects();
         BeanUtils.copyBeanProp(hqProjects, hqProjectsQueryDTO);
-        startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         return getDataTable(list);
     }
