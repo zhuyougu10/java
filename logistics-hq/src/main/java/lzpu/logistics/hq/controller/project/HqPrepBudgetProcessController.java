@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiOperation;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import lzpu.logistics.common.core.controller.BaseController;
 import lzpu.logistics.common.core.domain.R;
@@ -46,6 +47,7 @@ public class HqPrepBudgetProcessController extends BaseController {
 
     @PutMapping("/updateUserId")
     @ApiOperation(value = "部门审批修改审批人")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R updateApprovalUserId(@RequestParam("procId") Long procId, @RequestParam("userId") Long approvalUserId) {
         return R.toAjax(hqPrepBudgetProcessService.updateApprovalUserId(procId, approvalUserId));
     }

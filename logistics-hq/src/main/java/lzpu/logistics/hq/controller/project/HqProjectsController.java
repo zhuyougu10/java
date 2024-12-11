@@ -11,6 +11,7 @@ import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import lzpu.logistics.common.annotation.Log;
 import lzpu.logistics.common.core.controller.BaseController;
@@ -76,6 +77,7 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "编制预算新增项目")
     @Log(title = "项目信息", businessType = BusinessType.INSERT)
     @PostMapping
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R<HqProjects> add(@ApiParam(value = "项目信息DTO") @RequestBody AddProjectsDTO addProjectsDto) {
         return R.toAjax(hqProjectsService.insertHqProjects(addProjectsDto));
     }
@@ -86,6 +88,7 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "修改项目信息")
     @Log(title = "项目信息", businessType = BusinessType.UPDATE)
     @PutMapping
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R edit(@ApiParam(value = "项目信息") @RequestBody AddProjectsDTO addProjectsDto) {
         return R.toAjax(hqProjectsService.updateHqProjects(addProjectsDto));
     }
@@ -96,6 +99,7 @@ public class HqProjectsController extends BaseController {
     @ApiOperation(value = "删除项目信息")
     @Log(title = "项目信息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R remove(@ApiParam(value = "项目ID数组", required = true) @PathVariable Long[] ids) {
         return R.toAjax(hqProjectsService.deleteHqProjectsByIds(ids));
     }

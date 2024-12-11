@@ -8,6 +8,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import lzpu.logistics.common.annotation.Log;
 import lzpu.logistics.common.core.controller.BaseController;
@@ -38,6 +39,7 @@ public class HqUnitsController extends BaseController {
     // @PreAuthorize("@ss.hasPermi('hq:units:list')")
     @ApiOperation(value = "查询单位列表")
     @GetMapping("/list")
+//    @PreAuthorize("@ss.hasAnyRoles('school')")
     public TableDataInfo<HqUnits> list(@ApiParam(value = "单位查询条件") HqUnits hqUnits) {
         startPage();
         List<HqUnits> list = hqUnitsService.selectHqUnitsList(hqUnits);
@@ -51,6 +53,7 @@ public class HqUnitsController extends BaseController {
     @Log(title = "单位", businessType = BusinessType.EXPORT)
     @ApiOperation(value = "导出单位列表")
     @PostMapping("/export")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public void export(HttpServletResponse response, @ApiParam(value = "单位查询条件") HqUnits hqUnits) {
         List<HqUnits> list = hqUnitsService.selectHqUnitsList(hqUnits);
         ExcelUtil<HqUnits> util = new ExcelUtil<>(HqUnits.class);
@@ -63,6 +66,7 @@ public class HqUnitsController extends BaseController {
     // @PreAuthorize("@ss.hasPermi('hq:units:query')")
     @ApiOperation(value = "获取单位详细信息")
     @GetMapping(value = "/{id}")
+//    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R<HqUnits> getInfo(@ApiParam(value = "单位ID", required = true) @PathVariable("id") Long id) {
         return R.ok(hqUnitsService.selectHqUnitsById(id));
     }
@@ -74,6 +78,7 @@ public class HqUnitsController extends BaseController {
     @Log(title = "单位", businessType = BusinessType.INSERT)
     @ApiOperation(value = "新增单位")
     @PostMapping
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R add(@ApiParam(value = "单位信息", required = true) @RequestBody HqUnits hqUnits) {
         return R.toAjax(hqUnitsService.insertHqUnits(hqUnits));
     }
@@ -85,6 +90,7 @@ public class HqUnitsController extends BaseController {
     @Log(title = "单位", businessType = BusinessType.UPDATE)
     @ApiOperation(value = "修改单位")
     @PutMapping
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R edit(@ApiParam(value = "单位信息", required = true) @RequestBody HqUnits hqUnits) {
         return R.toAjax(hqUnitsService.updateHqUnits(hqUnits));
     }
@@ -96,6 +102,7 @@ public class HqUnitsController extends BaseController {
     @Log(title = "单位", businessType = BusinessType.DELETE)
     @ApiOperation(value = "删除单位")
     @DeleteMapping("/{ids}")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R remove(@ApiParam(value = "单位ID数组", required = true) @PathVariable Long[] ids) {
         return R.toAjax(hqUnitsService.deleteHqUnitsByIds(ids));
     }

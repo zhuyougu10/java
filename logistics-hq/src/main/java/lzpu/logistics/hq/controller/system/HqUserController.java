@@ -29,7 +29,6 @@ public class HqUserController extends BaseController {
     private IHqUserService hqUserService;
 
     @GetMapping("/list")
-    @PreAuthorize("@ss.hasAnyRoles('school')")
     @ApiOperation(value = "获取用户列表", notes = "根据查询条件获取用户列表")
     public TableDataInfo<UserVO> userList(@ApiParam(value = "用户查询条件") UserDTO userDTO) {
         UserVO userVo = new UserVO();

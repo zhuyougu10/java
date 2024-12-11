@@ -6,6 +6,7 @@ import lzpu.logistics.hq.domain.dto.AddFileDTO;
 import lzpu.logistics.hq.domain.dto.AuditingCheckDTO;
 import lzpu.logistics.hq.domain.dto.SupervisorAuditingDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -53,6 +54,7 @@ public class HqCheckController extends BaseController {
     @ApiOperation(value = "提交验收", notes = "施工方提交验收信息")
     @Log(title = "验收", businessType = BusinessType.INSERT)
     @PostMapping
+//    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R add(@RequestBody AddFileDTO dto) {
         return R.toAjax(hqCheckService.insertHqCheck(dto));
     }
