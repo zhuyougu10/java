@@ -84,14 +84,4 @@ public class HqCheckController extends BaseController {
         return R.toAjax(hqCheckService.supervisorAuditing(dto));
     }
 
-
-    /**
-     * 删除验收
-     */
-    @ApiOperation(value = "删除验收", notes = "根据主键删除验收信息")
-    @Log(title = "验收", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
-    public R remove(@PathVariable Long[] ids) {
-        return R.toAjax(hqCheckService.deleteHqCheckByIds(ids));
-    }
 }
