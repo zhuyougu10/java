@@ -80,7 +80,7 @@ public class HqCheckController extends BaseController {
     @ApiOperation(value = "监理方审核", notes = "监理方审核项目验收信息")
     @PostMapping("/supervisor")
     @PreAuthorize("@ss.hasAnyRoles('supervision')")
-    public R supervisor(SupervisorAuditingDTO dto) {
+    public R supervisor(@RequestBody SupervisorAuditingDTO dto) {
         return R.toAjax(hqCheckService.supervisorAuditing(dto));
     }
 

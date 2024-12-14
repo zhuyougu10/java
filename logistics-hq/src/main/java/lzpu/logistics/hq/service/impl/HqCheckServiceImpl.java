@@ -160,10 +160,11 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         HqProjects projects = validateProject(dto.getPjtNumber());
         HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
         BeanUtils.copyProperties(dto, check);
-        if (dto.getCheckStatus() == 0L) {
+        if (dto.getCheckStatus() == 3L) {
             check.setStatus(1L);
             check.setCheckUnit(1L);
         } else {
+            projects.setStatus(6L);
             hqProjectsMapper.updateHqProjects(projects);
         }
         return updateById(check);
