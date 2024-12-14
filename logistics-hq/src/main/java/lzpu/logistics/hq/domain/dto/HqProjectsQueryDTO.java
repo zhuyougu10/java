@@ -3,12 +3,15 @@ package lzpu.logistics.hq.domain.dto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lzpu.logistics.common.core.domain.BaseEntity;
 
 import java.math.BigDecimal;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 @ApiModel(description = "项目查询条件DTO")
-public class HqProjectsQueryDTO {
+public class HqProjectsQueryDTO extends BaseEntity {
     @ApiModelProperty(value = "校区", example = "官塘校区")
     private String schoolDistrict;
 
@@ -47,4 +50,5 @@ public class HqProjectsQueryDTO {
 
     @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
     private Long submissionStatus;
+
 }
