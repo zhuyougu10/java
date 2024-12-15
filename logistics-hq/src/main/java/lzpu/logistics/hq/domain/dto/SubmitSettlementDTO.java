@@ -19,7 +19,7 @@ public class SubmitSettlementDTO {
      */
     @Excel(name = "竣工图文件路径")
     @ApiModelProperty(value = "竣工图文件路径")
-    private String completionDrawing;
+    private String completionFile;
 
     /**
      * 结算送审书文件路径

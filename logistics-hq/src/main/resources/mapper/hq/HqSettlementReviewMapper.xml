@@ -7,7 +7,7 @@
 	<resultMap type="HqSettlementReview" id="HqSettlementReviewResult">
 		<result property="id" column="id"/>
 		<result property="pjtNumber" column="pjt_number"/>
-		<result property="completionDrawing" column="completion_drawing"/>
+		<result property="completionFile" column="completion_file"/>
 		<result property="settlementFile" column="settlement_file"/>
 		<result property="unqualifiedList" column="unqualified_list"/>
 		<result property="settlementOpinion" column="settlement_opinion"/>
@@ -24,7 +24,7 @@
 	<sql id="selectHqSettlementReviewVo">
 		select id,
 		       pjt_number,
-		       completion_drawing,
+		       completion_file,
 		       settlement_file,
 		       unqualified_list,
 		       settlement_opinion,
@@ -43,8 +43,8 @@
 		<include refid="selectHqSettlementReviewVo"/>
 		<where>
 			<if test="pjtNumber != null  and pjtNumber != ''">and pjt_number = #{pjtNumber}</if>
-			<if test="completionDrawing != null  and completionDrawing != ''">and completion_drawing =
-				#{completionDrawing}
+			<if test="completionFile != null  and completionFile != ''">and completion_file =
+				#{completionFile}
 			</if>
 			<if test="settlementFile != null  and settlementFile != ''">and settlement_file = #{settlementFile}</if>
 			<if test="unqualifiedList != null  and unqualifiedList != ''">and unqualified_list = #{unqualifiedList}</if>
@@ -68,7 +68,7 @@
 		insert into hq_settlement_review
 		<trim prefix="(" suffix=")" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
-			<if test="completionDrawing != null">completion_drawing,</if>
+			<if test="completionFile != null">completion_file,</if>
 			<if test="settlementFile != null">settlement_file,</if>
 			<if test="unqualifiedList != null">unqualified_list,</if>
 			<if test="settlementOpinion != null">settlement_opinion,</if>
@@ -83,7 +83,7 @@
 		</trim>
 		<trim prefix="values (" suffix=")" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
-			<if test="completionDrawing != null">#{completionDrawing},</if>
+			<if test="completionFile != null">#{completionFile},</if>
 			<if test="settlementFile != null">#{settlementFile},</if>
 			<if test="unqualifiedList != null">#{unqualifiedList},</if>
 			<if test="settlementOpinion != null">#{settlementOpinion},</if>
@@ -102,7 +102,7 @@
 		update hq_settlement_review
 		<trim prefix="SET" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
-			<if test="completionDrawing != null">completion_drawing = #{completionDrawing},</if>
+			<if test="completionFile != null">completion_file = #{completionFile},</if>
 			<if test="settlementFile != null">settlement_file = #{settlementFile},</if>
 			<if test="unqualifiedList != null">unqualified_list = #{unqualifiedList},</if>
 			<if test="settlementOpinion != null">settlement_opinion = #{settlementOpinion},</if>
