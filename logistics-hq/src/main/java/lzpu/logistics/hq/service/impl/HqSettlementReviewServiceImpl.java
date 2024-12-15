@@ -96,7 +96,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         if (settlementReview.getSubmissionStatus() > 1L) {
             throw new RuntimeException("项目审核通过,请勿重复操作");
         }
-        if (settlementReview.getOperatorOrg() != 1) {
+        if (settlementReview.getOperatorOrg() != 0) {
             throw new RuntimeException("项目未送审");
         }
         BeanUtils.copyProperties(dto, settlementReview);

@@ -12,12 +12,6 @@ public class AuditAndSettlementDTO {
     @Excel(name = "项目编号")
     @ApiModelProperty(value = "项目编号")
     private String pjtNumber;
-    /**
-     * 结算送审书文件路径
-     */
-    @Excel(name = "结算送审书文件路径")
-    @ApiModelProperty(value = "结算送审书文件路径")
-    private String settlementFile;
 
     /**
      * 不合格列表  1.竣工图不合格 2.结算送审书不合格 例:1,2 预算书和竣工图都不合格
