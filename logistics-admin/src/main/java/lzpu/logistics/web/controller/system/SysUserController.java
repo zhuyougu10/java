@@ -105,8 +105,9 @@ public class SysUserController extends BaseController {
             ajax.put("roleIds", sysUser.getRoles().stream().map(SysRole::getRoleId).collect(Collectors.toList()));
         }
         List<SysRole> roles = roleService.selectRoleAll();
-        ajax.put("roles", SysUser.isAdmin(userId) ? roles.stream().filter(r -> r.getRoleId() != 101L || r.getRoleId() != 102L) : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
-
+        ajax.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream()
+                .filter(r -> !r.isAdmin() && r.getRoleId() != 101L && r.getRoleId() != 102L)
+                .collect(Collectors.toList()));
         ajax.put("posts", postService.selectPostAll());
         return ajax;
     }
