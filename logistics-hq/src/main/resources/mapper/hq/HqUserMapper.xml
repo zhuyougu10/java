@@ -97,29 +97,30 @@
     </select>
 
     <select id="getUsersByDeptOrPost" resultMap="UserDTOResultMap">
-        SELECT
-        su.user_id,
-        su.user_name,
-        su.nick_name,
-        su.phonenumber
-        FROM
-        sys_user su
-        LEFT JOIN
-        sys_dept sd
-        ON
-        su.dept_id = sd.dept_id
-        LEFT JOIN
-        sys_user_post suph
-        ON
-        su.user_id = suph.user_id
-        <where>
-            <if test="deptId != null">
-                sd.dept_id = #{deptId}
-            </if>
-            <if test="postId != null">
-                suph.post_id = #{postId}
-            </if>
-        </where>
+	    SELECT
+	    su.user_id,
+	    su.user_name,
+	    su.nick_name,
+	    su.phonenumber
+	    FROM
+	    sys_user su
+	    LEFT JOIN
+	    sys_dept sd
+	    ON
+	    su.dept_id = sd.dept_id
+	    LEFT JOIN
+	    sys_user_post suph
+	    ON
+	    su.user_id = suph.user_id
+	    <where>
+		    <if test="deptId != null">
+			    sd.dept_id = #{deptId}
+		    </if>
+		    <if test="postId != null">
+			    suph.post_id = #{postId}
+		    </if>
+		    and su.del_flag !=2
+	    </where>
     </select>
 
     <select id="getAllDeptHierarchy" resultMap="DeptVOResultMap">
