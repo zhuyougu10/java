@@ -47,51 +47,53 @@
     </resultMap>
 
     <select id="selectUserList" resultMap="UserVOResultMap">
-        select
-        su.user_id,
-        su.user_name,
-        su.nick_name,
-        su.phonenumber,
-        su.email,
-        su.status,
-        su.create_time,
-        su.update_time,
-        hu.id,
-        hu.unit_name,
-        hu.address,
-        hu.contact_person,
-        hu.contact_phone,
-        hu.contact_email,
-        hu.license_url,
-        hu.license_number,
-        hu.status_type,
-        hu.type,
-        hu.create_time,
-        hu.update_time
-        from
-        sys_user su
-        left join
-        hq_user_unit huu on su.user_id = huu.user_id
-        left join
-        hq_units hu on huu.unit_id = hu.id
-        <where>
-            <if test="userId != null">and su.user_id = #{userId}</if>
-            <if test="unitId != null">and huu.unit_id = #{unitId}</if>
-            <if test="userName != null and userName != ''">and su.user_name like concat('%', #{userName}, '%')</if>
-            <if test="nickName != null and nickName != ''">and su.nick_name like concat('%', #{nickName}, '%')</if>
-            <if test="phonenumber != null and phonenumber != ''">and su.phonenumber like
-                concat('%',#{phonenumber},'%')
-            </if>
-            and huu.unit_id is not null
-        </where>
+	    select
+	    su.user_id,
+	    su.user_name,
+	    su.nick_name,
+	    su.phonenumber,
+	    su.email,
+	    su.status,
+	    su.create_time,
+	    su.update_time,
+	    hu.id,
+	    hu.unit_name,
+	    hu.address,
+	    hu.contact_person,
+	    hu.contact_phone,
+	    hu.contact_email,
+	    hu.license_url,
+	    hu.license_number,
+	    hu.status_type,
+	    hu.type,
+	    hu.create_time,
+	    hu.update_time
+	    from
+	    sys_user su
+	    left join
+	    hq_user_unit huu on su.user_id = huu.user_id
+	    left join
+	    hq_units hu on huu.unit_id = hu.id
+	    <where>
+		    <if test="userId != null">and su.user_id = #{userId}</if>
+		    <if test="unitId != null">and huu.unit_id = #{unitId}</if>
+		    <if test="userName != null and userName != ''">and su.user_name like concat('%', #{userName}, '%')</if>
+		    <if test="nickName != null and nickName != ''">and su.nick_name like concat('%', #{nickName}, '%')</if>
+		    <if test="phonenumber != null and phonenumber != ''">and su.phonenumber like
+			    concat('%',#{phonenumber},'%')
+		    </if>
+		    and huu.unit_id is not null
+		    and su.del_flag !=2
+	    </where>
     </select>
 
     <select id="selectUserById" resultMap="UserVOResultMap">
-        SELECT su.user_id, su.nick_name
-        FROM sys_user su
-        <where>
-            <if test="userId != null">and su.user_id = #{userId}</if>
-        </where>
+	    SELECT su.user_id, su.nick_name
+	    FROM sys_user su
+	    <where>
+		    <if test="userId != null">and su.user_id = #{userId}</if>
+		    and su.del_flag !=2
+	    </where>
     </select>
 
     <select id="getUsersByDeptOrPost" resultMap="UserDTOResultMap">
