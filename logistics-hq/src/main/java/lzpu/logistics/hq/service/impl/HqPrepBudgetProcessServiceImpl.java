@@ -67,7 +67,9 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     public int approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
-
+        if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
+            throw new RuntimeException("当前步骤您无权操作");
+        }
         // 验证流程状态是否允许审批
         validateApprovalState(currentProcess);
 
@@ -191,9 +193,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 配置第二阶段流程
      */
     private void configureProcessForSecondStage(HqProjects projects, HqPrepBudgetProcess nextProcess) {
-        if (!SecurityUtils.getUserId().equals(projects.getNextUserId())) {
-            throw new RuntimeException("您无权审批");
-        }
+
         nextProcess.setApprover(1L);
         nextProcess.setApprovalDep(projects.getContractor().getUnitName());
         nextProcess.setApprovalUserId(projects.getConManagerId());
@@ -203,9 +203,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 配置第三阶段流程（预算提交）
      */
     private void configureProcessForThirdStage(HqPrepBudgetProcess currentProcess, HqProjects projects, ApprovalDTO approvalDTO, HqPrepBudgetProcess nextProcess) {
-        if (!SecurityUtils.getUserId().equals(projects.getConManagerId())) {
-            throw new RuntimeException("您不是项目施工方经理，无法提交项目预算");
-        }
+
         if (approvalDTO.getAttachList() == null || approvalDTO.getBudget() == null) {
             throw new RuntimeException("附件或预算不能为空");
         }
@@ -219,9 +217,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 完成项目并设置状态
      */
     private void finalizeProject(HqProjects projects, HqPrepBudgetProcess nextProcess) {
-        if (!SecurityUtils.getUserId().equals(projects.getPrincipalId())) {
-            throw new RuntimeException("提交失败，您不是项目负责人");
-        }
+
         nextProcess.setApprover(0L);
         nextProcess.setApprovalDep(DEPARTMENT);
         nextProcess.setApprovalUserId(projects.getPrincipalId());
@@ -252,9 +248,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 回退到第一阶段流程
      */
     private void revertToFirstProcess(HqPrepBudgetProcess currentProcess) {
-        if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
-            throw new RuntimeException("您无权回退");
-        }
         HqPrepBudgetProcess firstProcess = findProcessByNameAndProject(1L, currentProcess.getPjtNumber());
         if (firstProcess == null) {
             throw new RuntimeException("无法找到流程1：新增项目");
@@ -267,9 +260,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 回退到上一流程
      */
     private void revertToPreviousProcess(HqPrepBudgetProcess currentProcess) {
-        if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
-            throw new RuntimeException("您无权回退");
-        }
         HqPrepBudgetProcess lastProcess = hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessByProcId(currentProcess.getLastProcId());
         if (lastProcess == null) {
             throw new RuntimeException("上一流程不存在，无法回退");
