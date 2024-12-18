@@ -83,7 +83,7 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
 
     private void validatePermissions() {
         boolean school = SecurityUtils.hasRole("school");
-        boolean supervisor = SecurityUtils.hasRole("supervisor");
+        boolean supervisor = SecurityUtils.hasRole("supervision");
         if (!school && !supervisor) {
             throw new RuntimeException("权限不足");
         }
