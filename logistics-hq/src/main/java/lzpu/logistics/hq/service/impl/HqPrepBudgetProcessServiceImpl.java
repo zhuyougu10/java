@@ -67,8 +67,10 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     public int approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
-        if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
-            throw new RuntimeException("当前步骤您无权操作");
+        if (currentProcess.getProcName()!=1){
+            if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
+                throw new RuntimeException("当前步骤您无权操作");
+            }
         }
         // 验证流程状态是否允许审批
         validateApprovalState(currentProcess);
