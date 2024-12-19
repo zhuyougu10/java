@@ -2,6 +2,7 @@ package lzpu.logistics.hq.domain;
 
 import java.math.BigDecimal;
 import java.util.Date;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -13,7 +14,6 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
-
 
 
 /**
@@ -33,48 +33,64 @@ import lombok.*;
 public class HqFinPay extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 主键 */
+    /**
+     * 主键
+     */
     @TableId(value = "id", type = IdType.AUTO)
     @ApiModelProperty(value = "主键", required = true)
-     private Long id;
+    private Long id;
 
-    /** 请款ID */
+    /**
+     * 请款ID
+     */
     @Excel(name = "请款ID")
     @ApiModelProperty(value = "请款ID")
-     private Long reqId;
+    private Long reqId;
 
-    /** 提交财务系统时间 */
+    /**
+     * 提交财务系统时间
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "提交财务系统时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "提交财务系统时间")
-     private Date sysTime;
+    private Date sysTime;
 
-    /** 财务提交财政时间 */
+    /**
+     * 财务提交财政时间
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "财务提交财政时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "财务提交财政时间")
-     private Date treasuryTime;
+    private Date treasuryTime;
 
-    /** 财政支付状态（0未支付1已支付） */
+    /**
+     * 财政支付状态（0未支付1已支付）
+     */
     @Excel(name = "财政支付状态", readConverterExp = "0=未支付1已支付")
     @ApiModelProperty(value = "财政支付状态")
-     private Long status;
+    private Long status;
 
-    /** 支付金额 */
+    /**
+     * 支付金额
+     */
     @Excel(name = "支付金额")
     @ApiModelProperty(value = "支付金额")
-     private BigDecimal payAmt;
+    private BigDecimal payAmt;
 
-    /** 支付时间 */
+    /**
+     * 支付时间
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "支付时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "支付时间")
-     private Date payTime;
+    private Date payTime;
 
-    /** 支付凭证 */
+    /**
+     * 支付凭证
+     */
     @Excel(name = "支付凭证")
     @ApiModelProperty(value = "支付凭证")
-     private String voucher;
+    private String voucher;
 
 
 }

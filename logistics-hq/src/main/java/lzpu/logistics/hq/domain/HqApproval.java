@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.domain;
 
 import java.math.BigDecimal;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -11,7 +12,6 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
-
 
 
 /**
@@ -31,30 +31,40 @@ import lombok.*;
 public class HqApproval extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 主键 */
+    /**
+     * 主键
+     */
     @TableId(value = "id", type = IdType.AUTO)
     @ApiModelProperty(value = "主键", required = true)
-     private Long id;
+    private Long id;
 
-    /** 请款ID */
+    /**
+     * 请款ID
+     */
     @Excel(name = "请款ID")
     @ApiModelProperty(value = "请款ID")
-     private Long reqId;
+    private Long reqId;
 
-    /** 审批状态（1同意2不同意） */
+    /**
+     * 审批状态（1同意2不同意）
+     */
     @Excel(name = "审批状态", readConverterExp = "1=同意2不同意")
     @ApiModelProperty(value = "审批状态")
-     private Long status;
+    private Long status;
 
-    /** 同意金额 */
+    /**
+     * 同意金额
+     */
     @Excel(name = "同意金额")
     @ApiModelProperty(value = "同意金额")
-     private BigDecimal approvedAmt;
+    private BigDecimal approvedAmt;
 
-    /** 拒绝原因 */
+    /**
+     * 拒绝原因
+     */
     @Excel(name = "拒绝原因")
     @ApiModelProperty(value = "拒绝原因")
-     private String reason;
+    private String reason;
 
 
 }

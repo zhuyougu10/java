@@ -43,24 +43,28 @@ public class HqReqController extends BaseController {
 
     @ApiOperation("施工方提交请款申请")
     @PostMapping("/submit")
+    @PreAuthorize("@ss.hasRole('construction')")
     public R submit(@RequestBody HqReq hqReq) {
         return R.toAjax(hqReqService.submit(hqReq));
     }
 
     @ApiOperation("支付管理员审批")
     @PostMapping("/approve")
+    @PreAuthorize("@ss.hasRole('pay')")
     public R approve(@RequestBody HqApproval hqApproval) {
         return R.toAjax(hqReqService.approve(hqApproval));
     }
 
     @ApiOperation("支付管理员上传支付流程审批单")
     @PostMapping("/upload")
+    @PreAuthorize("@ss.hasRole('pay')")
     public R upload(@RequestBody HqPayProc hqPayProc) {
         return R.toAjax(hqReqService.upload(hqPayProc));
     }
 
     @ApiOperation("提交财务支付")
     @PostMapping("/pay")
+    @PreAuthorize("@ss.hasRole('pay')")
     public R pay(@RequestBody HqFinPay hqFinPay) {
         return R.toAjax(hqReqService.pay(hqFinPay));
     }
