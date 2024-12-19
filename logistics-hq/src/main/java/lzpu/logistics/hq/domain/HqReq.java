@@ -48,8 +48,8 @@ public class HqReq extends BaseEntity {
     /**
      * 项目流程（1材料审核2校内支付流程3提交财务支付）
      */
-    @Excel(name = "项目流程", readConverterExp = "1=材料审核2校内支付流程3提交财务支付")
-    @ApiModelProperty(value = "项目流程")
+    @Excel(name = "项目流程", readConverterExp = "1=材料审核2校内支付流程3接收纸质材料4提交财务支付")
+    @ApiModelProperty(value = "项目流程 1材料审核 2校内支付流程 3接收纸质材料 4提交财务支付")
     private Long process;
 
     /**
