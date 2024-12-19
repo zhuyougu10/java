@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqPayProcMapper">
+    
+    <resultMap type="HqPayProc" id="HqPayProcResult">
+        <result property="id"    column="id"    />
+        <result property="reqId"    column="req_id"    />
+        <result property="approvalForm"    column="approval_form"    />
+        <result property="paperStatus"    column="paper_status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectHqPayProcVo">
+        select id, req_id, approval_form, paper_status, create_by, create_time, update_by, update_time, remark from hq_pay_proc
+    </sql>
+
+    <select id="selectHqPayProcList" parameterType="HqPayProc" resultMap="HqPayProcResult">
+        <include refid="selectHqPayProcVo"/>
+        <where>  
+            <if test="reqId != null "> and req_id = #{reqId}</if>
+            <if test="approvalForm != null  and approvalForm != ''"> and approval_form = #{approvalForm}</if>
+            <if test="paperStatus != null "> and paper_status = #{paperStatus}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqPayProcById" parameterType="Long" resultMap="HqPayProcResult">
+        <include refid="selectHqPayProcVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqPayProc" parameterType="HqPayProc">
+        insert into hq_pay_proc
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="reqId != null">req_id,</if>
+            <if test="approvalForm != null">approval_form,</if>
+            <if test="paperStatus != null">paper_status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="reqId != null">#{reqId},</if>
+            <if test="approvalForm != null">#{approvalForm},</if>
+            <if test="paperStatus != null">#{paperStatus},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqPayProc" parameterType="HqPayProc">
+        update hq_pay_proc
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="reqId != null">req_id = #{reqId},</if>
+            <if test="approvalForm != null">approval_form = #{approvalForm},</if>
+            <if test="paperStatus != null">paper_status = #{paperStatus},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqPayProcById" parameterType="Long">
+        delete from hq_pay_proc where id = #{id}
+    </delete>
+
+    <delete id="deleteHqPayProcByIds" parameterType="String">
+        delete from hq_pay_proc where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

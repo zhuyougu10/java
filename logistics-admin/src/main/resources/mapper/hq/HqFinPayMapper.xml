@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqFinPayMapper">
+    
+    <resultMap type="HqFinPay" id="HqFinPayResult">
+        <result property="id"    column="id"    />
+        <result property="reqId"    column="req_id"    />
+        <result property="sysTime"    column="sys_time"    />
+        <result property="treasuryTime"    column="treasury_time"    />
+        <result property="status"    column="status"    />
+        <result property="payAmt"    column="pay_amt"    />
+        <result property="payTime"    column="pay_time"    />
+        <result property="voucher"    column="voucher"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectHqFinPayVo">
+        select id, req_id, sys_time, treasury_time, status, pay_amt, pay_time, voucher, create_by, create_time, update_by, update_time, remark from hq_fin_pay
+    </sql>
+
+    <select id="selectHqFinPayList" parameterType="HqFinPay" resultMap="HqFinPayResult">
+        <include refid="selectHqFinPayVo"/>
+        <where>  
+            <if test="reqId != null "> and req_id = #{reqId}</if>
+            <if test="sysTime != null "> and sys_time = #{sysTime}</if>
+            <if test="treasuryTime != null "> and treasury_time = #{treasuryTime}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="payAmt != null "> and pay_amt = #{payAmt}</if>
+            <if test="payTime != null "> and pay_time = #{payTime}</if>
+            <if test="voucher != null  and voucher != ''"> and voucher = #{voucher}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqFinPayById" parameterType="Long" resultMap="HqFinPayResult">
+        <include refid="selectHqFinPayVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqFinPay" parameterType="HqFinPay">
+        insert into hq_fin_pay
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="reqId != null">req_id,</if>
+            <if test="sysTime != null">sys_time,</if>
+            <if test="treasuryTime != null">treasury_time,</if>
+            <if test="status != null">status,</if>
+            <if test="payAmt != null">pay_amt,</if>
+            <if test="payTime != null">pay_time,</if>
+            <if test="voucher != null">voucher,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="reqId != null">#{reqId},</if>
+            <if test="sysTime != null">#{sysTime},</if>
+            <if test="treasuryTime != null">#{treasuryTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="payAmt != null">#{payAmt},</if>
+            <if test="payTime != null">#{payTime},</if>
+            <if test="voucher != null">#{voucher},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqFinPay" parameterType="HqFinPay">
+        update hq_fin_pay
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="reqId != null">req_id = #{reqId},</if>
+            <if test="sysTime != null">sys_time = #{sysTime},</if>
+            <if test="treasuryTime != null">treasury_time = #{treasuryTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="payAmt != null">pay_amt = #{payAmt},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="voucher != null">voucher = #{voucher},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqFinPayById" parameterType="Long">
+        delete from hq_fin_pay where id = #{id}
+    </delete>
+
+    <delete id="deleteHqFinPayByIds" parameterType="String">
+        delete from hq_fin_pay where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

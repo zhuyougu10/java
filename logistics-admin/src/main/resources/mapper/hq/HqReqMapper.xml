@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqReqMapper">
+    
+    <resultMap type="HqReq" id="HqReqResult">
+        <result property="id"    column="id"    />
+        <result property="pjtNumber"    column="pjt_number"    />
+        <result property="process"    column="process"    />
+        <result property="paid"    column="paid"    />
+        <result property="unpaid"    column="unpaid"    />
+        <result property="amount"    column="amount"    />
+        <result property="contract"    column="contract"    />
+        <result property="documents"    column="documents"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectHqReqVo">
+        select id, pjt_number, process, paid, unpaid, amount, contract, documents, create_by, create_time, update_by, update_time, remark from hq_req
+    </sql>
+
+    <select id="selectHqReqList" parameterType="HqReq" resultMap="HqReqResult">
+        <include refid="selectHqReqVo"/>
+        <where>  
+            <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
+            <if test="process != null "> and process = #{process}</if>
+            <if test="paid != null "> and paid = #{paid}</if>
+            <if test="unpaid != null "> and unpaid = #{unpaid}</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+            <if test="contract != null  and contract != ''"> and contract = #{contract}</if>
+            <if test="documents != null  and documents != ''"> and documents = #{documents}</if>
+        </where>
+    </select>
+    
+    <select id="selectHqReqById" parameterType="Long" resultMap="HqReqResult">
+        <include refid="selectHqReqVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHqReq" parameterType="HqReq">
+        insert into hq_req
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
+            <if test="process != null">process,</if>
+            <if test="paid != null">paid,</if>
+            <if test="unpaid != null">unpaid,</if>
+            <if test="amount != null">amount,</if>
+            <if test="contract != null">contract,</if>
+            <if test="documents != null">documents,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
+            <if test="process != null">#{process},</if>
+            <if test="paid != null">#{paid},</if>
+            <if test="unpaid != null">#{unpaid},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="contract != null">#{contract},</if>
+            <if test="documents != null">#{documents},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHqReq" parameterType="HqReq">
+        update hq_req
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
+            <if test="process != null">process = #{process},</if>
+            <if test="paid != null">paid = #{paid},</if>
+            <if test="unpaid != null">unpaid = #{unpaid},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="contract != null">contract = #{contract},</if>
+            <if test="documents != null">documents = #{documents},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHqReqById" parameterType="Long">
+        delete from hq_req where id = #{id}
+    </delete>
+
+    <delete id="deleteHqReqByIds" parameterType="String">
+        delete from hq_req where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
