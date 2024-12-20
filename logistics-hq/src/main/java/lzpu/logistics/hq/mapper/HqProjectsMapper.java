@@ -1,6 +1,8 @@
 package lzpu.logistics.hq.mapper;
 
 import java.util.List;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import lzpu.logistics.hq.domain.HqProjects;
 
 /**
@@ -9,7 +11,7 @@ import lzpu.logistics.hq.domain.HqProjects;
  * @author lgt
  * @date 2024-11-20
  */
-public interface HqProjectsMapper 
+public interface HqProjectsMapper extends BaseMapper<HqProjects>
 {
     /**
      * 查询项目信息

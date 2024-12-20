@@ -56,4 +56,9 @@ public class HqCountersignController extends BaseController {
         return R.toAjax(hqCountersignService.start(startDTO));
     }
 
+    @GetMapping("/{pjtNumber}")
+    @ApiOperation("根据项目编号查询会签信息")
+    public R<HqCountersign> selectHqCountersignByPjtNumber(@PathVariable String pjtNumber) {
+        return R.toAjax(hqCountersignService.selectHqCountersignByPjtNumber(pjtNumber));
+    }
 }

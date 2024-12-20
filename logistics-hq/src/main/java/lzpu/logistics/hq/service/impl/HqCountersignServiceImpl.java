@@ -67,6 +67,30 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         return hqCountersigns;
     }
 
+    @Override
+    public HqCountersign selectHqCountersignByPjtNumber(String pjtNumber) {
+        LambdaQueryWrapper<HqCountersign> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(HqCountersign::getPjtNumber, pjtNumber);
+        HqCountersign countersign = hqCountersignMapper.selectOne(queryWrapper);
+
+        // 如果 countersign 不为空，则可以设置 supervisorName 和 supervisorUserName
+        if (countersign != null) {
+            //根据 pjtNumber 查 HqProjects
+            List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+                setPjtNumber(pjtNumber);
+            }});
+            HqProjects hqProject = hqProjects.get(0);
+//            LambdaQueryWrapper<HqProjects> projectsQueryWrapper = new LambdaQueryWrapper<>();
+//            projectsQueryWrapper.eq(HqProjects::getPjtNumber, pjtNumber);
+//            HqProjects hqProject = hqProjectsMapper.selectOne(projectsQueryWrapper);
+            if (hqProject != null) {
+                countersign.setSupervisorName(hqProject.getSupervisor().getUnitName());
+                countersign.setSupervisorUserName(hqProject.getSupervisorUser().getUserName());
+            }
+        }
+        return countersign;
+    }
+
 
     @Override
     public int parallel(SignDTO signDTO) {
@@ -128,10 +152,11 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
 
     private HqProjects getProjects(String pjtNumber) {
         // 查询项目，校验项目是否存在以及状态是否合法
-        return hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
+        List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
             setPjtNumber(pjtNumber);
             setStatus(3L);
-        }}).stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
+        }});
+        return hqProjects.stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
     }
 
     /**

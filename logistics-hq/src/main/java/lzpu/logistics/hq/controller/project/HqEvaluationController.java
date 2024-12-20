@@ -64,4 +64,7 @@ public class HqEvaluationController extends BaseController {
         return R.toAjax(hqEvaluationService.updateHqEvaluation(hqEvaluation));
     }
 
+
 }
+
+

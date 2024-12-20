@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.domain;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -102,6 +103,7 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "施工单位ID")
     private Long contractorId;
 
+    @TableField(exist = false)
     @ApiModelProperty(value = "施工单位对象")
     private HqUnits contractor;
 
@@ -112,6 +114,7 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "监理单位ID")
     private Long supervisorId;
 
+    @TableField(exist = false)
     @ApiModelProperty(value = "监理单位对象")
     private HqUnits supervisor;
 
@@ -143,6 +146,7 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "项目负责人ID")
     private Long principalId;
 
+    @TableField(exist = false)
     @ApiModelProperty(value = "项目负责人对象")
     private ProjectUserVo principal;
 
@@ -153,6 +157,7 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "施工经理ID")
     private Long conManagerId;
 
+    @TableField(exist = false)
     @ApiModelProperty(value = "施工经理对象")
     private ProjectUserVo conManager;
 
@@ -166,6 +171,7 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "监理经理id")
     private Long supervisorUserId;
 
+    @TableField(exist = false)
     @ApiModelProperty(value = "监理经理对象")
     private ProjectUserVo supervisorUser;
 
@@ -214,11 +220,13 @@ public class HqProjects extends BaseEntity {
     private Long completionStatus;
 
     @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
+    @TableField(exist = false)
     private Long submissionStatus;
 
     // todo 记得挪到 Vo
     @Excel(name = "下一处理人")
     @ApiModelProperty(value = "下一处理人")
+    @TableField(exist = false)
     private Long nextUserId;
 
     @Override

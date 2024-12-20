@@ -30,6 +30,7 @@ public interface IHqCountersignService extends IService<HqCountersign> {
      */
     public List<HqCountersign> selectHqCountersignList(HqCountersign hqCountersign);
 
+    public HqCountersign selectHqCountersignByPjtNumber(String pjtNumber);
 
     int parallel(SignDTO signDTO);
 
