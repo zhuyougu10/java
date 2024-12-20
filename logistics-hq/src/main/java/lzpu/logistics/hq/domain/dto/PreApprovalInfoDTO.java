@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -25,6 +26,13 @@ public class PreApprovalInfoDTO {
      */
     @ApiModelProperty(value = "事前审批单附件url")
     private String preApprAttach;
+
+    /**
+     * 项目金额
+     */
+    @Excel(name = "项目金额")
+    @ApiModelProperty(value = "项目金额", example = "10000")
+    private BigDecimal pjtPrice;
     /**
      * 审批流程开始时间
      */

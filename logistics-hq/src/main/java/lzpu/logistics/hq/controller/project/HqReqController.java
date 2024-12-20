@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletResponse;
 import lzpu.logistics.hq.domain.HqApproval;
 import lzpu.logistics.hq.domain.HqFinPay;
 import lzpu.logistics.hq.domain.HqPayProc;
+import lzpu.logistics.hq.domain.dto.ApplyForDTO;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,8 +45,8 @@ public class HqReqController extends BaseController {
     @ApiOperation("施工方提交请款申请")
     @PostMapping("/submit")
     @PreAuthorize("@ss.hasRole('construction')")
-    public R submit(@RequestBody HqReq hqReq) {
-        return R.toAjax(hqReqService.submit(hqReq));
+    public R submit(@RequestBody ApplyForDTO dto) {
+        return R.toAjax(hqReqService.submit(dto));
     }
 
     @ApiOperation("支付管理员审批")
@@ -62,12 +63,25 @@ public class HqReqController extends BaseController {
         return R.toAjax(hqReqService.upload(hqPayProc));
     }
 
+    @ApiOperation("支付管理员完成纸质材料接收")
+    @PostMapping("/finish")
+    @PreAuthorize("@ss.hasRole('pay')")
+    public R finish(Long reqId) {
+        return R.toAjax(hqReqService.finish(reqId));
+    }
+
     @ApiOperation("提交财务支付")
     @PostMapping("/pay")
     @PreAuthorize("@ss.hasRole('pay')")
     public R pay(@RequestBody HqFinPay hqFinPay) {
         return R.toAjax(hqReqService.pay(hqFinPay));
     }
+
+//    @ApiOperation("查看支付记录")
+//    @GetMapping("/pay/{pjtNumber}")
+//    public R pay(@PathVariable String pjtNumber) {
+//        return R.ok(hqReqService.pay(pjtNumber));
+//    }
 
 
 }

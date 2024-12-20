@@ -67,7 +67,7 @@ public class HqFinPay extends BaseEntity {
      * 财政支付状态（0未支付1已支付）
      */
     @Excel(name = "财政支付状态", readConverterExp = "0=未支付1已支付")
-    @ApiModelProperty(value = "财政支付状态")
+    @ApiModelProperty(value = "财政支付状态(0未支付1已支付)")
     private Long status;
 
     /**

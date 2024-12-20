@@ -49,7 +49,7 @@ public class HqApproval extends BaseEntity {
      * 审批状态（1同意2不同意）
      */
     @Excel(name = "审批状态", readConverterExp = "1=同意2不同意")
-    @ApiModelProperty(value = "审批状态")
+    @ApiModelProperty(value = "审批状态(0未审核 1同意 2不同意)")
     private Long status;
 
     /**

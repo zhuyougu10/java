@@ -46,10 +46,10 @@ public class HqReq extends BaseEntity {
     private String pjtNumber;
 
     /**
-     * 项目流程（1材料审核2校内支付流程3提交财务支付）
+     * 项目流程
      */
     @Excel(name = "项目流程", readConverterExp = "1=材料审核2校内支付流程3接收纸质材料4提交财务支付")
-    @ApiModelProperty(value = "项目流程 1材料审核 2校内支付流程 3接收纸质材料 4提交财务支付")
+    @ApiModelProperty(value = "项目流程(跟projects的status一样)")
     private Long process;
 
     /**
@@ -58,6 +58,12 @@ public class HqReq extends BaseEntity {
     @Excel(name = "已支付金额")
     @ApiModelProperty(value = "已支付金额")
     private BigDecimal paid;
+
+    /**
+     * 支付流程状态
+     */
+    @ApiModelProperty(value = "支付流程状态(1材料审核,2校内支付流程,3接收纸质材料,提交财务支付)")
+    private Long payStatus;
 
     /**
      * 未支付金额

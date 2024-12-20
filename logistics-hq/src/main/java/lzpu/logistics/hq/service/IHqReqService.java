@@ -1,12 +1,11 @@
 package lzpu.logistics.hq.service;
 
-import java.util.List;
-
 import lzpu.logistics.hq.domain.HqApproval;
 import lzpu.logistics.hq.domain.HqFinPay;
 import lzpu.logistics.hq.domain.HqPayProc;
 import lzpu.logistics.hq.domain.HqReq;
 import com.baomidou.mybatisplus.extension.service.IService;
+import lzpu.logistics.hq.domain.dto.ApplyForDTO;
 
 /**
  * 请款Service接口
@@ -17,11 +16,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface IHqReqService extends IService<HqReq> {
 
 
-    boolean submit(HqReq hqReq);
+    int submit(ApplyForDTO dto);
 
-    boolean approve(HqApproval hqApproval);
+    int approve(HqApproval hqApproval);
 
-    boolean upload(HqPayProc hqPayProc);
+    int upload(HqPayProc hqPayProc);
+    int finish(Long reqId);
 
     boolean pay(HqFinPay hqFinPay);
+
 }
