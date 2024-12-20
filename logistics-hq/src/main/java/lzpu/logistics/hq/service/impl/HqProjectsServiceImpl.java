@@ -61,7 +61,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         } else if (SecurityUtils.hasRole("supervisor")) {
             hqProjects.setSupervisorUserId(SecurityUtils.getUserId());
         }
-        PageUtils.startPage();
+
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
 

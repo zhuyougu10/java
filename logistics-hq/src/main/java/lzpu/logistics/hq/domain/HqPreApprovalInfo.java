@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.domain;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -71,7 +72,7 @@ public class HqPreApprovalInfo extends BaseEntity {
      */
     @Excel(name = "项目金额")
     @ApiModelProperty(value = "项目金额", example = "10000")
-    private Long pjtPrice;
+    private BigDecimal pjtPrice;
 
     /**
      * 经办人id
