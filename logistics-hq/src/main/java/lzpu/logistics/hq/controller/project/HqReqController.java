@@ -8,6 +8,7 @@ import lzpu.logistics.hq.domain.HqApproval;
 import lzpu.logistics.hq.domain.HqFinPay;
 import lzpu.logistics.hq.domain.HqPayProc;
 import lzpu.logistics.hq.domain.dto.ApplyForDTO;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -73,13 +74,13 @@ public class HqReqController extends BaseController {
 
     @ApiOperation("根据项目编号和项目流程获取请款申请列表")
     @GetMapping("/list")
-    public TableDataInfo<HqReq> list(@RequestParam("pjtNumber") String pjtNumber, @RequestParam(value = "process") Long process) {
+    public TableDataInfo<HqReq> list(@Param("pjtNumber") String pjtNumber, @Param("process") Long process) {
         startPage();
         startOrderBy();
         return getDataTable(hqReqService.
                 lambdaQuery()
                 .eq(HqReq::getPjtNumber, pjtNumber)
-                .eq(process != 0, HqReq::getProcess, process)
+                .eq(process != null, HqReq::getProcess, process)
                 .list());
     }
 
