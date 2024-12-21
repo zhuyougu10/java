@@ -2,14 +2,13 @@ package lzpu.logistics.hq.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.ApplyForDTO;
 import lzpu.logistics.hq.mapper.*;
+import lzpu.logistics.hq.service.IHqReqService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import lzpu.logistics.hq.service.IHqReqService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -19,163 +18,382 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
 
     @Autowired
     private HqProjectsMapper projectsMapper;
+
     @Autowired
     private HqApprovalMapper approvalMapper;
+
     @Autowired
     private HqFinPayMapper finPayMapper;
+
     @Autowired
     private HqPayProcMapper payProcMapper;
+
     @Autowired
     private HqPreApprovalInfoMapper approvalInfoMapper;
 
+    /**
+     * 提交请款申请
+     *
+     * @param dto 请款申请数据传输对象
+     * @return 是否保存成功
+     */
     @Override
     @Transactional
-    public int submit(ApplyForDTO dto) {
-        // 校验项目是否存在
-        projectsMapper.selectHqProjectsList(new HqProjects() {{
-            setPjtNumber(dto.getPjtNumber());
-        }}).stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在"));
-
-        HqApproval approval = new HqApproval();
-        HqReq req = getOne(new LambdaQueryWrapper<HqReq>()
-                .eq(HqReq::getPjtNumber, dto.getPjtNumber())
-                .eq(HqReq::getProcess, dto.getProcess()));
-
-        BigDecimal price = approvalInfoMapper.selectOneByPjtNumber(dto.getPjtNumber()).getPjtPrice();
-
-        // 校验请款金额
-        validateAmount(dto.getAmount(), price);
-
-        if (req == null) {
-            req = new HqReq();
-            req.setUnpaid(price);
-            BeanUtils.copyProperties(dto, req);
-            boolean save = save(req);
-            if (save) {
-                approval.setReqId(req.getId());
-            }
-        } else {
-            BeanUtils.copyBeanProp(req, dto);
-            req.setUnpaid(price);
-            updateById(req);
-            approval.setReqId(req.getId());
+    public boolean submit(ApplyForDTO dto) {
+        HqProjects project = getProject(dto.getPjtNumber(), dto.getProcess());
+        validateSubmission(dto, project);
+        HqReq req = buildRequest(dto, project);
+        boolean isSaved = save(req);
+        if (isSaved) {
+            saveRequestDependencies(req, project);
         }
-
-        HqApproval approval1 = approvalMapper.selectOne(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, req.getId()));
-        if (approval1 != null) {
-            throw new RuntimeException("已提交审核，请勿重复提交");
-        }
-
-        approval.setStatus(0L);
-        return approvalMapper.insert(approval);
+        return isSaved;
     }
 
+    /**
+     * 审批请款申请
+     *
+     * @param hqApproval 审批信息
+     * @return 更新审批记录的数量
+     */
     @Override
     @Transactional
     public int approve(HqApproval hqApproval) {
-        HqReq req = getById(hqApproval.getReqId());
-        if (req == null) {
-            throw new RuntimeException("请款不存在");
-        }
+        HqReq request = validateRequestExistence(hqApproval.getReqId());
+        validateApprovalState(hqApproval);
 
-        HqApproval approval = approvalMapper.selectOne(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, hqApproval.getReqId()));
-        if (approval != null && approval.getStatus() != 0) {
-            throw new RuntimeException("已审核，请勿重复提交");
-        }
-
-        // 校验批准金额
         if (hqApproval.getStatus() == 1) {
-            validateAmount(hqApproval.getApprovedAmt(), req.getUnpaid());
-            req.setPayStatus(2L);
-            updateById(req);
-        } else if (hqApproval.getStatus() == 2) {
-            req.setPayStatus(1L);
-            updateById(req);
+            processApproval(hqApproval, request);
         }
 
         return approvalMapper.updateById(hqApproval);
     }
 
+    /**
+     * 上传付款流程信息
+     *
+     * @param hqPayProc 付款流程信息
+     * @return 插入付款流程记录的数量
+     */
     @Override
     @Transactional
     public int upload(HqPayProc hqPayProc) {
-        HqReq req = getById(hqPayProc.getReqId());
-        if (req == null) {
-            throw new RuntimeException("请款不存在");
-        } else if (req.getPayStatus() != 2L) {
+        HqReq request = validateRequestExistence(hqPayProc.getReqId());
+
+        if (request.getPayStatus() != 2L) {
             throw new RuntimeException("请款流程状态错误");
         }
 
-        HqPayProc proc = payProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, hqPayProc.getReqId()));
-        if (proc != null) {
+        if (payProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, hqPayProc.getReqId())) != null) {
             throw new RuntimeException("流程已提交，请勿重复提交");
         }
 
         return payProcMapper.insert(hqPayProc);
     }
 
+    /**
+     * 完成纸质材料接收
+     *
+     * @param reqId 请款ID
+     * @return 完成纸质材料接收
+     */
     @Override
+    @Transactional
     public int finish(Long reqId) {
-        HqReq req = getById(reqId);
-        if (req == null) {
-            throw new RuntimeException("请款不存在");
-        }
+        HqReq request = validateRequestExistence(reqId);
 
-        if (req.getPayStatus() != 2L) {
+        if (request.getPayStatus() != 2L) {
             throw new RuntimeException("请款流程状态错误");
         }
 
-        HqPayProc proc = payProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, reqId));
-        if (proc == null) {
-            throw new RuntimeException("流程不存在，请联系管理员确认");
-        }
+        HqPayProc process = validateProcessExistence(reqId);
 
-        req.setPayStatus(3L);
-        updateById(req);
-        proc.setPaperStatus(1L);
-        return payProcMapper.updateById(proc);
+        request.setPayStatus(3L);
+        updateById(request);
+
+        process.setPaperStatus(1L);
+        return payProcMapper.updateById(process);
     }
 
+    /**
+     * 处理付款
+     *
+     * @param hqFinPay 付款信息
+     * @return 是否处理成功
+     */
     @Override
     @Transactional
     public boolean pay(HqFinPay hqFinPay) {
-        HqReq req = getById(hqFinPay.getReqId());
-        if (req == null) {
-            throw new RuntimeException("请款不存在");
-        }
-
-        if (req.getPayStatus() != 3L && req.getPayStatus() != 4L) {
-            throw new RuntimeException("请款流程状态错误");
-        }
-
-        // 校验付款金额
-        validateAmount(hqFinPay.getPayAmt(), req.getUnpaid());
-
-        HqFinPay finPay = finPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, hqFinPay.getReqId()));
-
-        req.setPayStatus(4L);
-        req.setPaid(req.getPaid().add(hqFinPay.getPayAmt()));
-        req.setUnpaid(req.getUnpaid().subtract(hqFinPay.getPayAmt()));
-
-        if (finPay != null) {
-            if (finPay.getStatus() == 1) {
-                throw new RuntimeException("已付款，请勿重复提交");
-            }
-            BeanUtils.copyBeanProp(hqFinPay, finPay);
-            updateById(req);
-            return finPayMapper.updateById(hqFinPay) > 0;
-        }
-
-        updateById(req);
-        return finPayMapper.insert(hqFinPay) > 0;
+        HqReq request = validateRequestExistence(hqFinPay.getReqId());
+        HqProjects project = getProject(request.getPjtNumber(), null);
+        validatePayStatusForPayment(request);
+        processPayment(hqFinPay, request, project);
+        return true;
     }
 
-    // 校验金额的方法
+    /**
+     * 验证请款是否存在
+     *
+     * @param reqId 请款ID
+     * @return 请款对象
+     */
+    private HqReq validateRequestExistence(Long reqId) {
+        HqReq request = getById(reqId);
+        if (request == null) {
+            throw new RuntimeException("请款不存在");
+        }
+        return request;
+    }
+
+    /**
+     * 验证并初始化请款提交
+     *
+     * @param dto     请款申请数据传输对象
+     * @param project 项目信息
+     */
+    private void validateSubmission(ApplyForDTO dto, HqProjects project) {
+        HqReq lastRequest = getLastRequest(dto.getPjtNumber());
+        if (lastRequest != null) {
+            validateApprovalStatus(lastRequest);
+            validatePayStatus(lastRequest);
+            validateUnpaidAmount(project);
+        } else {
+            initializeProjectAmounts(project, dto.getPjtNumber());
+        }
+        validateAmount(dto.getAmount(), project.getUnpaid());
+    }
+
+    /**
+     * 获取最后一条请款记录
+     *
+     * @param projectNumber 项目编号
+     * @return 最后一条请款记录
+     */
+    private HqReq getLastRequest(String projectNumber) {
+        return lambdaQuery()
+                .eq(HqReq::getPjtNumber, projectNumber)
+                .orderByDesc(HqReq::getId)
+                .last("limit 1")
+                .one();
+    }
+
+    /**
+     * 验证付款状态是否允许支付
+     *
+     * @param request 请款对象
+     */
+    private void validatePayStatusForPayment(HqReq request) {
+        if (request.getPayStatus() != 3L && request.getPayStatus() != 4L) {
+            throw new RuntimeException("请款流程状态错误");
+        }
+    }
+
+    /**
+     * 验证审批状态
+     *
+     * @param request 请款对象
+     */
+    private void validateApprovalStatus(HqReq request) {
+        HqApproval approval = approvalMapper.selectOne(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, request.getId()));
+
+        if (approval != null && approval.getStatus() == 0) {
+            throw new RuntimeException("请款已提交，请勿重复提交");
+        }
+    }
+
+    /**
+     * 验证付款状态
+     *
+     * @param request 请款对象
+     */
+    private void validatePayStatus(HqReq request) {
+        if (request.getPayStatus() >= 2L) {
+            HqFinPay finPay = finPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, request.getId()));
+            if (finPay == null || finPay.getStatus() == 0) {
+                throw new RuntimeException("上一请款流程尚未完成，请先完成上一流程");
+            }
+        }
+    }
+
+    /**
+     * 验证未付款金额是否大于零
+     *
+     * @param project 项目信息
+     */
+    private void validateUnpaidAmount(HqProjects project) {
+        if (project.getUnpaid().compareTo(BigDecimal.ZERO) == 0) {
+            throw new RuntimeException("款项已支付完毕，请勿重复提交");
+        }
+    }
+
+    /**
+     * 初始化项目金额
+     *
+     * @param project       项目信息
+     * @param projectNumber 项目编号
+     */
+    private void initializeProjectAmounts(HqProjects project, String projectNumber) {
+        project.setPaid(BigDecimal.ZERO);
+        BigDecimal projectPrice = approvalInfoMapper.selectOneByPjtNumber(projectNumber).getPjtPrice();
+        project.setUnpaid(projectPrice);
+    }
+
+    /**
+     * 构建请款对象
+     *
+     * @param dto     请款申请数据传输对象
+     * @param project 项目信息
+     * @return 请款对象
+     */
+    private HqReq buildRequest(ApplyForDTO dto, HqProjects project) {
+        HqReq req = new HqReq();
+        BeanUtils.copyProperties(dto, req);
+        return req;
+    }
+
+    /**
+     * 保存请款依赖关系
+     *
+     * @param request 请款对象
+     * @param project 项目信息
+     */
+    private void saveRequestDependencies(HqReq request, HqProjects project) {
+        int projectUpdated = projectsMapper.updateById(project);
+        int approvalInserted = approvalMapper.insert(new HqApproval(null, request.getId(), 0L, null, null));
+
+        if (projectUpdated < 1 || approvalInserted < 1) {
+            throw new RuntimeException("请款流程提交失败，请联系管理员确认");
+        }
+    }
+
+    /**
+     * 验证审批状态是否允许修改
+     *
+     * @param hqApproval 审批信息
+     */
+    private void validateApprovalState(HqApproval hqApproval) {
+        HqApproval existingApproval = approvalMapper.selectOne(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, hqApproval.getReqId()));
+        if (existingApproval != null && existingApproval.getStatus() != 0) {
+            throw new RuntimeException("已审核，请勿重复提交");
+        }
+    }
+
+    /**
+     * 处理审批
+     *
+     * @param hqApproval 审批信息
+     * @param request    请款对象
+     */
+    private void processApproval(HqApproval hqApproval, HqReq request) {
+        HqProjects project = getProject(request.getPjtNumber(), null);
+        validateAmount(hqApproval.getApprovedAmt(), project.getUnpaid());
+        request.setPayStatus(2L);
+        updateById(request);
+    }
+
+    /**
+     * 验证付款流程是否存在
+     *
+     * @param reqId 请款ID
+     * @return 付款流程对象
+     */
+    private HqPayProc validateProcessExistence(Long reqId) {
+        HqPayProc process = payProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, reqId));
+        if (process == null) {
+            throw new RuntimeException("流程不存在，请联系管理员确认");
+        }
+        return process;
+    }
+
+    /**
+     * 处理付款
+     *
+     * @param hqFinPay 付款信息
+     * @param request  请款对象
+     * @param project  项目信息
+     */
+    private void processPayment(HqFinPay hqFinPay, HqReq request, HqProjects project) {
+        HqFinPay existingPayment = finPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, hqFinPay.getReqId()));
+
+        if (existingPayment != null && existingPayment.getStatus() == 1) {
+            throw new RuntimeException("已付款，请勿重复提交");
+        }
+
+        if (hqFinPay.getPayAmt() != null) {
+            validateAmount(hqFinPay.getPayAmt(), project.getUnpaid());
+            updateProjectAmounts(project, hqFinPay.getPayAmt());
+        }
+
+        finalizePayment(hqFinPay, request, project, existingPayment);
+    }
+
+    /**
+     * 更新项目金额
+     *
+     * @param project 项目信息
+     * @param amount  付款金额
+     */
+    private void updateProjectAmounts(HqProjects project, BigDecimal amount) {
+        project.setPaid(project.getPaid().add(amount));
+        project.setUnpaid(project.getUnpaid().subtract(amount));
+    }
+
+    /**
+     * 完成付款
+     *
+     * @param hqFinPay        付款信息
+     * @param request         请款对象
+     * @param project         项目信息
+     * @param existingPayment 已有付款信息
+     */
+    private void finalizePayment(HqFinPay hqFinPay, HqReq request, HqProjects project, HqFinPay existingPayment) {
+        if (existingPayment != null) {
+            BeanUtils.copyProperties(hqFinPay, existingPayment);
+            finPayMapper.updateById(existingPayment);
+        } else {
+            request.setPayStatus(4L);
+            saveDependenciesAfterPayment(request, project, hqFinPay);
+        }
+    }
+
+    /**
+     * 保存付款后的依赖关系
+     *
+     * @param request  请款对象
+     * @param project  项目信息
+     * @param hqFinPay 付款信息
+     */
+    private void saveDependenciesAfterPayment(HqReq request, HqProjects project, HqFinPay hqFinPay) {
+        updateById(request);
+        projectsMapper.updateById(project);
+        finPayMapper.insert(hqFinPay);
+    }
+
+    /**
+     * 验证请款金额是否合法
+     *
+     * @param amount 请款金额
+     * @param unpaid 未付款金额
+     */
     private void validateAmount(BigDecimal amount, BigDecimal unpaid) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new RuntimeException("请款金额必须大于0");
         } else if (amount.compareTo(unpaid) > 0) {
             throw new RuntimeException("请款金额不能大于未付款金额");
         }
+    }
+
+    /**
+     * 获取项目信息
+     *
+     * @param projectNumber 项目编号
+     * @param process       流程状态
+     * @return 项目信息
+     */
+    private HqProjects getProject(String projectNumber, Long process) {
+        return projectsMapper.selectHqProjectsList(new HqProjects() {{
+            setPjtNumber(projectNumber);
+            setStatus(process);
+        }}).stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
     }
 }

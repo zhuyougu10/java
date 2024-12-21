@@ -210,6 +210,20 @@ public class HqProjects extends BaseEntity {
     @Excel(name = "项目描述")
     @ApiModelProperty(value = "项目描述")
     private String pjtDescription;
+    /**
+     * 已支付金额
+     */
+    @Excel(name = "已支付金额")
+    @ApiModelProperty(value = "已支付金额")
+    private BigDecimal paid;
+
+    /**
+     * 未支付金额
+     */
+    @Excel(name = "未支付金额")
+    @ApiModelProperty(value = "未支付金额")
+    private BigDecimal unpaid;
+
 
 
     /**

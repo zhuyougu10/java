@@ -34,6 +34,7 @@ public class HqReq extends BaseEntity {
     /**
      * 主键
      */
+
     @TableId(value = "id", type = IdType.AUTO)
     @ApiModelProperty(value = "主键", required = true)
     private Long id;
@@ -60,17 +61,17 @@ public class HqReq extends BaseEntity {
     private BigDecimal paid;
 
     /**
-     * 支付流程状态
-     */
-    @ApiModelProperty(value = "支付流程状态(1材料审核,2校内支付流程,3接收纸质材料,提交财务支付)")
-    private Long payStatus;
-
-    /**
      * 未支付金额
      */
     @Excel(name = "未支付金额")
     @ApiModelProperty(value = "未支付金额")
     private BigDecimal unpaid;
+
+    /**
+     * 支付流程状态
+     */
+    @ApiModelProperty(value = "支付流程状态(1材料审核,2校内支付流程,3接收纸质材料,提交财务支付)")
+    private Long payStatus;
 
     /**
      * 请款金额

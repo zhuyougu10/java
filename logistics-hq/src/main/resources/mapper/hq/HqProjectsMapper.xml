@@ -23,6 +23,8 @@
 		<result property="principalId" column="principal_id"/>
 		<result property="conManagerId" column="con_manager_id"/>
 		<result property="conManagerPhone" column="con_manager_phone"/>
+		<result property="paid" column="paid"/>
+		<result property="unpaid" column="unpaid"/>
 		<result property="isPkgPjt" column="is_pkg_pjt"/>
 		<result property="fatherPjtId" column="father_pjt_id"/>
 		<result property="updatedBy" column="updated_by"/>
@@ -102,6 +104,8 @@
 		       created_by,
 		       principal_id,
 		       con_manager_id,
+		       unpaid,
+		       paid,
 		       con_manager_phone,
 		       is_pkg_pjt,
 		       father_pjt_id,
@@ -135,6 +139,8 @@
 		hp.con_manager_id,
 		hp.con_manager_phone,
 		hp.is_pkg_pjt,
+		hp.unpaid,
+		hp.paid,
 		hp.father_pjt_id,
 		hp.updated_by,
 		hp.create_time,

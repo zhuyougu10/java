@@ -16,7 +16,7 @@ import lzpu.logistics.hq.domain.dto.ApplyForDTO;
 public interface IHqReqService extends IService<HqReq> {
 
 
-    int submit(ApplyForDTO dto);
+    boolean submit(ApplyForDTO dto);
 
     int approve(HqApproval hqApproval);
 
