@@ -53,19 +53,6 @@ public class HqReq extends BaseEntity {
     @ApiModelProperty(value = "项目流程(跟projects的status一样)")
     private Long process;
 
-    /**
-     * 已支付金额
-     */
-    @Excel(name = "已支付金额")
-    @ApiModelProperty(value = "已支付金额")
-    private BigDecimal paid;
-
-    /**
-     * 未支付金额
-     */
-    @Excel(name = "未支付金额")
-    @ApiModelProperty(value = "未支付金额")
-    private BigDecimal unpaid;
 
     /**
      * 支付流程状态
