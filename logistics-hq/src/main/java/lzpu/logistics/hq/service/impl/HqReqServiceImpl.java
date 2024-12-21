@@ -2,6 +2,7 @@ package lzpu.logistics.hq.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lzpu.logistics.common.utils.PageUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.ApplyForDTO;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements IHqReqService {
@@ -129,6 +132,37 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
         validatePayStatusForPayment(request);
         processPayment(hqFinPay, request, project);
         return true;
+    }
+
+    @Override
+    public List<HqApproval> approvalList(Long reqId) {
+        return approvalMapper.selectList(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, reqId));
+    }
+
+    @Override
+    public HqApproval approvalDetail(Long id) {
+        return approvalMapper.selectById(id);
+    }
+
+    @Override
+    public HqPayProc payProc(Long reqId) {
+        return payProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, reqId));
+    }
+
+    @Override
+    public HqFinPay finPay(Long reqId) {
+        return finPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, reqId));
+    }
+
+    @Override
+    public List<HqFinPay> finPayList(String pjtNumber) {
+        List<Long> reqIds = lambdaQuery()
+                .eq(HqReq::getPjtNumber, pjtNumber)
+                .list().stream()
+                .map(HqReq::getId)
+                .collect(Collectors.toList());
+        PageUtils.startPage();
+        return finPayMapper.selectList(new LambdaQueryWrapper<HqFinPay>().in(HqFinPay::getReqId, reqIds).orderByDesc(HqFinPay::getId));
     }
 
     /**
