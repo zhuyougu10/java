@@ -109,6 +109,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         hqProjects.setUpdateTime(DateUtils.getNowDate());
         HqPrepBudgetProcess hqPrepBudgetProcess = hqPrepBudgetProcessService.selectAllByPjtNumber(hqProjects.getPjtNumber());
         hqPrepBudgetProcess.setNextUserId(addProjectsDTO.getNextUserId());
+        hqPrepBudgetProcess.setPjtType(hqProjects.getPjtType());
         hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(hqPrepBudgetProcess);
         return hqProjectsMapper.updateHqProjects(hqProjects);
     }

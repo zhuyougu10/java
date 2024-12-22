@@ -67,7 +67,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     public int approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
-        if (!currentProcess.getProcName().equals(1L)){
+        if (currentProcess.getProcName() != 1) {
             if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
                 throw new RuntimeException("当前步骤您无权操作");
             }
@@ -239,35 +239,47 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 处理回退逻辑
      */
     private void handleRejection(HqPrepBudgetProcess currentProcess) {
+        HqPrepBudgetProcess newProcess;
+
         if (currentProcess.getProcName() == 3) {
-            revertToFirstProcess(currentProcess); // 特殊回退到流程1
+            // 特殊逻辑：回退到第一阶段流程
+            HqPrepBudgetProcess firstProcess = findProcessByNameAndProject(1L, currentProcess.getPjtNumber());
+            if (firstProcess == null) {
+                throw new RuntimeException("无法找到流程1：新增项目");
+            }
+            newProcess = prepareNewProcessForRejection(currentProcess, firstProcess);
         } else {
-            revertToPreviousProcess(currentProcess); // 默认回退到上一流程
+            // 默认回退到上一流程
+            HqPrepBudgetProcess lastProcess = hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessByProcId(currentProcess.getLastProcId());
+            if (lastProcess == null) {
+                throw new RuntimeException("上一流程不存在，无法回退");
+            }
+            newProcess = prepareNewProcessForRejection(currentProcess, lastProcess);
         }
+
+        // 插入新的回退流程
+        Long newProcId = insertNextProcess(newProcess);
+
+        // 更新当前流程的下一流程 ID
+        currentProcess.setNextProcId(newProcId);
+
+        // 更新当前流程记录
+        hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(currentProcess);
     }
 
     /**
-     * 回退到第一阶段流程
+     * 准备回退时的新流程记录
      */
-    private void revertToFirstProcess(HqPrepBudgetProcess currentProcess) {
-        HqPrepBudgetProcess firstProcess = findProcessByNameAndProject(1L, currentProcess.getPjtNumber());
-        if (firstProcess == null) {
-            throw new RuntimeException("无法找到流程1：新增项目");
-        }
-        resetProcessState(firstProcess);
-        currentProcess.setNextProcId(firstProcess.getProcId());
-    }
-
-    /**
-     * 回退到上一流程
-     */
-    private void revertToPreviousProcess(HqPrepBudgetProcess currentProcess) {
-        HqPrepBudgetProcess lastProcess = hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessByProcId(currentProcess.getLastProcId());
-        if (lastProcess == null) {
-            throw new RuntimeException("上一流程不存在，无法回退");
-        }
-        resetProcessState(lastProcess);
-        currentProcess.setNextProcId(lastProcess.getProcId());
+    private HqPrepBudgetProcess prepareNewProcessForRejection(HqPrepBudgetProcess currentProcess, HqPrepBudgetProcess targetProcess) {
+        HqPrepBudgetProcess newProcess = new HqPrepBudgetProcess();
+        newProcess.setPjtNumber(currentProcess.getPjtNumber());
+        newProcess.setLastProcId(currentProcess.getProcId());
+        newProcess.setProcName(targetProcess.getProcName()); // 设置回退流程的名称
+        newProcess.setApprovalDep(targetProcess.getApprovalDep());
+        newProcess.setApprovalUserId(targetProcess.getApprovalUserId());
+        newProcess.setApprover(targetProcess.getApprover());
+        newProcess.setIsAgree(0L); // 初始化为未审批状态
+        return newProcess;
     }
 
     /**
@@ -282,13 +294,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         ).stream().findFirst().orElse(null);
     }
 
-    /**
-     * 重置流程状态
-     */
-    private void resetProcessState(HqPrepBudgetProcess process) {
-        process.setIsAgree(0L);
-        hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(process);
-    }
 
     /**
      * 插入下一流程记录
