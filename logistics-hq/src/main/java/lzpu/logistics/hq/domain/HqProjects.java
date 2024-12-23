@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lzpu.logistics.hq.domain.vo.ProjectUserVo;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -28,6 +25,7 @@ import java.util.Date;
 @ApiModel(description = "项目信息对象")
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class HqProjects extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -225,7 +223,6 @@ public class HqProjects extends BaseEntity {
     private BigDecimal unpaid;
 
 
-
     /**
      * 项目完成状态: 1-正在进行, 2-按时完成, 3-超时完成, 4-逾期
      */
@@ -243,34 +240,24 @@ public class HqProjects extends BaseEntity {
     @TableField(exist = false)
     private Long nextUserId;
 
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("id", getId())
-                .append("pjtNumber", getPjtNumber())
-                .append("name", getName())
-                .append("pjtType", getPjtType())
-                .append("startDate", getStartDate())
-                .append("expectedEndDate", getExpectedEndDate())
-                .append("actualEndDate", getActualEndDate())
-                .append("status", getStatus())
-                .append("contractName", getContractName())
-                .append("contractorId", getContractorId())
-                .append("supervisorId", getSupervisorId())
-                .append("budget", getBudget())
-                .append("actualCost", getActualCost())
-                .append("createdBy", getCreatedBy())
-                .append("principalId", getPrincipalId())
-                .append("conManagerId", getConManagerId())
-                .append("conManagerPhone", getConManagerPhone())
-                .append("isPkgPjt", getIsPkgPjt())
-                .append("fatherPjtId", getFatherPjtId())
-                .append("updatedBy", getUpdatedBy())
-                .append("createTime", getCreateTime())
-                .append("updateTime", getUpdateTime())
-                .append("schoolDistrict", getSchoolDistrict())
-                .append("pjtDescription", getPjtDescription())
-                .append("completionStatus", getCompletionStatus())
-                .toString();
-    }
+    /**
+     * 首款
+     */
+    @Excel(name = "首款")
+    @ApiModelProperty(value = "首款", example = "50000.00")
+    private BigDecimal advancePayment;
+
+    /**
+     * 尾款
+     */
+    @Excel(name = "尾款")
+    @ApiModelProperty(value = "尾款", example = "50000.00")
+    private BigDecimal finalPayment;
+
+    /**
+     * 质保金
+     */
+    @Excel(name = "质保金")
+    @ApiModelProperty(value = "质保金", example = "10000.00")
+    private BigDecimal warrantyFee;
 }

@@ -33,6 +33,9 @@
 		<result property="schoolDistrict" column="school_district"/>
 		<result property="pjtDescription" column="pjt_description"/>
 		<result property="completionStatus" column="completion_status"/>
+		<result property="advancePayment" column="advance_payment"/>
+		<result property="finalPayment" column="final_payment"/>
+		<result property="warrantyFee" column="warranty_fee"/>
 		
 		<!-- contractor 映射 -->
 		<association property="contractor" javaType="HqUnits">
@@ -82,41 +85,44 @@
 			<result property="nickName" column="con_manager_nick_name"/>
 			<result property="phonenumber" column="con_manager_phonenumber"/>
 		</association>
-		
-	
 	</resultMap>
+	
 	
 	
 	<sql id="selectHqProjectsVo">
 		select hp.id,
-		       pjt_number,
-		       name,
-		       pjt_type,
-		       start_date,
-		       expected_end_date,
-		       actual_end_date,
-		       hp.status,
-		       contract_name,
-		       contractor_id,
-		       supervisor_id,
-		       budget,
-		       actual_cost,
-		       created_by,
-		       principal_id,
-		       con_manager_id,
-		       unpaid,
-		       paid,
-		       con_manager_phone,
-		       is_pkg_pjt,
-		       father_pjt_id,
-		       updated_by,
-		       hp.create_time,
-		       hp.update_time,
-		       school_district,
-		       pjt_description,
-		       completion_status
+		pjt_number,
+		name,
+		pjt_type,
+		start_date,
+		expected_end_date,
+		actual_end_date,
+		hp.status,
+		contract_name,
+		contractor_id,
+		supervisor_id,
+		budget,
+		actual_cost,
+		created_by,
+		principal_id,
+		con_manager_id,
+		unpaid,
+		paid,
+		con_manager_phone,
+		is_pkg_pjt,
+		father_pjt_id,
+		updated_by,
+		hp.create_time,
+		hp.update_time,
+		school_district,
+		pjt_description,
+		completion_status,
+		advance_payment,  <!-- Added -->
+		final_payment,    <!-- Added -->
+		warranty_fee      <!-- Added -->
 		from hq_projects hp
 	</sql>
+	
 	
 	<select id="selectHqProjectsList" parameterType="HqProjects" resultMap="HqProjectsResult">
 		select
@@ -148,7 +154,10 @@
 		hp.school_district,
 		hp.pjt_description,
 		hp.completion_status,
-		
+		hp.advance_payment,
+		hp.final_payment,
+		hp.warranty_fee,
+	
 		/* contractor fields */
 		hu1.unit_name AS contractor_name,
 		hu1.address AS contractor_address,
@@ -218,9 +227,7 @@
 			<if test="expectedEndDate != null">and hp.expected_end_date = #{expectedEndDate}</if>
 			<if test="actualEndDate != null">and hp.actual_end_date = #{actualEndDate}</if>
 			<if test="status != null">and hp.status = #{status}</if>
-			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%',
-				#{contractName}, '%')
-			</if>
+			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%', #{contractName}, '%')</if>
 			<if test="contractorId != null">and hp.contractor_id = #{contractorId}</if>
 			<if test="supervisorId != null">and hp.supervisor_id = #{supervisorId}</if>
 			<if test="budget != null">and hp.budget = #{budget}</if>
@@ -228,11 +235,8 @@
 			<if test="createTime != null">
 				and YEAR(hp.create_time) = YEAR(#{createTime})
 			</if>
-		
 		</where>
 	</select>
-
-
 	
 	
 	<select id="selectHqProjectsById" parameterType="Long" resultMap="HqProjectsResult">
@@ -268,6 +272,11 @@
 			<if test="schoolDistrict != null">school_district,</if>
 			<if test="pjtDescription != null">pjt_description,</if>
 			<if test="completionStatus != null">completion_status,</if>
+			
+			<!-- 新增字段：首款、尾款、质保金 -->
+			<if test="advancePayment != null">advance_payment,</if> <!-- 首款 -->
+			<if test="finalPayment != null">final_payment,</if>   <!-- 尾款 -->
+			<if test="warrantyFee != null">warranty_fee,</if>      <!-- 质保金 -->
 		</trim>
 		<trim prefix="values (" suffix=")" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
@@ -294,8 +303,14 @@
 			<if test="schoolDistrict != null">#{schoolDistrict},</if>
 			<if test="pjtDescription != null">#{pjtDescription},</if>
 			<if test="completionStatus != null">#{completionStatus},</if>
+			
+			<!-- 新增字段的对应值：首款、尾款、质保金 -->
+			<if test="advancePayment != null">#{advancePayment},</if> <!-- 首款 -->
+			<if test="finalPayment != null">#{finalPayment},</if>   <!-- 尾款 -->
+			<if test="warrantyFee != null">#{warrantyFee},</if>      <!-- 质保金 -->
 		</trim>
 	</insert>
+	
 	
 	<update id="updateHqProjects" parameterType="HqProjects">
 		update hq_projects
@@ -310,7 +325,7 @@
 			<if test="contractName != null">contract_name = #{contractName},</if>
 			<if test="contractorId != null">contractor_id = #{contractorId},</if>
 			<if test="supervisorId != null">supervisor_id = #{supervisorId},</if>
-			<if test="supervisorUserId !=null">supervisor_user_id = #{supervisorUserId},</if>
+			<if test="supervisorUserId != null">supervisor_user_id = #{supervisorUserId},</if>
 			<if test="budget != null">budget = #{budget},</if>
 			<if test="actualCost != null">actual_cost = #{actualCost},</if>
 			<if test="createdBy != null">created_by = #{createdBy},</if>
@@ -325,9 +340,15 @@
 			<if test="schoolDistrict != null">school_district = #{schoolDistrict},</if>
 			<if test="pjtDescription != null">pjt_description = #{pjtDescription},</if>
 			<if test="completionStatus != null">completion_status = #{completionStatus},</if>
+			
+			<!-- 新增字段：首款、尾款、质保金 -->
+			<if test="advancePayment != null">advance_payment = #{advancePayment},</if> <!-- 首款 -->
+			<if test="finalPayment != null">final_payment = #{finalPayment},</if>   <!-- 尾款 -->
+			<if test="warrantyFee != null">warranty_fee = #{warrantyFee},</if>      <!-- 质保金 -->
 		</trim>
 		where id = #{id}
 	</update>
+	
 	
 	<delete id="deleteHqProjectsById" parameterType="Long">
 		delete
