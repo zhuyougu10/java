@@ -54,4 +54,8 @@ public class PreApprovalInfoDTO {
     @ApiModelProperty(value = "提交状态 0-保存 1-提交 -1终止项目", example = "1")
     private Long submit;
 
+    public boolean verifySubmission() {
+        return submit == 1 && status.equals("已完成事前审批");
+    }
+
 }
