@@ -131,7 +131,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         Long userId = SecurityUtils.getUserId();
         String cacheKey = resolveCacheKey(userId, startDTO.getPjtNumber(), projects);
 
-        if (SecurityUtils.getUserId().equals(projects.getConManagerId())) {
+        if (SecurityUtils.getUserId().equals(projects.getPrincipalId())) {
             countersign.setOperatorOrg(1L);
         }
 

@@ -49,7 +49,7 @@ public class HqCountersignController extends BaseController {
         return R.toAjax(hqCountersignService.parallel(signDTO));
     }
 
-    @ApiOperation(value = "发送开工通知", notes = "如果是项目负责人则是发送开工通知，如果是施工方或监理方则是开工")
+    @ApiOperation(value = "发送开工通知", notes = "如果是项目负责人则是发送开工通知，如果是施工方则是开工")
     @PostMapping("/start")
     @PreAuthorize("@ss.hasAnyRoles('school,construction')")
     public R start(@RequestBody StartDTO startDTO) {
