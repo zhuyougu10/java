@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.service.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -168,6 +169,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             check.setCheckUnit(1L);
         } else {
             projects.setStatus(6L);
+            projects.setActualEndDate(new Date());
             hqProjectsMapper.updateHqProjects(projects);
         }
         return updateById(check);
