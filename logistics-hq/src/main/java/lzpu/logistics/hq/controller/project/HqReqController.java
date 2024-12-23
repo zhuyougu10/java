@@ -91,7 +91,7 @@ public class HqReqController extends BaseController {
         return R.ok(hqReqService
                 .lambdaQuery()
                 .eq(HqReq::getPjtNumber, pjtNumber)
-                .orderByDesc(HqReq::getCreateTime)
+                .orderByDesc(HqReq::getId)
                 .one());
     }
 
@@ -106,6 +106,13 @@ public class HqReqController extends BaseController {
     public R<List<HqApproval>> approval(@PathVariable("reqId") Long reqId) {
         return R.ok(hqReqService.approvalList(reqId));
     }
+
+    @ApiOperation("根据请款id获取最后一个审批")
+    @GetMapping("/approval/last/{reqId}")
+    public R<HqApproval> approvalLast(@PathVariable("reqId") Long reqId) {
+        return R.ok(hqReqService.approvalList(reqId).get(0));
+    }
+
 
     @ApiOperation("根据审核id获取审核详情")
     @GetMapping("/approval/detail/{id}")

@@ -68,7 +68,6 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
         if (hqApproval.getStatus() == 1) {
             processApproval(hqApproval, request);
         }
-
         return approvalMapper.updateById(hqApproval);
     }
 
@@ -136,7 +135,7 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
 
     @Override
     public List<HqApproval> approvalList(Long reqId) {
-        return approvalMapper.selectList(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, reqId));
+        return approvalMapper.selectList(new LambdaQueryWrapper<HqApproval>().eq(HqApproval::getReqId, reqId).orderByDesc(HqApproval::getId));
     }
 
     @Override
