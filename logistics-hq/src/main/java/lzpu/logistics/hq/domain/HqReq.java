@@ -80,6 +80,12 @@ public class HqReq extends BaseEntity {
     @Excel(name = "相关文件")
     @ApiModelProperty(value = "相关文件")
     private String documents;
+    /**
+     * 请款理由
+     */
+    @ApiModelProperty(value = "请款理由")
+    private String reason;
+
 
 
 }

@@ -43,4 +43,9 @@ public class ApplyForDTO {
     @Excel(name = "项目流程", readConverterExp = "1=材料审核2校内支付流程3接收纸质材料4提交财务支付")
     @ApiModelProperty(value = "项目流程(跟projects的status一样)")
     private Long process;
+    /**
+     * 请款理由
+     */
+    @ApiModelProperty(value = "请款理由")
+    private String reason;
 }
