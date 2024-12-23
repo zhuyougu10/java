@@ -45,7 +45,7 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
     public boolean submit(ApplyForDTO dto) {
         HqProjects project = getProject(dto.getPjtNumber(), dto.getProcess());
         validateSubmission(dto, project);
-        HqReq req = buildRequest(dto, project);
+        HqReq req = buildRequest(dto);
         boolean isSaved = save(req);
         if (isSaved) {
             saveRequestDependencies(req, project);
@@ -191,8 +191,6 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
             validateApprovalStatus(lastRequest);
             validatePayStatus(lastRequest);
             validateUnpaidAmount(project);
-        } else {
-            initializeProjectAmounts(project, dto.getPjtNumber());
         }
         validateAmount(dto.getAmount(), project.getUnpaid());
     }
@@ -260,26 +258,14 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
         }
     }
 
-    /**
-     * 初始化项目金额
-     *
-     * @param project       项目信息
-     * @param projectNumber 项目编号
-     */
-    private void initializeProjectAmounts(HqProjects project, String projectNumber) {
-        project.setPaid(BigDecimal.ZERO);
-        BigDecimal projectPrice = approvalInfoMapper.selectOneByPjtNumber(projectNumber).getPjtPrice();
-        project.setUnpaid(projectPrice);
-    }
 
     /**
      * 构建请款对象
      *
-     * @param dto     请款申请数据传输对象
-     * @param project 项目信息
+     * @param dto 请款申请数据传输对象
      * @return 请款对象
      */
-    private HqReq buildRequest(ApplyForDTO dto, HqProjects project) {
+    private HqReq buildRequest(ApplyForDTO dto) {
         HqReq req = new HqReq();
         BeanUtils.copyProperties(dto, req);
         return req;
