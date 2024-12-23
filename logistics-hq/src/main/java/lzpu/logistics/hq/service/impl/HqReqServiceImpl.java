@@ -64,11 +64,11 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
     public int approve(HqApproval hqApproval) {
         HqReq request = validateRequestExistence(hqApproval.getReqId());
         validateApprovalState(hqApproval);
-
-        if (hqApproval.getStatus() == 1) {
+        int i = approvalMapper.updateById(hqApproval);
+        if (hqApproval.getStatus() == 1 && i > 0) {
             processApproval(hqApproval, request);
         }
-        return approvalMapper.updateById(hqApproval);
+        return i;
     }
 
     /**
