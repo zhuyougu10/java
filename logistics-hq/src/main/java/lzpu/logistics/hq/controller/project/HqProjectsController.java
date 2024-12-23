@@ -125,8 +125,9 @@ public class HqProjectsController extends BaseController {
         ExcelUtil<ReportVO> util = new ExcelUtil<>(ReportVO.class);
         util.exportExcel(response, list, "项目信息数据");
     }
+
     @ApiOperation(value = "根据项目编号打包zip文件")
-    @GetMapping("/downloadZip")
+    @PostMapping("/downloadZip")
     public void downloadZip(String pjtNumber, HttpServletResponse response) {
         hqProjectsService.downloadZip(pjtNumber, response);
     }

@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.domain;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -126,5 +127,6 @@ public class HqPrepBudgetProcess extends BaseEntity {
      */
     @Excel(name = "审批人信息")
     @ApiModelProperty(value = "审批人信息")
+    @TableField(exist = false)
     private ReviewerVO reviewerVO;
 }

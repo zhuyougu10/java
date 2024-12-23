@@ -1,12 +1,15 @@
 package lzpu.logistics.hq.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lzpu.logistics.common.config.RuoYiConfig;
 import lzpu.logistics.common.utils.DateUtils;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.common.utils.file.FileTypeUtils;
 import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
@@ -17,6 +20,10 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.service.IHqProjectsService;
 
 import javax.servlet.http.HttpServletResponse;
+import java.io.*;
+import java.nio.file.*;
+import java.util.Map;
+import java.util.zip.*;
 
 /**
  * 项目信息Service业务层处理
@@ -201,6 +208,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
     @Override
     public void downloadZip(String pjtNumber, HttpServletResponse response) {
+        HqProjects projects = hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>().eq(HqProjects::getPjtNumber, pjtNumber));
         HqPrepBudgetProcess process = hqPrepBudgetProcessMapper.selectOne(new LambdaQueryWrapper<HqPrepBudgetProcess>()
                 .eq(HqPrepBudgetProcess::getPjtNumber, pjtNumber)
                 .eq(HqPrepBudgetProcess::getProcName, 3)
@@ -218,43 +226,82 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         HqEvaluation evaluation = hqEvaluationMapper.selectOne(new LambdaQueryWrapper<HqEvaluation>()
                 .eq(HqEvaluation::getPjtNumber, pjtNumber)
                 .orderByDesc(HqEvaluation::getId)
-                .last("limit"));
+                .last("limit 1"));
         HqSettlementReview review = hqSettlementReviewMapper.selectOne(new LambdaQueryWrapper<HqSettlementReview>()
                 .eq(HqSettlementReview::getPjtNumber, pjtNumber)
                 .orderByDesc(HqSettlementReview::getId)
                 .last("limit 1"));
 
-        List<String> fileNames = new ArrayList<>();
-        //预算书
+        List<Map.Entry<String, String>> files = new ArrayList<>();
+        String filePath;
+        String profile = RuoYiConfig.getProfile();
+        String zipName = projects.getName() + "_" + projects.getPjtNumber();
+
+        // 预算书
         if (process != null) {
-            fileNames.add(check != null ? check.getBudgetFile() : process.getAttachList());
+            filePath = profile + (check != null ? check.getBudgetFile() : process.getAttachList()).replace("/profile", "");
+            files.add(Map.entry("预算书/预算书." + FileTypeUtils.getFileType(filePath), filePath));
         }
-        //事前审批单
+
+        // 事前审批单
         if (approvalInfo != null) {
-            fileNames.add(approvalInfo.getPreApprAttach());
+            filePath = profile + approvalInfo.getPreApprAttach().replace("/profile", "");
+            files.add(Map.entry("事前审批单/事前审批单." + FileTypeUtils.getFileType(filePath), filePath));
         }
-        //合同会签单
-        //合同
+
+        // 合同会签单和合同
         if (countersign != null) {
-            fileNames.add(countersign.getCountersignUrl());
-            fileNames.add(countersign.getContractUrl());
+            filePath = profile + countersign.getCountersignUrl().replace("/profile", "");
+            files.add(Map.entry("合同会签单/合同会签单." + FileTypeUtils.getFileType(filePath), filePath));
+            filePath = profile + countersign.getContractUrl().replace("/profile", "");
+            files.add(Map.entry("合同/合同." + FileTypeUtils.getFileType(filePath), filePath));
         }
-        //竣工图
-        //结算送审书
-        //验收报告
+
+        // 竣工图、结算送审书和验收报告
         if (check != null) {
             boolean isCheck = review != null;
-            fileNames.add(isCheck ? review.getCompletionFile() : check.getCompletionFile());
-            fileNames.add(isCheck ? review.getSettlementFile() : check.getSettlementFile());
-        }
-        //评分表
-        if (evaluation != null) {
-            fileNames.add(evaluation.getEvaluationFilePath());
-        }
-        //支付流程审批单
-        //支付凭证
-        //相关材料
-        //todo 待完善
+            filePath = profile + (isCheck ? review.getCompletionFile() : check.getCompletionFile()).replace("/profile", "");
+            files.add(Map.entry("竣工图/竣工图." + FileTypeUtils.getFileType(filePath), filePath));
 
+            filePath = profile + (isCheck ? review.getSettlementFile() : check.getSettlementFile()).replace("/profile", "");
+            files.add(Map.entry("结算送审书/结算送审书." + FileTypeUtils.getFileType(filePath), filePath));
+
+            filePath = profile + check.getCheckFile().replace("/profile", "");
+            files.add(Map.entry("验收报告/验收报告." + FileTypeUtils.getFileType(filePath), filePath));
+        }
+
+        // 评分表
+        if (evaluation != null) {
+            filePath = profile + evaluation.getEvaluationFilePath().replace("/profile", "");
+            files.add(Map.entry("评分表/评分表." + FileTypeUtils.getFileType(filePath), filePath));
+        }
+
+        // 创建 ZIP 文件并写入响应
+        response.setContentType("application/zip");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + zipName + ".zip\"");
+
+        try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
+            for (Map.Entry<String, String> file : files) {
+                File sourceFile = new File(file.getValue());
+                if (sourceFile.exists()) {
+                    try (FileInputStream fis = new FileInputStream(sourceFile)) {
+                        zipOut.putNextEntry(new ZipEntry(zipName + "/" + file.getKey()));
+                        byte[] buffer = new byte[1024];
+                        int len;
+                        while ((len = fis.read(buffer)) > 0) {
+                            zipOut.write(buffer, 0, len);
+                        }
+                        zipOut.closeEntry();
+                    }
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("生成ZIP文件失败");
+        }
     }
+
+    //todo 请款
+
+
 }
