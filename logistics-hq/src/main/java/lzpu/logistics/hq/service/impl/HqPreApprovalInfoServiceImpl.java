@@ -13,6 +13,8 @@ import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.service.IHqPreApprovalInfoService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 /**
  * 事前审批信息Service业务层处理
  *
@@ -41,9 +43,8 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
         validateSubmitStatus(dto.getSubmit());
 
         HqProjects hqProjects = getProjectForApproval(dto.getPjtNumber());
-
-        updateProjectStatus(hqProjects, dto.getSubmit());
         HqPreApprovalInfo info = hqPreApprovalInfoMapper.selectOneByPjtNumber(dto.getPjtNumber());
+        updateProjectStatus(hqProjects, dto.getSubmit(), dto.getPjtPrice());
         BeanUtils.copyBeanProp(info, dto);
         return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(info);
     }
@@ -81,12 +82,15 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
      *
      * @param hqProjects 项目实体
      * @param submit     提交状态
+     * @param pjtPrice
      */
-    private void updateProjectStatus(HqProjects hqProjects, Long submit) {
+    private void updateProjectStatus(HqProjects hqProjects, Long submit, BigDecimal pjtPrice) {
         if (submit == -1) {
             hqProjects.setStatus(-1L);
         } else if (submit == 1) {
             hqProjects.setStatus(3L);
+            hqProjects.setActualCost(pjtPrice);
+            hqProjects.setUnpaid(pjtPrice);
             hqCountersignMapper.insert(new HqCountersign() {{
                 setPjtNumber(hqProjects.getPjtNumber());
                 setProcessStatus(1L);
