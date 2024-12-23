@@ -126,8 +126,8 @@ public class HqProjects extends BaseEntity {
     /**
      * 实际成本
      */
-    @Excel(name = "实际成本")
-    @ApiModelProperty(value = "实际成本", example = "95000.00")
+    @Excel(name = "实际金额")
+    @ApiModelProperty(value = "实际金额", example = "95000.00")
     private BigDecimal actualCost;
 
     /**
@@ -260,4 +260,7 @@ public class HqProjects extends BaseEntity {
     @Excel(name = "质保金")
     @ApiModelProperty(value = "质保金", example = "10000.00")
     private BigDecimal warrantyFee;
+
+    @TableField(exist = false)
+    private Integer year;
 }

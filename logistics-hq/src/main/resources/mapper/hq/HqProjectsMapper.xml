@@ -88,7 +88,6 @@
 	</resultMap>
 	
 	
-	
 	<sql id="selectHqProjectsVo">
 		select hp.id,
 		pjt_number,
@@ -157,7 +156,7 @@
 		hp.advance_payment,
 		hp.final_payment,
 		hp.warranty_fee,
-	
+		
 		/* contractor fields */
 		hu1.unit_name AS contractor_name,
 		hu1.address AS contractor_address,
@@ -227,14 +226,18 @@
 			<if test="expectedEndDate != null">and hp.expected_end_date = #{expectedEndDate}</if>
 			<if test="actualEndDate != null">and hp.actual_end_date = #{actualEndDate}</if>
 			<if test="status != null">and hp.status = #{status}</if>
-			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%', #{contractName}, '%')</if>
+			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%',
+				#{contractName}, '%')
+			</if>
 			<if test="contractorId != null">and hp.contractor_id = #{contractorId}</if>
 			<if test="supervisorId != null">and hp.supervisor_id = #{supervisorId}</if>
 			<if test="budget != null">and hp.budget = #{budget}</if>
 			<if test="submissionStatus !=null">and hpbp.proc_name = #{submissionStatus}</if>
 			<if test="createTime != null">
-				and YEAR(hp.create_time) = YEAR(#{createTime})
+				and hp.create_time = #{createTime}
 			</if>
+			<if test="startDate != null">and hp.start_date = #{startDate}</if>
+			<if test="year != null">and year(hp.start_date) = #{year}</if>
 		</where>
 	</select>
 	

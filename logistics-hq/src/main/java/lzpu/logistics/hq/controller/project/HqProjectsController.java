@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.controller.project;
 
+import java.util.Date;
 import java.util.List;
 
 import io.swagger.annotations.Api;
@@ -10,6 +11,8 @@ import lzpu.logistics.common.utils.poi.ExcelUtil;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
+import lzpu.logistics.hq.domain.vo.ReportVO;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -49,19 +52,6 @@ public class HqProjectsController extends BaseController {
         startOrderBy();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         return getDataTable(list);
-    }
-
-
-    /**
-     * 导出项目信息列表
-     */
-    @ApiOperation(value = "导出项目信息列表")
-    @Log(title = "项目信息", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, @ApiParam(value = "项目信息查询条件") HqProjects hqProjects) {
-        List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
-        ExcelUtil<HqProjects> util = new ExcelUtil<HqProjects>(HqProjects.class);
-        util.exportExcel(response, list, "项目信息数据");
     }
 
     /**
@@ -120,4 +110,25 @@ public class HqProjectsController extends BaseController {
         // todo 等超时捋清楚之后再修改完成状态
         return getDataTable(listVos);
     }
+
+    @ApiOperation(value = "按开始时间查询项目列表")
+    @GetMapping("/listByStartTime")
+    public TableDataInfo<ReportVO> listByStartTime(Integer startTime) {
+        startPage();
+        return getDataTable(hqProjectsService.listByStartTime(startTime));
+    }
+
+    @ApiOperation(value = "按开始时间导出项目列表")
+    @PostMapping("/exportByStartTime")
+    public void exportByStartTime(HttpServletResponse response, Integer startTime) {
+        List<ReportVO> list = hqProjectsService.listByStartTime(startTime);
+        ExcelUtil<ReportVO> util = new ExcelUtil<>(ReportVO.class);
+        util.exportExcel(response, list, "项目信息数据");
+    }
+    @ApiOperation(value = "根据项目编号打包zip文件")
+    @GetMapping("/downloadZip")
+    public void downloadZip(String pjtNumber, HttpServletResponse response) {
+        hqProjectsService.downloadZip(pjtNumber, response);
+    }
+
 }

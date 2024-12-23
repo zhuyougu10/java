@@ -4,6 +4,9 @@ import java.util.List;
 
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
+import lzpu.logistics.hq.domain.vo.ReportVO;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 项目信息Service接口
@@ -59,4 +62,8 @@ public interface IHqProjectsService {
      * @return 结果
      */
     public int deleteHqProjectsById(Long id);
+
+    List<ReportVO> listByStartTime(Integer startTime);
+
+    void downloadZip(String pjtNumber, HttpServletResponse response);
 }
