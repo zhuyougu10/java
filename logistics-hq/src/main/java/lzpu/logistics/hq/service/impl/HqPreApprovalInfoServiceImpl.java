@@ -41,7 +41,7 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
     public int preApproval(PreApprovalInfoDTO dto) {
 
         validateSubmitStatus(dto.getSubmit());
-        if (!dto.verifySubmission()) {
+        if (dto.verifySubmission()) {
             throw new RuntimeException("请先完成事前审批");
         }
 
