@@ -1,8 +1,8 @@
 package lzpu.logistics.hq.service.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lzpu.logistics.common.config.RuoYiConfig;
@@ -22,7 +22,7 @@ import lzpu.logistics.hq.service.IHqProjectsService;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.nio.file.*;
-import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.zip.*;
 
 /**
@@ -244,14 +244,12 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
             addFileIfNotNull(files, "验收报告", profile, check.getCheckFile());
         }
 
-
         // 请款
         if (hqReqs != null && !hqReqs.isEmpty()) {
-            for (int i = 1; i < hqReqs.size(); i++) {
-                addFileForRequest(files, profile, hqReqs.get(i), i);
+            for (int i = 0; i < hqReqs.size(); i++) {
+                addFileForRequest(files, profile, hqReqs.get(i), i + 1);
             }
         }
-
         // 创建 ZIP 文件并写入响应
         writeZipResponse(response, zipName, files);
     }
@@ -309,7 +307,15 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
     // 获取请款信息
     private List<HqReq> getHqReqs(String pjtNumber) {
-        return hqReqMapper.selectList(new LambdaQueryWrapper<HqReq>().eq(HqReq::getPjtNumber, pjtNumber));
+
+        List<HqReq> hqReqs = hqReqMapper.selectList(new LambdaQueryWrapper<HqReq>().eq(HqReq::getPjtNumber, pjtNumber));
+        hqReqs = hqReqs.stream()
+                .filter(hqReq -> !Objects.equals(hqReq.getId(), hqApprovalMapper
+                        .selectOne(new LambdaQueryWrapper<HqApproval>()
+                                .eq(HqApproval::getStatus, 2))
+                        .getReqId()))
+                .collect(Collectors.toList());
+        return hqReqs;
     }
 
     // 添加文件到文件列表
@@ -324,7 +330,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private void addFileForRequest(List<Map.Entry<String, String>> files, String profile, HqReq req, int index) {
         HqFinPay finPay = hqFinPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, req.getId()));
         HqPayProc proc = hqPayProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, req.getId()));
-        if (finPay != null && finPay.getStatus() == 1 && proc != null) {
+        if (finPay != null && finPay.getStatus() == 1) {
             addFileIfNotNull(files, "第" + index + "次请款/相关材料", profile, req.getDocuments());
             addFileIfNotNull(files, "第" + index + "次请款/支付流程审批单", profile, proc.getApprovalForm());
             addFileIfNotNull(files, "第" + index + "次请款/支付凭证", profile, finPay.getVoucher());
@@ -333,8 +339,17 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
     // 写入 ZIP 文件并返回响应
     private void writeZipResponse(HttpServletResponse response, String zipName, List<Map.Entry<String, String>> files) {
+        response.setCharacterEncoding("UTF-8");
         response.setContentType("application/zip");
-        response.setHeader("Content-Disposition", "attachment; filename=\"" + zipName + ".zip\"");
+
+        // 对文件名进行URL编码
+        try {
+            String encodedFileName = URLEncoder.encode(zipName, StandardCharsets.UTF_8.toString()).replaceAll("\\+", "%20");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + encodedFileName + ".zip\"");
+        } catch (UnsupportedEncodingException e) {
+            e.printStackTrace();
+            throw new RuntimeException("文件名编码失败", e);
+        }
 
         try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
             for (Map.Entry<String, String> file : files) {

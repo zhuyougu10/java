@@ -92,6 +92,7 @@ public class HqReqController extends BaseController {
                 .lambdaQuery()
                 .eq(HqReq::getPjtNumber, pjtNumber)
                 .orderByDesc(HqReq::getId)
+                .last("limit 1")
                 .one());
     }
 

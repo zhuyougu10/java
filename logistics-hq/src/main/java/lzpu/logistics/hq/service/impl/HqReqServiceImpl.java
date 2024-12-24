@@ -332,7 +332,8 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
      * @param project  项目信息
      */
     private void processPayment(HqFinPay hqFinPay, HqReq request, HqProjects project) {
-        HqFinPay existingPayment = finPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, hqFinPay.getReqId()));
+        HqFinPay existingPayment = finPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>()
+                .eq(HqFinPay::getReqId, hqFinPay.getReqId()));
 
         if (existingPayment != null && existingPayment.getStatus() == 1) {
             throw new RuntimeException("已付款，请勿重复提交");
