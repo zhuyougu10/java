@@ -30,7 +30,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     @Autowired
     private HqPreApprovalInfoMapper hqPreApprovalInfoMapper;
 
-    private static final String DEPARTMENT = "后勤基建科";
+    private static final String DEPARTMENT = "后勤保障处";
 
     @Override
     public int insertHqPrepBudgetProcess(HqPrepBudgetProcess hqPrepBudgetProcess) {

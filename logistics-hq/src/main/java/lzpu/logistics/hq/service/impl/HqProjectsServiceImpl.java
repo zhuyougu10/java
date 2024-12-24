@@ -60,6 +60,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private HqFinPayMapper hqFinPayMapper;
 
 
+
     /**
      * 查询项目信息
      *
@@ -114,7 +115,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         process.setApprovalUserId(addProjectsDTO.getPrincipalId());
         process.setLastProcId(-1L);
         process.setApprover(0L);
-        process.setApprovalDep("后勤基建科");
+        process.setApprovalDep("后勤保障处");
         process.setPjtType(hqProjects.getPjtType());
         hqPrepBudgetProcessService.insertHqPrepBudgetProcess(process);
         hqProjectsMapper.insertHqProjects(hqProjects);

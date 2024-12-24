@@ -460,7 +460,8 @@ public class SysUserServiceImpl implements ISysUserService {
                     BeanValidators.validateWithException(validator, user);
                     deptService.checkDeptDataScope(user.getDeptId());
                     String password = configService.selectConfigByKey("sys.user.initPassword");
-                    user.setPassword(SecurityUtils.encryptPassword(password));
+                    String encrypted = SecurityUtils.encryptPassword(password);
+                    user.setPassword(SecurityUtils.encryptPassword(encrypted));
                     user.setCreateBy(operName);
                     userMapper.insertUser(user);
                     successNum++;
