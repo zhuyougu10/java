@@ -309,13 +309,14 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private List<HqReq> getHqReqs(String pjtNumber) {
 
         List<HqReq> hqReqs = hqReqMapper.selectList(new LambdaQueryWrapper<HqReq>().eq(HqReq::getPjtNumber, pjtNumber));
-        hqReqs = hqReqs.stream()
-                .filter(hqReq -> !Objects.equals(hqReq.getId(), hqApprovalMapper
-                        .selectOne(new LambdaQueryWrapper<HqApproval>()
-                                .eq(HqApproval::getStatus, 2))
-                        .getReqId()))
+        return hqReqs.stream()
+                .filter(hqReq -> {
+                    HqFinPay finPay = hqFinPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>()
+                            .eq(HqFinPay::getReqId, hqReq.getId())
+                            .eq(HqFinPay::getStatus, 1));
+                    return finPay != null && Objects.equals(hqReq.getId(), finPay.getReqId());
+                })
                 .collect(Collectors.toList());
-        return hqReqs;
     }
 
     // 添加文件到文件列表
