@@ -52,6 +52,12 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private HqEvaluationMapper hqEvaluationMapper;
     @Autowired
     private HqReqMapper hqReqMapper;
+    @Autowired
+    private HqApprovalMapper hqApprovalMapper;
+    @Autowired
+    private HqPayProcMapper hqPayProcMapper;
+    @Autowired
+    private HqFinPayMapper hqFinPayMapper;
 
 
     /**
@@ -208,75 +214,125 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
     @Override
     public void downloadZip(String pjtNumber, HttpServletResponse response) {
-        HqProjects projects = hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>().eq(HqProjects::getPjtNumber, pjtNumber));
-        HqPrepBudgetProcess process = hqPrepBudgetProcessMapper.selectOne(new LambdaQueryWrapper<HqPrepBudgetProcess>()
-                .eq(HqPrepBudgetProcess::getPjtNumber, pjtNumber)
-                .eq(HqPrepBudgetProcess::getProcName, 3)
-                .orderByDesc(HqPrepBudgetProcess::getProcId)
-                .last("limit 1"));
-        HqPreApprovalInfo approvalInfo = hqPreApprovalInfoMapper.selectOneByPjtNumber(pjtNumber);
-        HqCountersign countersign = hqCountersignMapper.selectOne(new LambdaQueryWrapper<HqCountersign>()
-                .eq(HqCountersign::getPjtNumber, pjtNumber)
-                .orderByDesc(HqCountersign::getId)
-                .last("limit 1"));
-        HqCheck check = hqCheckMapper.selectOne(new LambdaQueryWrapper<HqCheck>()
-                .eq(HqCheck::getPjtNumber, pjtNumber)
-                .orderByDesc(HqCheck::getId)
-                .last("limit 1"));
-        HqEvaluation evaluation = hqEvaluationMapper.selectOne(new LambdaQueryWrapper<HqEvaluation>()
-                .eq(HqEvaluation::getPjtNumber, pjtNumber)
-                .orderByDesc(HqEvaluation::getId)
-                .last("limit 1"));
-        HqSettlementReview review = hqSettlementReviewMapper.selectOne(new LambdaQueryWrapper<HqSettlementReview>()
-                .eq(HqSettlementReview::getPjtNumber, pjtNumber)
-                .orderByDesc(HqSettlementReview::getId)
-                .last("limit 1"));
+        // 获取相关数据
+        HqProjects projects = getHqProject(pjtNumber);
+        HqPrepBudgetProcess process = getPrepBudgetProcess(pjtNumber);
+        HqPreApprovalInfo approvalInfo = getApprovalInfo(pjtNumber);
+        HqCountersign countersign = getCountersign(pjtNumber);
+        HqCheck check = getCheck(pjtNumber);
+        HqEvaluation evaluation = getEvaluation(pjtNumber);
+        HqSettlementReview review = getSettlementReview(pjtNumber);
+        List<HqReq> hqReqs = getHqReqs(pjtNumber);
 
+        // 初始化文件列表
         List<Map.Entry<String, String>> files = new ArrayList<>();
-        String filePath;
         String profile = RuoYiConfig.getProfile();
         String zipName = projects.getName() + "_" + projects.getPjtNumber();
 
-        // 预算书
-        if (process != null) {
-            filePath = profile + (check != null ? check.getBudgetFile() : process.getAttachList()).replace("/profile", "");
-            files.add(Map.entry("预算书/预算书." + FileTypeUtils.getFileType(filePath), filePath));
-        }
-
-        // 事前审批单
-        if (approvalInfo != null) {
-            filePath = profile + approvalInfo.getPreApprAttach().replace("/profile", "");
-            files.add(Map.entry("事前审批单/事前审批单." + FileTypeUtils.getFileType(filePath), filePath));
-        }
-
-        // 合同会签单和合同
-        if (countersign != null) {
-            filePath = profile + countersign.getCountersignUrl().replace("/profile", "");
-            files.add(Map.entry("合同会签单/合同会签单." + FileTypeUtils.getFileType(filePath), filePath));
-            filePath = profile + countersign.getContractUrl().replace("/profile", "");
-            files.add(Map.entry("合同/合同." + FileTypeUtils.getFileType(filePath), filePath));
-        }
+        // 添加文件到文件列表
+        addFileIfNotNull(files, "预算书", profile, process != null ? check != null ? check.getBudgetFile() : process.getAttachList() : null);
+        addFileIfNotNull(files, "事前审批单", profile, approvalInfo != null ? approvalInfo.getPreApprAttach() : null);
+        addFileIfNotNull(files, "合同会签单", profile, countersign != null ? countersign.getCountersignUrl() : null);
+        addFileIfNotNull(files, "合同", profile, countersign != null ? countersign.getContractUrl() : null);
+        addFileIfNotNull(files, "评分表", profile, evaluation != null ? evaluation.getEvaluationFilePath() : null);
 
         // 竣工图、结算送审书和验收报告
         if (check != null) {
             boolean isCheck = review != null;
-            filePath = profile + (isCheck ? review.getCompletionFile() : check.getCompletionFile()).replace("/profile", "");
-            files.add(Map.entry("竣工图/竣工图." + FileTypeUtils.getFileType(filePath), filePath));
-
-            filePath = profile + (isCheck ? review.getSettlementFile() : check.getSettlementFile()).replace("/profile", "");
-            files.add(Map.entry("结算送审书/结算送审书." + FileTypeUtils.getFileType(filePath), filePath));
-
-            filePath = profile + check.getCheckFile().replace("/profile", "");
-            files.add(Map.entry("验收报告/验收报告." + FileTypeUtils.getFileType(filePath), filePath));
+            addFileIfNotNull(files, "竣工图", profile, isCheck ? review.getCompletionFile() : check.getCompletionFile());
+            addFileIfNotNull(files, "结算送审书", profile, isCheck ? review.getSettlementFile() : check.getSettlementFile());
+            addFileIfNotNull(files, "验收报告", profile, check.getCheckFile());
         }
 
-        // 评分表
-        if (evaluation != null) {
-            filePath = profile + evaluation.getEvaluationFilePath().replace("/profile", "");
-            files.add(Map.entry("评分表/评分表." + FileTypeUtils.getFileType(filePath), filePath));
+
+        // 请款
+        if (hqReqs != null && !hqReqs.isEmpty()) {
+            for (int i = 1; i < hqReqs.size(); i++) {
+                addFileForRequest(files, profile, hqReqs.get(i), i);
+            }
         }
 
         // 创建 ZIP 文件并写入响应
+        writeZipResponse(response, zipName, files);
+    }
+
+    // 从数据库获取项目数据
+    private HqProjects getHqProject(String pjtNumber) {
+        return hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>().eq(HqProjects::getPjtNumber, pjtNumber));
+    }
+
+    // 获取预算书流程
+    private HqPrepBudgetProcess getPrepBudgetProcess(String pjtNumber) {
+        return hqPrepBudgetProcessMapper.selectOne(new LambdaQueryWrapper<HqPrepBudgetProcess>()
+                .eq(HqPrepBudgetProcess::getPjtNumber, pjtNumber)
+                .eq(HqPrepBudgetProcess::getProcName, 3)
+                .orderByDesc(HqPrepBudgetProcess::getProcId)
+                .last("limit 1"));
+    }
+
+    // 获取审批信息
+    private HqPreApprovalInfo getApprovalInfo(String pjtNumber) {
+        return hqPreApprovalInfoMapper.selectOneByPjtNumber(pjtNumber);
+    }
+
+    // 获取合同会签信息
+    private HqCountersign getCountersign(String pjtNumber) {
+        return hqCountersignMapper.selectOne(new LambdaQueryWrapper<HqCountersign>()
+                .eq(HqCountersign::getPjtNumber, pjtNumber)
+                .orderByDesc(HqCountersign::getId)
+                .last("limit 1"));
+    }
+
+    // 获取检查信息
+    private HqCheck getCheck(String pjtNumber) {
+        return hqCheckMapper.selectOne(new LambdaQueryWrapper<HqCheck>()
+                .eq(HqCheck::getPjtNumber, pjtNumber)
+                .orderByDesc(HqCheck::getId)
+                .last("limit 1"));
+    }
+
+    // 获取评估信息
+    private HqEvaluation getEvaluation(String pjtNumber) {
+        return hqEvaluationMapper.selectOne(new LambdaQueryWrapper<HqEvaluation>()
+                .eq(HqEvaluation::getPjtNumber, pjtNumber)
+                .orderByDesc(HqEvaluation::getId)
+                .last("limit 1"));
+    }
+
+    // 获取结算审核信息
+    private HqSettlementReview getSettlementReview(String pjtNumber) {
+        return hqSettlementReviewMapper.selectOne(new LambdaQueryWrapper<HqSettlementReview>()
+                .eq(HqSettlementReview::getPjtNumber, pjtNumber)
+                .orderByDesc(HqSettlementReview::getId)
+                .last("limit 1"));
+    }
+
+    // 获取请款信息
+    private List<HqReq> getHqReqs(String pjtNumber) {
+        return hqReqMapper.selectList(new LambdaQueryWrapper<HqReq>().eq(HqReq::getPjtNumber, pjtNumber));
+    }
+
+    // 添加文件到文件列表
+    private void addFileIfNotNull(List<Map.Entry<String, String>> files, String fileName, String profile, String filePath) {
+        if (filePath != null && !filePath.isEmpty()) {
+            filePath = profile + filePath.replace("/profile", "");
+            files.add(Map.entry(fileName + "." + FileTypeUtils.getFileType(filePath), filePath));
+        }
+    }
+
+    // 为请款添加相关文件
+    private void addFileForRequest(List<Map.Entry<String, String>> files, String profile, HqReq req, int index) {
+        HqFinPay finPay = hqFinPayMapper.selectOne(new LambdaQueryWrapper<HqFinPay>().eq(HqFinPay::getReqId, req.getId()));
+        HqPayProc proc = hqPayProcMapper.selectOne(new LambdaQueryWrapper<HqPayProc>().eq(HqPayProc::getReqId, req.getId()));
+        if (finPay != null && finPay.getStatus() == 1 && proc != null) {
+            addFileIfNotNull(files, "第" + index + "次请款/相关材料", profile, req.getDocuments());
+            addFileIfNotNull(files, "第" + index + "次请款/支付流程审批单", profile, proc.getApprovalForm());
+            addFileIfNotNull(files, "第" + index + "次请款/支付凭证", profile, finPay.getVoucher());
+        }
+    }
+
+    // 写入 ZIP 文件并返回响应
+    private void writeZipResponse(HttpServletResponse response, String zipName, List<Map.Entry<String, String>> files) {
         response.setContentType("application/zip");
         response.setHeader("Content-Disposition", "attachment; filename=\"" + zipName + ".zip\"");
 
@@ -300,8 +356,6 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
             throw new RuntimeException("生成ZIP文件失败");
         }
     }
-
-    //todo 请款
 
 
 }
