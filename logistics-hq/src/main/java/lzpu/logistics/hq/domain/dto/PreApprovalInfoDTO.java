@@ -74,5 +74,4 @@ public class PreApprovalInfoDTO {
     public boolean verifySubmission() {
         return submit == 1 && status.equals("已完成事前审批");
     }
-
 }

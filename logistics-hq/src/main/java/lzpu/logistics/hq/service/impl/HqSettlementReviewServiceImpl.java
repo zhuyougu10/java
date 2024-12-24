@@ -67,7 +67,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         validateProject(dto.getPjtNumber());
         HqSettlementReview settlementReview = selectHqSettlementReviewByPjtNumber(dto.getPjtNumber());
         if (settlementReview != null) {
-            if (settlementReview.getOperatorOrg() != 0) {
+            if (settlementReview.getOperatorOrg() != 1) {
                 throw new RuntimeException("项目已送审,请勿重复操作");
             }
             BeanUtils.copyProperties(dto, settlementReview);
