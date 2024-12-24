@@ -2,10 +2,8 @@ package lzpu.logistics.hq.domain;
 
 import java.util.Date;
 
+import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lzpu.logistics.common.annotation.Excel;
 import lzpu.logistics.common.core.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
@@ -127,7 +125,9 @@ public class HqCheck extends BaseEntity {
     @Excel(name = "验收时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "验收时间")
     private Date checkTime;
+
     @ApiModelProperty(value = "验收地点")
+    @TableField(value = "check_address", fill = FieldFill.UPDATE)
     private String checkAddress;
 
 }

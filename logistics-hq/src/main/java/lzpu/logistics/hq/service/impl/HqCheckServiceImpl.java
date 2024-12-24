@@ -164,6 +164,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (dto.getCheckStatus() == 3L) {
             check.setStatus(1L);
             check.setCheckUnit(1L);
+            check.setCheckAddress(null);
         } else {
             projects.setStatus(6L);
             projects.setActualEndDate(new Date());
