@@ -11,6 +11,13 @@ import java.util.Date;
 @Data
 public class ReportVO {
     /**
+     * 校区
+     */
+    @Excel(name = "校区")
+    @ApiModelProperty(value = "校区")
+    private String schoolDistrict;
+
+    /**
      * 项目编号
      */
     @Excel(name = "项目编号")
