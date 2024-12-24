@@ -89,7 +89,7 @@ public class HqSettlementReview extends BaseEntity {
      * 经办方（0:“学校方”、1:“施工方”）
      */
     @Excel(name = "经办方", readConverterExp = "0=:“学校方”、1:“施工方”")
-    @ApiModelProperty(value = "经办方")
+    @ApiModelProperty(value = "经办方（0:“学校方”、1:“施工方”")
     private Long operatorOrg;
 
 

@@ -82,9 +82,6 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             BeanUtils.copyProperties(dto, check);
             check.setCheckUnit(0L);
             check.setStatus(2L);
-            if (check.getCheckStatus() != null && check.getCheckStatus() == 3L) {
-                check.setStatus(3L);
-            }
             return updateById(check);
         }
         check = new HqCheck();
