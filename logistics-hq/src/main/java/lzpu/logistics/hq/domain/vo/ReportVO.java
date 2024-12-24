@@ -101,5 +101,4 @@ public class ReportVO {
     @Excel(name = "质保金")
     @ApiModelProperty(value = "质保金", example = "10000.00")
     private BigDecimal warrantyFee;
-
 }

@@ -119,7 +119,7 @@ public class HqProjectsController extends BaseController {
     }
 
     @ApiOperation(value = "按开始时间导出项目列表")
-    @PostMapping("/exportByStartTime")
+    @GetMapping("/exportByStartTime")
     public void exportByStartTime(HttpServletResponse response, Integer startTime) {
         List<ReportVO> list = hqProjectsService.listByStartTime(startTime);
         ExcelUtil<ReportVO> util = new ExcelUtil<>(ReportVO.class);
@@ -127,9 +127,8 @@ public class HqProjectsController extends BaseController {
     }
 
     @ApiOperation(value = "根据项目编号打包zip文件")
-    @PostMapping("/downloadZip")
+    @GetMapping("/downloadZip")
     public void downloadZip(String pjtNumber, HttpServletResponse response) {
         hqProjectsService.downloadZip(pjtNumber, response);
     }
-
 }
