@@ -343,6 +343,8 @@
 			<if test="schoolDistrict != null">school_district = #{schoolDistrict},</if>
 			<if test="pjtDescription != null">pjt_description = #{pjtDescription},</if>
 			<if test="completionStatus != null">completion_status = #{completionStatus},</if>
+			<if test="unpaid !=null">unpaid = #{unpaid},</if>
+			<if test="paid !=null">paid = #{paid},</if>
 			
 			<!-- 新增字段：首款、尾款、质保金 -->
 			<if test="advancePayment != null">advance_payment = #{advancePayment},</if> <!-- 首款 -->
