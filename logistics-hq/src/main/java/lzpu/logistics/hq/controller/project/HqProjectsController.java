@@ -48,8 +48,6 @@ public class HqProjectsController extends BaseController {
         HqProjects hqProjects = new HqProjects();
         BeanUtils.copyBeanProp(hqProjects, hqProjectsQueryDTO);
         hqProjects.setCreateTime(hqProjectsQueryDTO.getCreateTime());
-        startPage();
-        startOrderBy();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
         return getDataTable(list);
     }

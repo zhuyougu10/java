@@ -5,16 +5,22 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.github.pagehelper.PageHelper;
 import lzpu.logistics.common.config.RuoYiConfig;
+import lzpu.logistics.common.core.page.PageDomain;
+import lzpu.logistics.common.core.page.TableSupport;
 import lzpu.logistics.common.utils.DateUtils;
 import lzpu.logistics.common.utils.SecurityUtils;
+import lzpu.logistics.common.utils.StringUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.common.utils.file.FileTypeUtils;
+import lzpu.logistics.common.utils.sql.SqlUtil;
 import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
 import lzpu.logistics.hq.mapper.*;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
+import lzpu.logistics.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.service.IHqProjectsService;
@@ -24,6 +30,8 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.stream.Collectors;
 import java.util.zip.*;
+
+import static lzpu.logistics.common.utils.PageUtils.startPage;
 
 /**
  * 项目信息Service业务层处理
@@ -58,7 +66,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private HqPayProcMapper hqPayProcMapper;
     @Autowired
     private HqFinPayMapper hqFinPayMapper;
-
+    @Autowired
+    private ISysUserService sysUserService;
 
     /**
      * 查询项目信息
@@ -83,7 +92,9 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
-        hqProjects = setProjectQueryByRole(hqProjects);  // 使用公共方法设置查询条件
+        hqProjects = setProjectQueryByRole(hqProjects); // 使用公共方法设置查询条件
+        startPage();
+        startOrderBy();
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
 
@@ -376,11 +387,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         boolean hasSchool = SecurityUtils.hasRole("school");
         boolean hasConstruction = SecurityUtils.hasRole("construction");
         boolean hasSupervision = SecurityUtils.hasRole("supervision");
-        Long[] postIds = SecurityUtils.getLoginUser().getUser().getPostIds();
-        boolean hasPost = postIds != null && postIds.length > 0 && Arrays.stream(postIds)
-                .anyMatch(postId -> postId < 4);
-
-        // 如果没有 "hasPost"，根据角色限制查询条件
+        String s = sysUserService.selectUserPostGroup(SecurityUtils.getUsername());
+        boolean hasPost = !s.contains("干事");
         if (!hasPost) {
             if (hasSchool) {
                 hqProjects.setPrincipalId(SecurityUtils.getUserId());
@@ -392,6 +400,14 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         }
 
         return hqProjects;
+    }
+
+    private void startOrderBy() {
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+        if (StringUtils.isNotEmpty(pageDomain.getOrderBy())) {
+            String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
+            PageHelper.orderBy(orderBy);
+        }
     }
 
 }
