@@ -387,9 +387,10 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         boolean hasSchool = SecurityUtils.hasRole("school");
         boolean hasConstruction = SecurityUtils.hasRole("construction");
         boolean hasSupervision = SecurityUtils.hasRole("supervision");
+        boolean hasPay = SecurityUtils.hasRole("pay");
         String s = sysUserService.selectUserPostGroup(SecurityUtils.getUsername());
         boolean hasPost = !s.contains("干事");
-        if (!hasPost) {
+        if (!hasPost && !hasPay) {
             if (hasSchool) {
                 hqProjects.setPrincipalId(SecurityUtils.getUserId());
             } else if (hasConstruction) {
