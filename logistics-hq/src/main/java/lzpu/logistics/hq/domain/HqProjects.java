@@ -166,6 +166,10 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "施工经理电话")
     private String conManagerPhone;
 
+    /**
+     * 监理经理id
+     */
+    @Excel(name = "监理经理id")
     @ApiModelProperty(value = "监理经理id")
     private Long supervisorUserId;
 

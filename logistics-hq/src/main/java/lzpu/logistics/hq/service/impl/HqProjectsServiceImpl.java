@@ -60,7 +60,6 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private HqFinPayMapper hqFinPayMapper;
 
 
-
     /**
      * 查询项目信息
      *
@@ -167,8 +166,23 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
     @Override
     public List<ReportVO> listByStartTime(Integer startTime) {
+        boolean hasSchool = SecurityUtils.hasRole("school");
+        boolean hasConstruction = SecurityUtils.hasRole("construction");
+        boolean hasSupervision = SecurityUtils.hasRole("supervision");
+        Long[] postIds = SecurityUtils.getLoginUser().getUser().getPostIds();
+        boolean hasPost = postIds != null && postIds.length > 0 && Arrays.stream(postIds)
+                .anyMatch(postId -> postId < 4);
         List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
             setYear(startTime);
+            if (hasSchool) {
+                if (!hasPost) {
+                    setPrincipalId(SecurityUtils.getUserId());
+                }
+            } else if (hasConstruction) {
+                setConManagerId(SecurityUtils.getUserId());
+            } else if (hasSupervision) {
+                setSupervisorUserId(SecurityUtils.getUserId());
+            }
         }});
         List<ReportVO> reportVOList = BeanUtils.copyList(hqProjects, ReportVO.class);
         for (ReportVO vo : reportVOList) {
