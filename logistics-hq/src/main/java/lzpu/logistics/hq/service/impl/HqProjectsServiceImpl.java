@@ -83,14 +83,10 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
-        if (SecurityUtils.hasRole("construction")) {
-            hqProjects.setConManagerId(SecurityUtils.getUserId());
-        } else if (SecurityUtils.hasRole("supervisor")) {
-            hqProjects.setSupervisorUserId(SecurityUtils.getUserId());
-        }
-
+        hqProjects = setProjectQueryByRole(hqProjects);  // 使用公共方法设置查询条件
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
+
 
     /**
      * 新增项目信息
@@ -166,24 +162,12 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
     @Override
     public List<ReportVO> listByStartTime(Integer startTime) {
-        boolean hasSchool = SecurityUtils.hasRole("school");
-        boolean hasConstruction = SecurityUtils.hasRole("construction");
-        boolean hasSupervision = SecurityUtils.hasRole("supervision");
-        Long[] postIds = SecurityUtils.getLoginUser().getUser().getPostIds();
-        boolean hasPost = postIds != null && postIds.length > 0 && Arrays.stream(postIds)
-                .anyMatch(postId -> postId < 4);
-        List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
-            setYear(startTime);
-            if (hasSchool) {
-                if (!hasPost) {
-                    setPrincipalId(SecurityUtils.getUserId());
-                }
-            } else if (hasConstruction) {
-                setConManagerId(SecurityUtils.getUserId());
-            } else if (hasSupervision) {
-                setSupervisorUserId(SecurityUtils.getUserId());
-            }
-        }});
+        HqProjects query = new HqProjects();
+        query.setYear(startTime);
+        query = setProjectQueryByRole(query);
+// 查询项目列表
+        List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(query);
+
         List<ReportVO> reportVOList = BeanUtils.copyList(hqProjects, ReportVO.class);
         for (ReportVO vo : reportVOList) {
             for (HqProjects project : hqProjects) {
@@ -388,5 +372,26 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         }
     }
 
+    public HqProjects setProjectQueryByRole(HqProjects hqProjects) {
+        boolean hasSchool = SecurityUtils.hasRole("school");
+        boolean hasConstruction = SecurityUtils.hasRole("construction");
+        boolean hasSupervision = SecurityUtils.hasRole("supervision");
+        Long[] postIds = SecurityUtils.getLoginUser().getUser().getPostIds();
+        boolean hasPost = postIds != null && postIds.length > 0 && Arrays.stream(postIds)
+                .anyMatch(postId -> postId < 4);
+
+        // 如果没有 "hasPost"，根据角色限制查询条件
+        if (!hasPost) {
+            if (hasSchool) {
+                hqProjects.setPrincipalId(SecurityUtils.getUserId());
+            } else if (hasConstruction) {
+                hqProjects.setConManagerId(SecurityUtils.getUserId());
+            } else if (hasSupervision) {
+                hqProjects.setSupervisorUserId(SecurityUtils.getUserId());
+            }
+        }
+
+        return hqProjects;
+    }
 
 }

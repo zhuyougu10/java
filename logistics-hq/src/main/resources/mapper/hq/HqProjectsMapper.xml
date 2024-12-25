@@ -233,6 +233,9 @@
 			<if test="supervisorId != null">and hp.supervisor_id = #{supervisorId}</if>
 			<if test="budget != null">and hp.budget = #{budget}</if>
 			<if test="submissionStatus !=null">and hpbp.proc_name = #{submissionStatus}</if>
+			<if test="principalId">and hp.principal_id = #{principalId}</if>
+			<if test="conManagerId">and hp.con_manager_id = #{conManagerId}</if>
+			<if test="supervisorUserId">and hp.supervisor_user_id = #{supervisorUserId}</if>
 			<if test="createTime != null">
 				and hp.create_time = #{createTime}
 			</if>
