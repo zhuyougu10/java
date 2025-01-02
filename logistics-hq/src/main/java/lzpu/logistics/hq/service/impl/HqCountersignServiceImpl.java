@@ -108,59 +108,37 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     public int start(StartDTO startDTO) {
         HqProjects projects = getProjects(startDTO.getPjtNumber());
 
-        // 查询会签信息，校验合同签订状态
-        HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>()
-                .eq(HqCountersign::getPjtNumber, startDTO.getPjtNumber())
-                .eq(HqCountersign::getProcessStatus, 2L)
-                .isNotNull(HqCountersign::getContractUrl));
-        if (countersign == null) {
-            throw new RuntimeException("请先完成合同签订");
-        }
+        HqCountersign countersign = validateCountersign(startDTO.getPjtNumber());
 
-        if (!projects.getPrincipalId().equals(SecurityUtils.getUserId())
-                && redisCache.getCacheObject("countersign:principal:" + startDTO.getPjtNumber()) == null) {
-            throw new RuntimeException("请等待项目管理员发送开工通知");
-        }
+        validateProjectPrincipal(projects, startDTO.getPjtNumber());
 
-        // 如果项目中监督员信息未设置，则进行设置
-        if (projects.getSupervisorUserId() == null || projects.getSupervisorId() == null) {
-            projects.setSupervisorUserId(startDTO.getSupervisorUserId());
-            projects.setSupervisorId(startDTO.getSupervisorId());
-            hqProjectsMapper.updateHqProjects(projects);
-        }
+        updateSupervisorInfoIfNeeded(projects, startDTO);
 
-        // 获取当前用户ID
         Long userId = SecurityUtils.getUserId();
         String cacheKey = resolveCacheKey(userId, startDTO.getPjtNumber(), projects);
 
-        if (SecurityUtils.getUserId().equals(projects.getPrincipalId())) {
-            if (projects.getIsPkgPjt() == 1 && projects.getFatherPjtId() != null) {
+        if (isProjectPrincipal(projects)) {
+            if (isPackageProject(projects)) {
                 projects.setStatus(5L);
-                int i = hqProjectsMapper.updateHqProjects(projects);
-                if (i > 0) {
-                    return baseMapper.updateById(countersign);
+                if (updateProjectStatus(projects) > 0) {
+                    return updateCountersign(countersign);
                 }
             }
             countersign.setOperatorOrg(1L);
         }
 
-        if (cacheKey != null) {
-            redisCache.setCacheObject(cacheKey, userId);
-        }
+        cacheUserRole(cacheKey, userId);
 
-        // 校验所有角色是否已经完成会签
         if (isCountersignComplete(startDTO.getPjtNumber())) {
             countersign.setProcessStatus(3L);
             projects.setStatus(4L);
             hqProjectsMapper.updateHqProjects(projects);
         }
 
-        // 更新会签记录
-        return baseMapper.updateById(countersign);
+        return updateCountersign(countersign);
     }
 
     private HqProjects getProjects(String pjtNumber) {
-        // 查询项目，校验项目是否存在以及状态是否合法
         List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
             setPjtNumber(pjtNumber);
             setStatus(3L);
@@ -168,9 +146,6 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         return hqProjects.stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
     }
 
-    /**
-     * 根据用户角色解析缓存键
-     */
     private String resolveCacheKey(Long userId, String projectNumber, HqProjects projects) {
         if (userId.equals(projects.getPrincipalId())) {
             return "countersign:principal:" + projectNumber;
@@ -180,12 +155,81 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         return null;
     }
 
-    /**
-     * 校验是否完成会签
-     */
     private boolean isCountersignComplete(String projectNumber) {
         return redisCache.getCacheObject("countersign:principal:" + projectNumber) != null
                 && redisCache.getCacheObject("countersign:conManager:" + projectNumber) != null;
+    }
+
+    /**
+     * 验证会签信息.
+     */
+    private HqCountersign validateCountersign(String pjtNumber) {
+        HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>()
+                .eq(HqCountersign::getPjtNumber, pjtNumber)
+                .eq(HqCountersign::getProcessStatus, 2L)
+                .isNotNull(HqCountersign::getContractUrl));
+        if (countersign == null) {
+            throw new RuntimeException("请先完成合同签订");
+        }
+        return countersign;
+    }
+
+    /**
+     * 验证当前用户是否为项目主体。
+     */
+    private void validateProjectPrincipal(HqProjects projects, String pjtNumber) {
+        if (!projects.getPrincipalId().equals(SecurityUtils.getUserId())
+                && redisCache.getCacheObject("countersign:principal:" + pjtNumber) == null) {
+            throw new RuntimeException("请等待项目管理员发送开工通知");
+        }
+    }
+
+    /**
+     * 如果未设置，则更新主管信息。
+     */
+    private void updateSupervisorInfoIfNeeded(HqProjects projects, StartDTO startDTO) {
+        if (projects.getSupervisorUserId() == null || projects.getSupervisorId() == null) {
+            projects.setSupervisorUserId(startDTO.getSupervisorUserId());
+            projects.setSupervisorId(startDTO.getSupervisorId());
+            hqProjectsMapper.updateHqProjects(projects);
+        }
+    }
+
+    /**
+     *检查当前用户是否为项目主体。
+     */
+    private boolean isProjectPrincipal(HqProjects projects) {
+        return SecurityUtils.getUserId().equals(projects.getPrincipalId());
+    }
+
+    /**
+     * 检查项目是否为包项目。
+     */
+    private boolean isPackageProject(HqProjects projects) {
+        return projects.getIsPkgPjt() == 1 && projects.getFatherPjtId() != null;
+    }
+
+    /**
+     * 更新项目状态。
+     */
+    private int updateProjectStatus(HqProjects projects) {
+        return hqProjectsMapper.updateHqProjects(projects);
+    }
+
+    /**
+     * 更新会签信息。
+     */
+    private int updateCountersign(HqCountersign countersign) {
+        return baseMapper.updateById(countersign);
+    }
+
+    /**
+     * 缓存用户角色信息。
+     */
+    private void cacheUserRole(String cacheKey, Long userId) {
+        if (cacheKey != null) {
+            redisCache.setCacheObject(cacheKey, userId);
+        }
     }
 
 }
