@@ -49,6 +49,12 @@ public class HqProjectsQueryDTO {
     @ApiModelProperty(value = "预算", example = "1000000.00")
     private BigDecimal budget;
 
+    @ApiModelProperty(value = "父项目ID")
+    private Long fatherPjtId;
+
+    @ApiModelProperty(value = "是否打包项目 0-否，1-是")
+    private Long isPkgPjt;
+
     @ApiModelProperty(value = "提交状态 1未提交 2已提交 不传参时为全部", example = "1")
     private Long submissionStatus;
 

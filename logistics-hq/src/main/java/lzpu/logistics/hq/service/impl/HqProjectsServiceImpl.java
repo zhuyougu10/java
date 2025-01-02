@@ -1,14 +1,17 @@
 package lzpu.logistics.hq.service.impl;
 
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.github.pagehelper.PageHelper;
 import lzpu.logistics.common.config.RuoYiConfig;
 import lzpu.logistics.common.core.page.PageDomain;
 import lzpu.logistics.common.core.page.TableSupport;
+import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.common.utils.DateUtils;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.StringUtils;
@@ -17,6 +20,7 @@ import lzpu.logistics.common.utils.file.FileTypeUtils;
 import lzpu.logistics.common.utils.sql.SqlUtil;
 import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
+import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
 import lzpu.logistics.hq.mapper.*;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
@@ -24,10 +28,10 @@ import lzpu.logistics.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.service.IHqProjectsService;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
-import java.nio.file.*;
 import java.util.stream.Collectors;
 import java.util.zip.*;
 
@@ -68,6 +72,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private HqFinPayMapper hqFinPayMapper;
     @Autowired
     private ISysUserService sysUserService;
+    @Autowired
+    private RedisCache redisCache;
 
     /**
      * 查询项目信息
@@ -264,6 +270,103 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         writeZipResponse(response, zipName, files);
     }
 
+    @Override
+    public int setMaxAmount(BigDecimal maxAmount, BigDecimal singleMaxAmount) {
+        if (maxAmount != null && singleMaxAmount != null) {
+            redisCache.setCacheObject("maxAmount", maxAmount);
+            redisCache.setCacheObject("singleMaxAmount", singleMaxAmount);
+            return 1;
+        }
+        return 0;
+    }
+
+    @Override
+    public Map<String, BigDecimal> getMaxAmount() {
+        if (redisCache.hasKey("maxAmount") && redisCache.hasKey("singleMaxAmount")) {
+            Map<String, BigDecimal> decimalMap = new HashMap<>();
+            decimalMap.put("maxAmount", redisCache.getCacheObject("maxAmount"));
+            decimalMap.put("singleMaxAmount", redisCache.getCacheObject("singleMaxAmount"));
+            return decimalMap;
+        }
+        return null;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int pack(PackDTO packDto) {
+        Map<String, BigDecimal> maxAmountMap = getMaxAmount();
+        BigDecimal maxAmount = maxAmountMap != null ? maxAmountMap.get("maxAmount") : null;
+        BigDecimal singleMaxAmount = maxAmountMap != null ? maxAmountMap.get("singleMaxAmount") : null;
+        BigDecimal amount = BigDecimal.ZERO;
+        Date startDate = null;
+
+        List<HqProjects> projects = hqProjectsMapper.selectBatchIds(packDto.getPjtIds());
+        if (projects == null || projects.isEmpty()) {
+            throw new RuntimeException("项目不存在，ID：" + packDto.getPjtIds());
+        }
+
+        HqProjects hqProjects = new HqProjects();
+        for (HqProjects project : projects) {
+            validateProjectStatus(project);
+            if (singleMaxAmount != null && project.getActualCost() != null && project.getActualCost().compareTo(singleMaxAmount) > 0) {
+                throw new RuntimeException("项目[" + project.getName() + "]金额超出限制，金额：" + project.getActualCost());
+            }
+            amount = amount.add(project.getActualCost() != null ? project.getActualCost() : BigDecimal.ZERO);
+            startDate = (startDate == null || (project.getStartDate() != null && project.getStartDate().compareTo(startDate) < 0))
+                    ? project.getStartDate()
+                    : startDate;
+            if (hqProjects.getId() != null && !project.getConManagerId().equals(hqProjects.getConManagerId())) {
+                throw new RuntimeException("项目[" + project.getName() + "]不属于该施工方");
+            }
+            BeanUtils.copyProperties(project, hqProjects);
+        }
+
+        if (maxAmount != null && amount.compareTo(maxAmount) > 0) {
+            throw new RuntimeException("项目总金额超出限制，总金额：" + amount);
+        }
+
+        hqProjects.setPjtNumber("DB" + System.currentTimeMillis());
+        hqProjects.setName(packDto.getPjtName());
+        hqProjects.setActualCost(amount);
+        hqProjects.setIsPkgPjt(1L);
+        hqProjects.setStatus(3L);
+        hqProjects.setStartDate(startDate);
+
+        int result = hqProjectsMapper.insertHqProjects(hqProjects);
+        if (result > 0) {
+            updateChildProjects(packDto.getPjtIds(), hqProjects);
+        }
+        return result;
+    }
+
+
+    private void validateProjectStatus(HqProjects project) {
+        if (project.getIsPkgPjt() == 1) {
+            throw new RuntimeException("项目[" + project.getName() + "]已打包，请勿重复打包");
+        }
+        if (project.getStatus() != 3) {
+            throw new RuntimeException("项目[" + project.getName() + "]未在指定流程内,请确保项目处于[合同会签]流程");
+        }
+    }
+
+    private void updateChildProjects(List<Long> pjtIds, HqProjects parentProject) {
+        LambdaUpdateWrapper<HqProjects> updateWrapper = new LambdaUpdateWrapper<HqProjects>()
+                .in(HqProjects::getId, pjtIds)
+                .set(HqProjects::getIsPkgPjt, 1)
+                .set(HqProjects::getFatherPjtId, parentProject.getId());
+        int update = hqProjectsMapper.update(new HqProjects(), updateWrapper);
+        if (update != pjtIds.size()) {
+            throw new RuntimeException("更新子项目失败");
+        }
+        int info = hqPreApprovalInfoMapper.insertHqPreApprovalInfo(new HqPreApprovalInfo() {{
+            setPjtNumber(parentProject.getPjtNumber());
+            setApprovalUserId(parentProject.getPrincipalId());
+        }});
+        if (info != 1) {
+            throw new RuntimeException("插入审批信息失败");
+        }
+    }
+
     // 从数据库获取项目数据
     private HqProjects getHqProject(String pjtNumber) {
         return hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>().eq(HqProjects::getPjtNumber, pjtNumber));
@@ -353,6 +456,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/zip");
 
+
         // 对文件名进行URL编码
         try {
             String encodedFileName = URLEncoder.encode(zipName, StandardCharsets.UTF_8.toString()).replaceAll("\\+", "%20");
@@ -363,6 +467,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         }
 
         try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
+
             for (Map.Entry<String, String> file : files) {
                 File sourceFile = new File(file.getValue());
                 if (sourceFile.exists()) {

@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqCountersignMapper;
 import lzpu.logistics.hq.domain.HqCountersign;
 import lzpu.logistics.hq.service.IHqCountersignService;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 合同会签信息Service业务层处理
@@ -103,6 +104,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     }
 
     @Override
+    @Transactional
     public int start(StartDTO startDTO) {
         HqProjects projects = getProjects(startDTO.getPjtNumber());
 
@@ -132,6 +134,13 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         String cacheKey = resolveCacheKey(userId, startDTO.getPjtNumber(), projects);
 
         if (SecurityUtils.getUserId().equals(projects.getPrincipalId())) {
+            if (projects.getIsPkgPjt() == 1 && projects.getFatherPjtId() != null) {
+                projects.setStatus(5L);
+                int i = hqProjectsMapper.updateHqProjects(projects);
+                if (i > 0) {
+                    return baseMapper.updateById(countersign);
+                }
+            }
             countersign.setOperatorOrg(1L);
         }
 

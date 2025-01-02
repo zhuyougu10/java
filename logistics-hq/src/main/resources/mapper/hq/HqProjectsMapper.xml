@@ -218,6 +218,7 @@
 		group by pjt_number
 		) hpbp on hp.pjt_number = hpbp.pjt_number
 		<where>
+			<if test="id != null">and hp.id = #{id}</if>
 			<if test="schoolDistrict != null and schoolDistrict != ''">and hp.school_district = #{schoolDistrict}</if>
 			<if test="pjtNumber != null and pjtNumber != ''">and hp.pjt_number = #{pjtNumber}</if>
 			<if test="name != null and name != ''">and hp.name like concat('%', #{name}, '%')</if>
@@ -229,6 +230,16 @@
 			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%',
 				#{contractName}, '%')
 			</if>
+			<if test="isPkgPjt">and hp.is_pkg_pjt = #{isPkgPjt}</if>
+			<choose>
+				<when test="fatherPjtId != null">
+					and hp.father_pjt_id = #{fatherPjtId}
+				</when>
+				<otherwise>
+					and hp.father_pjt_id is null
+				</otherwise>
+			</choose>
+			
 			<if test="contractorId != null">and hp.contractor_id = #{contractorId}</if>
 			<if test="supervisorId != null">and hp.supervisor_id = #{supervisorId}</if>
 			<if test="budget != null">and hp.budget = #{budget}</if>

@@ -1,9 +1,11 @@
 package lzpu.logistics.hq.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
+import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
 
 import javax.servlet.http.HttpServletResponse;
@@ -66,4 +68,11 @@ public interface IHqProjectsService {
     List<ReportVO> listByStartTime(Integer startTime);
 
     void downloadZip(String pjtNumber, HttpServletResponse response);
+
+    int setMaxAmount(BigDecimal maxAmount, BigDecimal singleMaxAmount);
+
+    Object getMaxAmount();
+
+    int pack(PackDTO packDto);
+
 }

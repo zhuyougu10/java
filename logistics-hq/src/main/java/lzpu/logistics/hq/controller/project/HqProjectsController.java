@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.controller.project;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.common.utils.poi.ExcelUtil;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
+import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
 import org.apache.ibatis.annotations.Param;
@@ -25,6 +27,7 @@ import lzpu.logistics.hq.service.IHqProjectsService;
 import lzpu.logistics.common.core.page.TableDataInfo;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 
 /**
  * 项目信息Controller
@@ -122,6 +125,7 @@ public class HqProjectsController extends BaseController {
         List<ReportVO> list = hqProjectsService.listByStartTime(startTime);
         ExcelUtil<ReportVO> util = new ExcelUtil<>(ReportVO.class);
         util.exportExcel(response, list, "项目信息数据");
+
     }
 
     @ApiOperation(value = "根据项目编号打包zip文件")
@@ -129,4 +133,36 @@ public class HqProjectsController extends BaseController {
     public void downloadZip(String pjtNumber, HttpServletResponse response) {
         hqProjectsService.downloadZip(pjtNumber, response);
     }
+
+    @ApiOperation(value = "设置打包最大金额和单项目最大金额")
+    @PostMapping("/setMaxAmount")
+    public R setMaxAmount(@ApiParam(value = "最大金额") @RequestParam BigDecimal maxAmount,
+                          @ApiParam(value = "单项目最大金额") @RequestParam BigDecimal singleMaxAmount) {
+        return R.toAjax(hqProjectsService.setMaxAmount(maxAmount, singleMaxAmount));
+    }
+
+    @ApiOperation(value = "查询打包最大金额和单项目最大金额")
+    @GetMapping("/getMaxAmount")
+    public R getMaxAmount() {
+        return R.ok(hqProjectsService.getMaxAmount());
+    }
+
+    @ApiOperation(value = "打包项目")
+    @PostMapping("/pack")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
+    public R pack(@Valid @RequestBody PackDTO packDto) {
+        return R.toAjax(hqProjectsService.pack(packDto));
+    }
+
+    @ApiOperation(value = "根据项目id查询打包的子项目列表")
+    @GetMapping("/getPackList")
+    public TableDataInfo<HqProjects> getPackList(@ApiParam(value = "项目id", required = true) @RequestParam Long pjtId) {
+        return getDataTable(hqProjectsService.selectHqProjectsList(new HqProjects() {
+            {
+                setFatherPjtId(pjtId);
+            }
+        }));
+    }
+
+
 }
