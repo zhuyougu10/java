@@ -284,8 +284,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     public Map<String, BigDecimal> getMaxAmount() {
         if (redisCache.hasKey("maxAmount") && redisCache.hasKey("singleMaxAmount")) {
             Map<String, BigDecimal> decimalMap = new HashMap<>();
-            decimalMap.put("maxAmount", redisCache.getCacheObject("maxAmount"));
-            decimalMap.put("singleMaxAmount", redisCache.getCacheObject("singleMaxAmount"));
+            decimalMap.put("maxAmount", BigDecimal.valueOf(redisCache.getCacheObject("maxAmount")));
+            decimalMap.put("singleMaxAmount", BigDecimal.valueOf(redisCache.getCacheObject("singleMaxAmount")));
             return decimalMap;
         }
         return null;
