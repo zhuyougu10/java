@@ -156,22 +156,32 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         return updateById(hqCheck);
     }
 
-    @Override
-    public boolean supervisorAuditing(SupervisorAuditingDTO dto) {
-        HqProjects projects = validateProject(dto.getPjtNumber());
-        HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
-        BeanUtils.copyProperties(dto, check);
-        if (dto.getCheckStatus() == 3L) {
-            check.setStatus(1L);
-            check.setCheckUnit(1L);
-            check.setCheckAddress(null);
-        } else {
-            projects.setStatus(6L);
-            projects.setActualEndDate(new Date());
-            hqProjectsMapper.updateHqProjects(projects);
-        }
-        return updateById(check);
+@Override
+public boolean supervisorAuditing(SupervisorAuditingDTO dto) {
+    // 验证项目是否存在并处于正确的流程
+    HqProjects projects = validateProject(dto.getPjtNumber());
+    // 根据项目编号查询验收信息
+    HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
+    // 将DTO中的属性复制到验收对象中
+    BeanUtils.copyProperties(dto, check);
+    // 更新验收状态
+    updateCheckStatus(dto, check, projects);
+    // 更新验收信息
+    return updateById(check);
+}
+private void updateCheckStatus(SupervisorAuditingDTO dto, HqCheck check, HqProjects projects) {
+    if (dto.getCheckStatus() == 3L) {
+        // 如果验收状态为3，设置验收状态和单位
+        check.setStatus(1L);
+        check.setCheckUnit(1L);
+        check.setCheckAddress(null);
+    } else {
+        // 否则，更新项目状态和实际结束日期
+        projects.setStatus(6L);
+        projects.setActualEndDate(new Date());
+        hqProjectsMapper.updateHqProjects(projects);
     }
+}
 
     private HqProjects validateProject(String pjtNumber) {
         return hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
