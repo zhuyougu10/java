@@ -135,7 +135,7 @@ public class HqProjectsController extends BaseController {
     }
 
     @ApiOperation(value = "设置打包最大金额和单项目最大金额")
-    @PostMapping("/setMaxAmount")
+    @PutMapping("/setMaxAmount")
     public R setMaxAmount(@ApiParam(value = "最大金额") @RequestParam BigDecimal maxAmount,
                           @ApiParam(value = "单项目最大金额") @RequestParam BigDecimal singleMaxAmount) {
         return R.toAjax(hqProjectsService.setMaxAmount(maxAmount, singleMaxAmount));
