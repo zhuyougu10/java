@@ -14,7 +14,7 @@ import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 public interface IHqPrepBudgetProcessService {
     int insertHqPrepBudgetProcess(HqPrepBudgetProcess hqPrepBudgetProcess);
 
-    int approval(ApprovalDTO approvalDTO);
+    HqPrepBudgetProcess approval(ApprovalDTO approvalDTO);
 
     int updateApprovalUserId(Long procId, Long approvalUserId);
 

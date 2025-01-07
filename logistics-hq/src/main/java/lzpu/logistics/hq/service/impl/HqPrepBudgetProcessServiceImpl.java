@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 编制预算审批过程Service业务层处理
@@ -64,7 +65,8 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      * 审批流程
      */
     @Override
-    public int approval(ApprovalDTO approvalDTO) {
+    @Transactional
+    public HqPrepBudgetProcess approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
         if (currentProcess.getProcName() != 1) {
@@ -78,15 +80,19 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         // 更新当前流程的基础信息
         updateCurrentProcess(currentProcess, approvalDTO);
 
+        HqPrepBudgetProcess nextProcess = null;
         // 根据审批结果处理逻辑
         if (approvalDTO.getIsAgree() == 1) {
-            handleApproval(currentProcess, approvalDTO); // 处理同意审批逻辑
+            // 处理同意审批逻辑
+            nextProcess = handleApproval(currentProcess, approvalDTO);
         } else if (approvalDTO.getIsAgree() == 2) {
-            handleRejection(currentProcess); // 处理回退逻辑
+            // 处理回退逻辑
+            nextProcess = handleRejection(currentProcess);
         }
 
         // 更新当前流程记录
-        return hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(currentProcess);
+        hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(currentProcess);
+        return nextProcess;
     }
 
 
@@ -125,7 +131,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     /**
      * 处理审批通过逻辑
      */
-    private void handleApproval(HqPrepBudgetProcess currentProcess, ApprovalDTO approvalDTO) {
+    private HqPrepBudgetProcess handleApproval(HqPrepBudgetProcess currentProcess, ApprovalDTO approvalDTO) {
         // 获取对应的项目记录
         HqProjects projects = getProjectByNumber(currentProcess.getPjtNumber());
 
@@ -141,6 +147,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
             projects.setBudget(approvalDTO.getBudget());
             hqProjectsMapper.updateHqProjects(projects);
         }
+        return nextProcess;
     }
 
     /**
@@ -238,7 +245,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     /**
      * 处理回退逻辑
      */
-    private void handleRejection(HqPrepBudgetProcess currentProcess) {
+    private HqPrepBudgetProcess handleRejection(HqPrepBudgetProcess currentProcess) {
         HqPrepBudgetProcess newProcess;
 
         if (currentProcess.getProcName() == 3) {
@@ -265,6 +272,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
 
         // 更新当前流程记录
         hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(currentProcess);
+        return newProcess;
     }
 
     /**
