@@ -33,7 +33,7 @@ public class TodoAspect {
     public void preApprovalPending(JoinPoint joinPoint, Object result) {
         HqPrepBudgetProcess process = (HqPrepBudgetProcess) result;
         HqProjects project = getProjectByNumber(process.getPjtNumber());
-        if (project != null && process.getLastProcId() != -1 && process.getProcName() != 1) {
+        if (project != null && process.getLastProcId() != -1) {
             HqTodo hqTodo = new HqTodo();
             hqTodo.setProjId(project.getId());
             hqTodo.setUserId(process.getApprovalUserId());
