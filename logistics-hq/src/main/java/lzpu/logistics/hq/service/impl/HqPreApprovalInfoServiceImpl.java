@@ -38,7 +38,7 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
 
     @Override
     @Transactional
-    public int preApproval(PreApprovalInfoDTO dto) {
+    public HqPreApprovalInfo preApproval(PreApprovalInfoDTO dto) {
 
         validateSubmitStatus(dto.getSubmit());
         if (dto.verifySubmission()) {
@@ -49,7 +49,11 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
         HqPreApprovalInfo info = hqPreApprovalInfoMapper.selectOneByPjtNumber(dto.getPjtNumber());
         updateProjectStatus(hqProjects, dto.getSubmit(), dto.getPjtPrice());
         BeanUtils.copyBeanProp(info, dto);
-        return hqPreApprovalInfoMapper.updateHqPreApprovalInfo(info);
+        int i = hqPreApprovalInfoMapper.updateHqPreApprovalInfo(info);
+        if (i == 0) {
+            throw new RuntimeException("更新事前审批信息失败");
+        }
+        return info;
     }
 
     /**

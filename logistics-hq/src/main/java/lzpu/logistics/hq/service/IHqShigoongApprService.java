@@ -2,6 +2,7 @@ package lzpu.logistics.hq.service;
 
 import java.util.List;
 
+import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.HqShigoongAppr;
 import com.baomidou.mybatisplus.extension.service.IService;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
@@ -35,7 +36,7 @@ public interface IHqShigoongApprService extends IService<HqShigoongAppr> {
      * @param dto 施工审批流程信息
      * @return 结果
      */
-    public int insertHqShigoongAppr(AddShigoongApprDTO dto);
+    public HqShigoongAppr insertHqShigoongAppr(AddShigoongApprDTO dto);
 
     /**
      * 修改施工审批流程信息
@@ -61,5 +62,5 @@ public interface IHqShigoongApprService extends IService<HqShigoongAppr> {
      */
     public int deleteHqShigoongApprById(Long id);
 
-    int toBeFinished(String pjtNumber);
+    HqProjects toBeFinished(String pjtNumber);
 }

@@ -34,5 +34,5 @@ public interface IHqCountersignService extends IService<HqCountersign> {
 
     int parallel(SignDTO signDTO);
 
-    int start(StartDTO startDTO);
+    HqCountersign start(StartDTO startDTO);
 }

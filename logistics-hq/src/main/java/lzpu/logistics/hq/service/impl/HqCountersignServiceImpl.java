@@ -3,19 +3,15 @@ package lzpu.logistics.hq.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqProjects;
-import lzpu.logistics.hq.domain.HqUnits;
 import lzpu.logistics.hq.domain.dto.SignDTO;
 import lzpu.logistics.hq.domain.dto.StartDTO;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
-import lzpu.logistics.hq.mapper.HqUnitsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqCountersignMapper;
@@ -105,7 +101,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
 
     @Override
     @Transactional
-    public int start(StartDTO startDTO) {
+    public HqCountersign start(StartDTO startDTO) {
         HqProjects projects = getProjects(startDTO.getPjtNumber());
 
         HqCountersign countersign = validateCountersign(startDTO.getPjtNumber());
@@ -121,7 +117,11 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
             if (isPackageProject(projects)) {
                 projects.setStatus(5L);
                 if (updateProjectStatus(projects) > 0) {
-                    return updateCountersign(countersign);
+                    int i = updateCountersign(countersign);
+                    if (i == 0) {
+                        throw new RuntimeException("操作失败");
+                    }
+                    return countersign;
                 }
             }
             countersign.setOperatorOrg(1L);
@@ -135,7 +135,11 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
             hqProjectsMapper.updateHqProjects(projects);
         }
 
-        return updateCountersign(countersign);
+        int i = updateCountersign(countersign);
+        if (i == 0) {
+            throw new RuntimeException("操作失败");
+        }
+        return countersign;
     }
 
     private HqProjects getProjects(String pjtNumber) {
@@ -196,7 +200,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     }
 
     /**
-     *检查当前用户是否为项目主体。
+     * 检查当前用户是否为项目主体。
      */
     private boolean isProjectPrincipal(HqProjects projects) {
         return SecurityUtils.getUserId().equals(projects.getPrincipalId());
