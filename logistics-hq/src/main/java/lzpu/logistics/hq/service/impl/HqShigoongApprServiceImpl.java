@@ -3,6 +3,7 @@ package lzpu.logistics.hq.service.impl;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.Date;
 import java.util.List;
 
 import lzpu.logistics.common.utils.SecurityUtils;
@@ -59,7 +60,7 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
      * @return 结果
      */
     @Override
-    public int insertHqShigoongAppr(AddShigoongApprDTO dto) {
+    public HqShigoongAppr insertHqShigoongAppr(AddShigoongApprDTO dto) {
         validatePermissions();
         validateProject(dto.getPjtNumber());
 
@@ -78,7 +79,11 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
         }
         hqShigoongAppr.setRemark(dto.getRemark());
         hqShigoongAppr.setOperatorOrg(getOperatorOrg());
-        return baseMapper.insert(hqShigoongAppr);
+        int i = baseMapper.insert(hqShigoongAppr);
+        if (i == 0) {
+            throw new RuntimeException("新增失败");
+        }
+        return hqShigoongAppr;
     }
 
     private void validatePermissions() {
@@ -149,10 +154,15 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
     }
 
     @Override
-    public int toBeFinished(String pjtNumber) {
+    public HqProjects toBeFinished(String pjtNumber) {
         //todo 定时推送
         HqProjects projects = validateProject(pjtNumber);
         projects.setStatus(5L);
-        return hqProjectsMapper.updateHqProjects(projects);
+        projects.setActualEndDate(new Date());
+        int hqProjects = hqProjectsMapper.updateHqProjects(projects);
+        if (hqProjects == 0) {
+            throw new RuntimeException("更新失败");
+        }
+        return projects;
     }
 }

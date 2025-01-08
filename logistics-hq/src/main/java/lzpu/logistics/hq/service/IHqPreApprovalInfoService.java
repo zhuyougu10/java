@@ -13,6 +13,6 @@ import org.apache.ibatis.annotations.Param;
 public interface IHqPreApprovalInfoService {
     HqPreApprovalInfo selectOneByPjtNumber(@Param("pjtNumber") String pjtNumber);
 
-    int preApproval(PreApprovalInfoDTO dto);
+    HqPreApprovalInfo preApproval(PreApprovalInfoDTO dto);
 }
 
