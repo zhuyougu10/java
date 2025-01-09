@@ -27,18 +27,18 @@ public class ProjectScheduleManager {
     private final ConcurrentHashMap<String, ProjectScheduleInfo> projectInfoMap = new ConcurrentHashMap<>();
 
     /**
-     * 每 7 天执行一次的定时任务
+     * 每天 0 点执行定时任务
      */
-    @Scheduled(fixedRate = 7 * 24 * 60 * 60 * 1000)
-    public void scheduledSubmitWorkRecords() {
-        LocalDateTime now = LocalDateTime.now();
-        projectInfoMap.forEach((pjtNumber, info) -> {
-            if (info.isActive()) {
-                todoAspect.submitWorkRecords(pjtNumber);
-                info.setLastExecutionTime(now);
-            }
-        });
-    }
+@Scheduled(cron = "0 0 0 * * ?")
+public void scheduledSubmitWorkRecords() {
+    LocalDateTime now = LocalDateTime.now();
+    projectInfoMap.forEach((pjtNumber, info) -> {
+        if (info.isSubmitActive() && info.getLastExecutionTime().plusDays(7).isBefore(now)) {
+            todoAspect.submitWorkRecords(pjtNumber);
+            info.setLastExecutionTime(now);
+        }
+    });
+}
 
     /**
      * 停止项目定时任务
@@ -53,7 +53,7 @@ public class ProjectScheduleManager {
     public void updateProjectStatus(String pjtNumber, boolean active) {
         ProjectScheduleInfo info = projectInfoMap.get(pjtNumber);
         if (info != null) {
-            info.setActive(active);
+            info.setSubmitActive(active);
         }
     }
 
@@ -69,7 +69,7 @@ public class ProjectScheduleManager {
      */
     public boolean isProjectActive(String pjtNumber) {
         ProjectScheduleInfo info = projectInfoMap.get(pjtNumber);
-        return info != null && info.isActive();
+        return info != null && info.isSubmitActive();
     }
 
     /**
@@ -77,7 +77,7 @@ public class ProjectScheduleManager {
      */
     public List<String> getActiveProjects() {
         return projectInfoMap.entrySet().stream()
-                .filter(entry -> entry.getValue().isActive())
+                .filter(entry -> entry.getValue().isSubmitActive())
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
     }

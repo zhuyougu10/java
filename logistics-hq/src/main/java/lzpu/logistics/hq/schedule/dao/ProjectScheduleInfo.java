@@ -12,7 +12,8 @@ import java.time.LocalDateTime;
 public class ProjectScheduleInfo {
     private String pjtNumber;
     private LocalDateTime lastExecutionTime;
-    private boolean active;
+    private boolean submitActive;
+    private boolean checkActive;
     private Long supervisorUserId;
     private Long principalId;
     private Long managerId;
