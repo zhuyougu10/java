@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.controller.project;
 
+import java.util.HashMap;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
@@ -62,6 +63,11 @@ public class HqTodoController extends BaseController {
     @PutMapping("/finish/{id}")
     public R finish(@PathVariable("id") Long id) {
         return R.toAjax(hqTodoService.lambdaUpdate().eq(HqTodo::getId, id).set(HqTodo::getStatus, 1));
+    }
+    @ApiOperation("获取待办任务数量")
+    @GetMapping("/count")
+    public R<HashMap<String, Integer>> count() {
+        return R.ok(hqTodoService.todoCount());
     }
 
 

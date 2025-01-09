@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.mapper;
 
+import java.util.HashMap;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -60,4 +61,6 @@ public interface HqTodoMapper extends BaseMapper<HqTodo> {
      * @return 结果
      */
     public int deleteHqTodoByIds(Long[] ids);
+
+    HashMap<String, Integer> selectTodoCountByUserId(Long userId);
 }

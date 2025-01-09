@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.service;
 
+import java.util.HashMap;
 import java.util.List;
 import lzpu.logistics.hq.domain.HqTodo;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -58,4 +59,6 @@ public interface IHqTodoService extends IService<HqTodo> {
      * @return 结果
      */
     public int deleteHqTodoById(Long id);
+
+    HashMap<String, Integer> todoCount();
 }

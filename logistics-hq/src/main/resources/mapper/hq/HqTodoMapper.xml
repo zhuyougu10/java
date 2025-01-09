@@ -64,6 +64,15 @@
 		<include refid="selectHqTodoVo"/>
 		where id = #{id}
 	</select>
+	<select id="selectTodoCountByUserId" resultType="java.util.HashMap">
+		select count(1)                       as totalCount,
+		       sum(IF(hp.pjt_type = 2, 1, 0)) as urgentCount
+		from hq_todo ht
+			     left join hq_projects hp on ht.proj_id = hp.id
+			     left join sys_user hu on ht.user_id = hu.user_id
+		where ht.user_id = #{userId}
+		and ht.status = 0
+	</select>
 	
 	<insert id="insertHqTodo" parameterType="HqTodo" useGeneratedKeys="true" keyProperty="id">
 		insert into hq_todo

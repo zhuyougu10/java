@@ -38,7 +38,7 @@ public interface IHqCheckService extends IService<HqCheck> {
      * @param dto 验收
      * @return 结果
      */
-    public boolean insertHqCheck(AddFileDTO dto);
+    public HqCheck insertHqCheck(AddFileDTO dto);
 
     /**
      * 修改验收
@@ -46,7 +46,7 @@ public interface IHqCheckService extends IService<HqCheck> {
      * @param dto 验收
      * @return 结果
      */
-    public boolean updateHqCheck(AuditingCheckDTO dto);
+    public HqCheck updateHqCheck(AuditingCheckDTO dto);
 
     /**
      * 批量删除验收
@@ -64,7 +64,7 @@ public interface IHqCheckService extends IService<HqCheck> {
      */
     public int deleteHqCheckById(Long id);
 
-    boolean supervisorAuditing(SupervisorAuditingDTO dto);
+    HqCheck supervisorAuditing(SupervisorAuditingDTO dto);
 
-    boolean acceptanceNotice(AcceptanceNoticeDTO dto);
+    HqCheck acceptanceNotice(AcceptanceNoticeDTO dto);
 }

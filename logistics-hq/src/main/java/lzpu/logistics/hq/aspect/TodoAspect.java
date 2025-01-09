@@ -15,6 +15,7 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -104,26 +105,28 @@ public class TodoAspect {
     public void contractSigningPending(JoinPoint joinPoint, HqCountersign countersign) {
         HqProjects project = getProjectByNumber(countersign.getPjtNumber());
         if (project != null) {
+            // 创建并存储项目信息
+            ProjectScheduleInfo info = new ProjectScheduleInfo(
+                    countersign.getPjtNumber(),
+                    LocalDateTime.now(),
+                    false,
+                    false,
+                    project.getSupervisorUserId(),
+                    project.getPrincipalId(),
+                    project.getConManagerId(),
+                    project.getId(),
+                    null
+            );
             if (project.getStatus() == 5) {
+                info.setCheckActive(true);
                 createTodo(project.getId(), project.getConManagerId(), "验收申请");
             } else {
                 if (redisCache.getCacheObject("countersign:conManager:" + countersign.getPjtNumber()) != null) {
-                    // 创建并存储项目信息
-                    ProjectScheduleInfo info = new ProjectScheduleInfo(
-                            countersign.getPjtNumber(),
-                            LocalDateTime.now(),
-                            true,
-                            false,
-                            project.getSupervisorUserId(),
-                            project.getPrincipalId(),
-                            project.getConManagerId(),
-                            project.getId()
-                    );
+                    info.setSubmitActive(true);
                     // 将项目调度信息添加到 ProjectScheduleManager
                     projectScheduleManager.addOrUpdateProjectInfo(info);
-
-                    // 立即执行一次提交工作记录的逻辑
-                    submitWorkRecords(countersign.getPjtNumber());
+                    HqTodo todo = createTodo(project.getId(), project.getPrincipalId(), "工作记录");
+                    info.setTodoId(todo.getId());
                 }
                 if (redisCache.getCacheObject("countersign:principal:" + countersign.getPjtNumber()) != null)
                     createTodo(project.getId(), project.getConManagerId(), "开工");
@@ -150,10 +153,117 @@ public class TodoAspect {
     @AfterReturning(pointcut = "clickFinishPointcut()", returning = "project")
     public void clickFinishPending(JoinPoint joinPoint, HqProjects project) {
         if (project != null) {
-            createTodo(project.getId(), project.getConManagerId(), "验收申请");
+            HqTodo todo = createTodo(project.getId(), project.getConManagerId(), "验收申请");
+            ProjectScheduleInfo info = new ProjectScheduleInfo(
+                    project.getPjtNumber(),
+                    LocalDateTime.now(),
+                    false,
+                    true,
+                    project.getSupervisorUserId(),
+                    project.getPrincipalId(),
+                    project.getConManagerId(),
+                    project.getId(),
+                    todo.getId()
+            );
+            projectScheduleManager.addOrUpdateProjectInfo(info);
         }
     }
 
+    @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.insertHqCheck(..)) || " +
+            "execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.updateHqCheck(..)) || " +
+            "execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.acceptanceNotice(..)) || " +
+            "execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.supervisorAuditing(..))")
+    public void hqCheckServiceMethods() {
+    }
+
+    @AfterReturning(pointcut = "hqCheckServiceMethods()", returning = "check")
+    public void handleHqCheckServiceMethods(JoinPoint joinPoint, HqCheck check) {
+        HqProjects project = getProjectByNumber(check.getPjtNumber());
+        if (project != null) {
+            String methodName = joinPoint.getSignature().getName();
+            switch (methodName) {
+                case "insertHqCheck":
+                    handleInsertHqCheck(project, check);
+                    break;
+                case "updateHqCheck":
+                    handleUpdateHqCheck(project, check);
+                    break;
+                case "acceptanceNotice":
+                    handleAcceptanceNotice(project);
+                    break;
+                case "supervisorAuditing":
+                    handleSupervisorAuditing(project, check);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private void handleInsertHqCheck(HqProjects project, HqCheck check) {
+        if (check == null || check.getStatus() == 1) {
+            HqTodo todo = createTodo(project.getId(), project.getPrincipalId(), "材料审核");
+            ProjectScheduleInfo info = new ProjectScheduleInfo(
+                    project.getPjtNumber(),
+                    LocalDateTime.now(),
+                    false,
+                    false,
+                    project.getSupervisorUserId(),
+                    project.getPrincipalId(),
+                    project.getConManagerId(),
+                    project.getId(),
+                    todo.getId()
+            );
+            projectScheduleManager.addOrUpdateProjectInfo(info);
+        }
+    }
+
+    private void handleUpdateHqCheck(HqProjects project, HqCheck check) {
+        ProjectScheduleInfo info = new ProjectScheduleInfo(
+                project.getPjtNumber(),
+                LocalDateTime.now(),
+                false,
+                false,
+                project.getSupervisorUserId(),
+                project.getPrincipalId(),
+                project.getConManagerId(),
+                project.getId(),
+                null
+        );
+        HqTodo todo = createTodo(project.getId(), project.getConManagerId(), check.getStatus() == 1 ? "重新申请验收" : "发送验收通知");
+        info.setCheckActive(check.getStatus() == 1);
+        info.setTodoId(check.getStatus() == 1 ? todo.getId() : null);
+        projectScheduleManager.addOrUpdateProjectInfo(info);
+    }
+
+    private void handleAcceptanceNotice(HqProjects project) {
+        createTodo(project.getId(), project.getSupervisorUserId(), "验收项目");
+    }
+
+    private void handleSupervisorAuditing(HqProjects project, HqCheck check) {
+        if (check.getCheckStatus() == 3) {
+            HqTodo todo = createTodo(project.getId(), project.getConManagerId(), "重新申请验收");
+            ProjectScheduleInfo info = new ProjectScheduleInfo(
+                    project.getPjtNumber(),
+                    LocalDateTime.now(),
+                    false,
+                    true,
+                    project.getSupervisorUserId(),
+                    project.getPrincipalId(),
+                    project.getConManagerId(),
+                    project.getId(),
+                    todo.getId()
+            );
+            projectScheduleManager.addOrUpdateProjectInfo(info);
+        } else {
+            createTodo(project.getId(), project.getPrincipalId(), "工程评价");
+            createTodo(project.getId(), project.getConManagerId(), "结算送审");
+            if (project.getUnpaid().compareTo(BigDecimal.ZERO) > 0) {
+                createTodo(project.getId(), project.getConManagerId(), "请款");
+            }
+            projectScheduleManager.stopProject(project.getPjtNumber());
+        }
+    }
 
     /**
      * 提交工作记录时，仍保留在 TodoAspect 中的核心逻辑。
@@ -164,34 +274,57 @@ public class TodoAspect {
         if (info != null) {
             HqTodo supervisor = hqTodoService
                     .lambdaQuery()
-                    .eq(HqTodo::getProjId, info.getProjId())
+                    .eq(HqTodo::getId, info.getTodoId())
                     .eq(HqTodo::getStatus, 0)
-                    .eq(HqTodo::getUserId, info.getSupervisorUserId()
-                    ).one();
+                    .eq(HqTodo::getUserId, info.getSupervisorUserId())
+                    .one();
             HqTodo principal = hqTodoService
                     .lambdaQuery()
-                    .eq(HqTodo::getProjId, info.getProjId())
+                    .eq(HqTodo::getId, info.getTodoId())
                     .eq(HqTodo::getStatus, 0)
                     .eq(HqTodo::getUserId, info.getPrincipalId())
                     .one();
             if (supervisor == null) {
-                createTodo(info.getProjId(), info.getSupervisorUserId(), "待填写工作记录");
+                HqTodo todo = createTodo(info.getProjId(), info.getSupervisorUserId(), "待填写工作记录");
+                info.setTodoId(todo.getId());
+                projectScheduleManager.addOrUpdateProjectInfo(info);
             }
             if (principal == null) {
-                createTodo(info.getProjId(), info.getPrincipalId(), "待填写工作记录");
+                HqTodo todo = createTodo(info.getProjId(), info.getPrincipalId(), "待填写工作记录");
+                info.setTodoId(todo.getId());
+                projectScheduleManager.addOrUpdateProjectInfo(info);
             }
         }
     }
 
+    public void acceptanceReminder(String pjtNumber) {
+        ProjectScheduleInfo info = projectScheduleManager.getProjectInfo(pjtNumber);
+        if (info != null) {
+            HqTodo manager = hqTodoService
+                    .lambdaQuery()
+                    .eq(HqTodo::getId, info.getTodoId())
+                    .eq(HqTodo::getStatus, 0)
+                    .eq(HqTodo::getUserId, info.getManagerId())
+                    .one();
+            if (manager == null) {
+                HqTodo todo = createTodo(info.getProjId(), info.getManagerId(), "验收申请");
+                info.setTodoId(todo.getId());
+                projectScheduleManager.addOrUpdateProjectInfo(info);
+            }
+        }
+    }
+
+
     /**
      * 创建新的待办事项的方法
      */
-    public void createTodo(Long projId, Long userId, String content) {
+    public HqTodo createTodo(Long projId, Long userId, String content) {
         HqTodo hqTodo = new HqTodo();
         hqTodo.setProjId(projId);
         hqTodo.setUserId(userId);
         hqTodo.setContent(content);
         hqTodoService.save(hqTodo);
+        return hqTodo;
     }
 
     /**

@@ -2,9 +2,11 @@ package lzpu.logistics.hq.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.HashMap;
 import java.util.List;
 
 import lzpu.logistics.common.utils.DateUtils;
+import lzpu.logistics.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqTodoMapper;
@@ -90,5 +92,8 @@ public class HqTodoServiceImpl extends ServiceImpl<HqTodoMapper, HqTodo> impleme
         return hqTodoMapper.deleteHqTodoById(id);
     }
 
-
+    @Override
+    public HashMap<String, Integer> todoCount() {
+        return hqTodoMapper.selectTodoCountByUserId(SecurityUtils.getUserId());
+    }
 }

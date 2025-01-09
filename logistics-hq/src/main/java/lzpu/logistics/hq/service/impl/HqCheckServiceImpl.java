@@ -64,7 +64,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
      * @return 结果
      */
     @Override
-    public boolean insertHqCheck(AddFileDTO dto) {
+    public HqCheck insertHqCheck(AddFileDTO dto) {
         validateProject(dto.getPjtNumber());
         HqCheck check = baseMapper.selectHqCheckByPjtNumber(dto.getPjtNumber());
 
@@ -82,13 +82,21 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             BeanUtils.copyProperties(dto, check);
             check.setCheckUnit(0L);
             check.setStatus(2L);
-            return updateById(check);
+            boolean update = updateById(check);
+            if (!update){
+                throw new RuntimeException("更新验收信息失败");
+            }
+            return check;
         }
         check = new HqCheck();
         BeanUtils.copyProperties(dto, check);
         check.setCheckUnit(0L);
         check.setStatus(2L);
-        return save(check);
+        boolean save = save(check);
+        if (!save){
+            throw new RuntimeException("保存验收信息失败");
+        }
+        return check;
     }
 
 
@@ -99,7 +107,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
      * @return 结果
      */
     @Override
-    public boolean updateHqCheck(AuditingCheckDTO dto) {
+    public HqCheck updateHqCheck(AuditingCheckDTO dto) {
         validateProject(dto.getPjtNumber());
         HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
         if (check == null) {
@@ -119,7 +127,11 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             check.setStatus(1L);
             check.setCheckUnit(1L);
         }
-        return updateById(check);
+        boolean update = updateById(check);
+        if (!update){
+            throw new RuntimeException("更新验收信息失败");
+        }
+        return check;
     }
 
 
@@ -146,18 +158,22 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
     }
 
     @Override
-    public boolean acceptanceNotice(AcceptanceNoticeDTO dto) {
+    public HqCheck acceptanceNotice(AcceptanceNoticeDTO dto) {
         validateProject(dto.getPjtNumber());
         HqCheck hqCheck = hqCheckMapper.selectHqCheckByPjtNumber(dto.getPjtNumber());
         BeanUtils.copyProperties(dto, hqCheck);
         hqCheck.setStatus(3L);
         hqCheck.setCheckUnit(2L);
         //todo 发送邮件或短信通知施工方
-        return updateById(hqCheck);
+        boolean update = updateById(hqCheck);
+        if (!update){
+            throw new RuntimeException("更新验收信息失败");
+        }
+        return hqCheck;
     }
 
 @Override
-public boolean supervisorAuditing(SupervisorAuditingDTO dto) {
+public HqCheck supervisorAuditing(SupervisorAuditingDTO dto) {
     // 验证项目是否存在并处于正确的流程
     HqProjects projects = validateProject(dto.getPjtNumber());
     // 根据项目编号查询验收信息
@@ -167,7 +183,11 @@ public boolean supervisorAuditing(SupervisorAuditingDTO dto) {
     // 更新验收状态
     updateCheckStatus(dto, check, projects);
     // 更新验收信息
-    return updateById(check);
+    boolean update = updateById(check);
+    if (!update){
+        throw new RuntimeException("更新验收信息失败");
+    }
+    return check;
 }
 private void updateCheckStatus(SupervisorAuditingDTO dto, HqCheck check, HqProjects projects) {
     if (dto.getCheckStatus() == 3L) {
