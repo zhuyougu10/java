@@ -62,19 +62,19 @@ public class TodoAspect {
             String content;
             switch (process.getProcName().intValue()) {
                 case 1:
-                    content = "待修改项目";
+                    content = "修改项目";
                     break;
                 case 2:
-                    content = "待部门审批";
+                    content = "部门审批";
                     break;
                 case 3:
-                    content = "待上传预算";
+                    content = "上传预算";
                     break;
                 case 4:
-                    content = "待审核预算";
+                    content = "审核预算";
                     break;
                 default:
-                    content = "待事前审批";
+                    content = "事前审批";
                     break;
             }
             createTodo(project.getId(), process.getApprovalUserId(), content);
@@ -108,13 +108,12 @@ public class TodoAspect {
                 createTodo(project.getId(), project.getConManagerId(), "验收申请");
             } else {
                 if (redisCache.getCacheObject("countersign:conManager:" + countersign.getPjtNumber()) != null) {
-                    createTodo(project.getId(), project.getConManagerId(), "待验收");
-
                     // 创建并存储项目信息
                     ProjectScheduleInfo info = new ProjectScheduleInfo(
                             countersign.getPjtNumber(),
                             LocalDateTime.now(),
                             true,
+                            false,
                             project.getSupervisorUserId(),
                             project.getPrincipalId(),
                             project.getConManagerId(),
@@ -127,7 +126,7 @@ public class TodoAspect {
                     submitWorkRecords(countersign.getPjtNumber());
                 }
                 if (redisCache.getCacheObject("countersign:principal:" + countersign.getPjtNumber()) != null)
-                    createTodo(project.getId(), project.getConManagerId(), "待开工");
+                    createTodo(project.getId(), project.getConManagerId(), "开工");
             }
         }
     }
@@ -141,7 +140,7 @@ public class TodoAspect {
         HqProjects project = getProjectByNumber(shigoongAppr.getPjtNumber());
         if (project != null)
             if (!shigoongAppr.getContent().equals("常规检查"))
-                createTodo(project.getId(), project.getConManagerId(), "待整改");
+                createTodo(project.getId(), project.getConManagerId(), "提交整改");
     }
 
     @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqShigoongApprServiceImpl.toBeFinished(..))")
@@ -151,9 +150,10 @@ public class TodoAspect {
     @AfterReturning(pointcut = "clickFinishPointcut()", returning = "project")
     public void clickFinishPending(JoinPoint joinPoint, HqProjects project) {
         if (project != null) {
-            createTodo(project.getId(), project.getConManagerId(), "待验收");
+            createTodo(project.getId(), project.getConManagerId(), "验收申请");
         }
     }
+
 
     /**
      * 提交工作记录时，仍保留在 TodoAspect 中的核心逻辑。
