@@ -83,6 +83,6 @@ public class HqTodo extends BaseEntity {
      */
     @ApiModelProperty(value = "项目类型")
     @TableField(exist = false)
-    private String projType;
+    private Integer projType;
 
 }
