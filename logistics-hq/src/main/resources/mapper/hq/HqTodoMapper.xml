@@ -40,25 +40,25 @@
 		ht.remark,
 		hp.name as title, hp.pjt_type as proj_type,
 		hu.nick_name
-	from
-	hq_todo ht left join hq_projects hp on ht.proj_id = hp.id
-	left join sys_user hu on ht.user_id = hu.user_id
-	<where>
-		<if test="id != null">and ht.id = #{id}</if>
-		<if test="projId != null">and ht.proj_id = #{projId}</if>
-		<if test="userId != null">and ht.user_id = #{userId}</if>
-		<if test="content != null and content != ''">and ht.content like concat('%', #{content}, '%')</if>
-		<if test="createTime != null">and ht.create_time = #{createTime}</if>
-		<if test="updateTime != null">and ht.update_time = #{updateTime}</if>
-		<if test="createBy != null and createBy != ''">and ht.create_by = #{createBy}</if>
-		<if test="updateBy != null and updateBy != ''">and ht.update_by = #{updateBy}</if>
-		<if test="remark != null">and ht.remark = #{remark}</if>
-		<if test="status != null">and ht.status = #{status}</if>
-	    <if test="title != null and title != ''">and hp.name = #{title}</if>
-		<if test="projType != null and projType != ''">and hp.pjt_type = #{projType}</if>
-		<if test="nickName != null and nickName != ''">and hu.nick_name = #{nickName}</if>
-	</where>
-</select>
+		from
+		hq_projects hp left join hq_todo ht on ht.proj_id = hp.id
+		left join sys_user hu on ht.user_id = hu.user_id
+		<where>
+			<if test="id != null">and ht.id = #{id}</if>
+			<if test="projId != null">and ht.proj_id = #{projId}</if>
+			<if test="userId != null">and ht.user_id = #{userId}</if>
+			<if test="content != null and content != ''">and ht.content like concat('%', #{content}, '%')</if>
+			<if test="createTime != null">and ht.create_time = #{createTime}</if>
+			<if test="updateTime != null">and ht.update_time = #{updateTime}</if>
+			<if test="createBy != null and createBy != ''">and ht.create_by = #{createBy}</if>
+			<if test="updateBy != null and updateBy != ''">and ht.update_by = #{updateBy}</if>
+			<if test="remark != null">and ht.remark = #{remark}</if>
+			<if test="status != null">and ht.status = #{status}</if>
+			<if test="title != null and title != ''">and hp.name = #{title}</if>
+			<if test="projType != null and projType != ''">and hp.pjt_type = #{projType}</if>
+			<if test="nickName != null and nickName != ''">and hu.nick_name = #{nickName}</if>
+		</where>
+	</select>
 	
 	<select id="selectHqTodoById" parameterType="Long" resultMap="HqTodoResult">
 		<include refid="selectHqTodoVo"/>

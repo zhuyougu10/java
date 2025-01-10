@@ -21,4 +21,5 @@ public interface IHqPrepBudgetProcessService {
     List<HqPrepBudgetProcess> selectProjectFlowWithUsers(String pjtNumber);
 
     HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber);
+    HqPrepBudgetProcess selectById(Long id);
 }

@@ -2,6 +2,7 @@ package lzpu.logistics.hq.aspect;
 
 import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.hq.domain.*;
+import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
@@ -42,12 +43,15 @@ public class TodoAspect {
 
     @Autowired
     private RedisCache redisCache;
-
     /**
      * 注入抽取出的项目调度管理类，用于管理项目状态或定时任务逻辑。
      */
     @Autowired
     private ProjectScheduleManager projectScheduleManager;
+
+    private static final String PROJECT_TODO_PROCESS_KEY_PREFIX = "project:todo:process:";
+    private static final String PROJECT_TODO_INFO_KEY_PREFIX = "project:todo:info:";
+
 
     // HqPrepBudgetProcessServiceImpl 类中 approval 方法的切入点
     @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqPrepBudgetProcessServiceImpl.approval(..))")
@@ -55,9 +59,22 @@ public class TodoAspect {
     }
 
     // prepareBudget 切入点的返回通知
+    // 在 prepareBudgetPending 方法中的修改
     @AfterReturning(pointcut = "prepareBudget()", returning = "process")
     public void prepareBudgetPending(JoinPoint joinPoint, HqPrepBudgetProcess process) {
         HqProjects project = getProjectByNumber(process.getPjtNumber());
+        Object[] args = joinPoint.getArgs();
+        if (args.length > 0) {
+            ApprovalDTO dto = (ApprovalDTO) args[0];
+            HqPrepBudgetProcess process1 = hqPrepBudgetProcessService.selectById(dto.getProcId());
+            if (process1 != null && process1.getIsAgree() != 0) {
+                Long todoId = redisCache.getCacheObject(PROJECT_TODO_PROCESS_KEY_PREFIX + process.getPjtNumber());
+                if (todoId != null) {
+                    markingCompleted(todoId);
+                    redisCache.deleteObject(PROJECT_TODO_PROCESS_KEY_PREFIX + process.getPjtNumber());
+                }
+            }
+        }
         List<HqPrepBudgetProcess> processes = hqPrepBudgetProcessService.selectProjectFlowWithUsers(process.getPjtNumber());
         if (project != null && processes.size() > 1) {
             String content;
@@ -78,7 +95,13 @@ public class TodoAspect {
                     content = "事前审批";
                     break;
             }
-            createTodo(project.getId(), process.getApprovalUserId(), content);
+            HqTodo todo = createTodo(project.getId(), process.getApprovalUserId(), content);
+            if ("事前审批".equals(content)) {
+                redisCache.setCacheObject(PROJECT_TODO_INFO_KEY_PREFIX + process.getPjtNumber(), todo.getId());
+            } else {
+                redisCache.setCacheObject(PROJECT_TODO_PROCESS_KEY_PREFIX + process.getPjtNumber(), todo.getId());
+            }
+
         }
     }
 
@@ -92,7 +115,11 @@ public class TodoAspect {
     public void preApprovalPending(JoinPoint joinPoint, HqPreApprovalInfo info) {
         HqProjects project = getProjectByNumber(info.getPjtNumber());
         if (project != null && "已完成事前审批".equals(info.getStatus())) {
-            createTodo(project.getId(), project.getPrincipalId(), "合同会签");
+            markingCompleted(redisCache.getCacheObject(PROJECT_TODO_INFO_KEY_PREFIX + info.getPjtNumber()));
+            redisCache.deleteObject(PROJECT_TODO_INFO_KEY_PREFIX + info.getPjtNumber());
+            HqTodo todo = createTodo(project.getId(), project.getPrincipalId(), "合同会签");
+        } else if (project != null && project.getStatus() == -1) {
+            redisCache.deleteObject(PROJECT_TODO_INFO_KEY_PREFIX + info.getPjtNumber());
         }
     }
 
@@ -274,13 +301,13 @@ public class TodoAspect {
         if (info != null) {
             HqTodo supervisor = hqTodoService
                     .lambdaQuery()
-                    .eq(HqTodo::getId, info.getTodoId())
+                    .eq(HqTodo::getProjId, info.getProjId())
                     .eq(HqTodo::getStatus, 0)
                     .eq(HqTodo::getUserId, info.getSupervisorUserId())
                     .one();
             HqTodo principal = hqTodoService
                     .lambdaQuery()
-                    .eq(HqTodo::getId, info.getTodoId())
+                    .eq(HqTodo::getProjId, info.getProjId())
                     .eq(HqTodo::getStatus, 0)
                     .eq(HqTodo::getUserId, info.getPrincipalId())
                     .one();
@@ -325,6 +352,10 @@ public class TodoAspect {
         hqTodo.setContent(content);
         hqTodoService.save(hqTodo);
         return hqTodo;
+    }
+
+    public void markingCompleted(Long id) {
+        hqTodoService.lambdaUpdate().eq(HqTodo::getId, id).set(HqTodo::getStatus, 1).update();
     }
 
     /**

@@ -34,6 +34,11 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     private static final String DEPARTMENT = "后勤保障处";
 
     @Override
+    public HqPrepBudgetProcess selectById(Long id) {
+        return hqPrepBudgetProcessMapper.selectHqPrepBudgetProcessByProcId(id);
+    }
+
+    @Override
     public int insertHqPrepBudgetProcess(HqPrepBudgetProcess hqPrepBudgetProcess) {
         return hqPrepBudgetProcessMapper.insertHqPrepBudgetProcess(hqPrepBudgetProcess);
     }
