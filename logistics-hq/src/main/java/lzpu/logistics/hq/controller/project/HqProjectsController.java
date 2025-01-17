@@ -13,6 +13,7 @@ import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
+import lzpu.logistics.hq.domain.vo.ProjectUserVo;
 import lzpu.logistics.hq.domain.vo.ReportVO;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,7 @@ public class HqProjectsController extends BaseController {
         BeanUtils.copyBeanProp(hqProjects, hqProjectsQueryDTO);
         hqProjects.setCreateTime(hqProjectsQueryDTO.getCreateTime());
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
+        System.out.println(list);
         return getDataTable(list);
     }
 

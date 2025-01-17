@@ -37,8 +37,11 @@ public class HqProjectsQueryDTO {
     @ApiModelProperty(value = "项目状态", example = "1")
     private Long status; // 项目状态
 
-    @ApiModelProperty(value = "合同名称", example = "合同A")
-    private String contractName; // 合同名称
+    @ApiModelProperty(value = "施工方经理名字", example = "张三")
+    private String contractorName;
+
+    @ApiModelProperty(value = "项目负责人名字", example = "李四")
+    private String principalName;
 
     @ApiModelProperty(value = "施工方id", example = "12345")
     private Long contractorId;

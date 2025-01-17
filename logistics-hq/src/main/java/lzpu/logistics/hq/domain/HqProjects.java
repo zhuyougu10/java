@@ -94,12 +94,22 @@ public class HqProjects extends BaseEntity {
     @ApiModelProperty(value = "合同名称")
     private String contractName;
 
+    @ApiModelProperty(value = "施工方经理名字", example = "张三")
+    @TableField(exist = false)
+    private String contractorName;
+
+    @ApiModelProperty(value = "项目负责人名字", example = "李四")
+    @TableField(exist = false)
+    private String principalName;
+
     /**
      * 施工单位ID
      */
     @Excel(name = "施工单位ID")
     @ApiModelProperty(value = "施工单位ID")
     private Long contractorId;
+
+
 
     @TableField(exist = false)
     @ApiModelProperty(value = "施工单位对象")

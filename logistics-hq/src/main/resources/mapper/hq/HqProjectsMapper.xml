@@ -230,6 +230,12 @@
 			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%',
 				#{contractName}, '%')
 			</if>
+			<if test="contractorName != null and contractorName != ''">and hu1.unit_name like concat('%',
+				#{contractorName}, '%')
+			</if>
+			<if test="principalName != null and principalName != ''">and su1.user_name like concat('%',
+				#{principalName}, '%')
+			</if>
 			<if test="isPkgPjt">and hp.is_pkg_pjt = #{isPkgPjt}</if>
 			<choose>
 				<when test="fatherPjtId != null">
@@ -241,6 +247,12 @@
 			</choose>
 			
 			<if test="contractorId != null">and hp.contractor_id = #{contractorId}</if>
+			<if test="conManager.userName != null and conManager.userName != ''">
+				and su2.user_name like concat('%', #{conManager.userName}, '%')
+			</if>
+			<if test="principal.userName != null and principal.userName != ''">
+				and su1.user_name like concat('%', #{principal.userName}, '%')
+			</if>
 			<if test="supervisorId != null">and hp.supervisor_id = #{supervisorId}</if>
 			<if test="budget != null">and hp.budget = #{budget}</if>
 			<if test="submissionStatus !=null">and hpbp.proc_name = #{submissionStatus}</if>
