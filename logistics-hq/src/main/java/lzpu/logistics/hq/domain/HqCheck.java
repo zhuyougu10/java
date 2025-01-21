@@ -112,7 +112,7 @@ public class HqCheck extends BaseEntity {
     @ApiModelProperty(value = "验收报告")
     private String checkFile;
 
-    @ApiModelProperty(value = "监理方验收状态1-合格 2基本-合格 3不合格")
+    @ApiModelProperty(value = "监理方验收状态1-合格 2基本合格 3不合格")
     private Long checkStatus;
 
     @ApiModelProperty(value = "监理方验收内容")

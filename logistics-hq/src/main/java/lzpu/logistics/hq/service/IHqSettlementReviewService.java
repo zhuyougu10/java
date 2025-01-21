@@ -36,7 +36,7 @@ public interface IHqSettlementReviewService extends IService<HqSettlementReview>
      * @param dto 结算送审
      * @return 结果
      */
-    public int insertHqSettlementReview(SubmitSettlementDTO dto);
+    public HqSettlementReview insertHqSettlementReview(SubmitSettlementDTO dto);
 
     /**
      * 修改结算送审
@@ -44,7 +44,7 @@ public interface IHqSettlementReviewService extends IService<HqSettlementReview>
      * @param dto 结算送审
      * @return 结果
      */
-    public int updateHqSettlementReview(AuditAndSettlementDTO dto);
+    public HqSettlementReview updateHqSettlementReview(AuditAndSettlementDTO dto);
 
     /**
      * 批量删除结算送审
@@ -64,5 +64,5 @@ public interface IHqSettlementReviewService extends IService<HqSettlementReview>
 
     HqSettlementReview selectHqSettlementReviewByPjtNumber(String pjtNumber);
 
-    boolean editStatus(String pjtNumber);
+    HqSettlementReview editStatus(String pjtNumber);
 }

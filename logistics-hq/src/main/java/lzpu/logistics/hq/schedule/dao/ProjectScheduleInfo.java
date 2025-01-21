@@ -26,24 +26,5 @@ public class ProjectScheduleInfo {
      * 验收推送是否激活
      */
     private boolean checkActive;
-    /**
-     * 监督用户ID
-     */
-    private Long supervisorUserId;
-    /**
-     * 负责人ID
-     */
-    private Long principalId;
-    /**
-     * 经理ID
-     */
-    private Long managerId;
-    /**
-     * 项目ID
-     */
-    private Long projId;
-    /**
-     * 待办id
-     */
-    private Long todoId;
+
 }

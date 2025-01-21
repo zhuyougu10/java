@@ -53,8 +53,6 @@ public class ProjectScheduleManager {
             if (info != null && info.isSubmitActive() && info.getLastExecutionTime().plusDays(7).isBefore(now)) {
                 // 提交工作记录
                 todoAspect.submitWorkRecords(info.getPjtNumber());
-                // 更新最后一次执行时间
-                info.setLastExecutionTime(now);
                 redisCache.setCacheObject(projectKey, info);
             }
         }
@@ -77,7 +75,6 @@ public class ProjectScheduleManager {
                         (daysSinceLastExecution > 30 && (daysSinceLastExecution - 30) % 2 == 0)) {
                     // 发送验收提醒并更新最后执行时间
                     todoAspect.acceptanceReminder(info.getPjtNumber());
-                    info.setLastExecutionTime(now);
                     redisCache.setCacheObject(projectKey, info);
                 }
             }

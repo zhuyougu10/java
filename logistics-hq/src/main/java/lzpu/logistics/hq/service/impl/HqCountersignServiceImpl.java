@@ -152,16 +152,16 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
 
     private String resolveCacheKey(Long userId, String projectNumber, HqProjects projects) {
         if (userId.equals(projects.getPrincipalId())) {
-            return "countersign:principal:" + projectNumber;
+            return "project:countersign:principal:" + projectNumber;
         } else if (userId.equals(projects.getConManagerId())) {
-            return "countersign:conManager:" + projectNumber;
+            return "project:countersign:conManager:" + projectNumber;
         }
         return null;
     }
 
     private boolean isCountersignComplete(String projectNumber) {
-        return redisCache.getCacheObject("countersign:principal:" + projectNumber) != null
-                && redisCache.getCacheObject("countersign:conManager:" + projectNumber) != null;
+        return redisCache.getCacheObject("project:countersign:principal:" + projectNumber) != null
+                && redisCache.getCacheObject("project:countersign:conManager:" + projectNumber) != null;
     }
 
     /**
@@ -183,7 +183,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
      */
     private void validateProjectPrincipal(HqProjects projects, String pjtNumber) {
         if (!projects.getPrincipalId().equals(SecurityUtils.getUserId())
-                && redisCache.getCacheObject("countersign:principal:" + pjtNumber) == null) {
+                && redisCache.getCacheObject("project:countersign:principal:" + pjtNumber) == null) {
             throw new RuntimeException("请等待项目管理员发送开工通知");
         }
     }

@@ -63,7 +63,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
      * @return 结果
      */
     @Override
-    public int insertHqSettlementReview(SubmitSettlementDTO dto) {
+    public HqSettlementReview insertHqSettlementReview(SubmitSettlementDTO dto) {
         validateProject(dto.getPjtNumber());
         HqSettlementReview settlementReview = selectHqSettlementReviewByPjtNumber(dto.getPjtNumber());
         if (settlementReview != null) {
@@ -72,12 +72,20 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
             }
             BeanUtils.copyProperties(dto, settlementReview);
             settlementReview.setOperatorOrg(0L);
-            return baseMapper.updateById(settlementReview);
+            int i = baseMapper.updateById(settlementReview);
+            if (i == 0) {
+                throw new RuntimeException("更新失败");
+            }
+            return settlementReview;
         }
         settlementReview = new HqSettlementReview();
         BeanUtils.copyProperties(dto, settlementReview);
         settlementReview.setOperatorOrg(0L);
-        return baseMapper.insert(settlementReview);
+        int insert = baseMapper.insert(settlementReview);
+        if (insert == 0) {
+            throw new RuntimeException("新增失败");
+        }
+        return settlementReview;
     }
 
     /**
@@ -87,7 +95,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
      * @return 结果
      */
     @Override
-    public int updateHqSettlementReview(AuditAndSettlementDTO dto) {
+    public HqSettlementReview updateHqSettlementReview(AuditAndSettlementDTO dto) {
         validateProject(dto.getPjtNumber());
         HqSettlementReview settlementReview = selectHqSettlementReviewByPjtNumber(dto.getPjtNumber());
         if (settlementReview == null) {
@@ -107,11 +115,15 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
             settlementReview.setSubmissionStatus(1L);
         }
         //todo 推送消息给施工方
-        return hqSettlementReviewMapper.updateById(settlementReview);
+        int i = hqSettlementReviewMapper.updateById(settlementReview);
+        if (i == 0) {
+            throw new RuntimeException("更新失败");
+        }
+        return settlementReview;
     }
 
     @Override
-    public boolean editStatus(String pjtNumber) {
+    public HqSettlementReview editStatus(String pjtNumber) {
         validateProject(pjtNumber);
         HqSettlementReview settlementReview = selectHqSettlementReviewByPjtNumber(pjtNumber);
         if (settlementReview == null) {
@@ -121,12 +133,20 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
             throw new RuntimeException("项目未审核通过,请勿重复操作");
         } else if (settlementReview.getSubmissionStatus() == 2) {
             settlementReview.setSubmissionStatus(3L);
-            return updateById(settlementReview);
+            boolean update = updateById(settlementReview);
+            if (!update) {
+                throw new RuntimeException("更新失败");
+            }
+            return settlementReview;
         } else if (settlementReview.getSubmissionStatus() == 3) {
             settlementReview.setSubmissionStatus(4L);
-            return updateById(settlementReview);
+            boolean update = updateById(settlementReview);
+            if (!update) {
+                throw new RuntimeException("更新失败");
+            }
+            return settlementReview;
         }
-        return false;
+        return null;
     }
 
     /**

@@ -230,7 +230,7 @@
 			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%',
 				#{contractName}, '%')
 			</if>
-			<if test="contractorName != null and contractorName != ''">and hu1.unit_name like concat('%',
+			<if test="contractorName != null and contractorName != ''">and su2.user_name like concat('%',
 				#{contractorName}, '%')
 			</if>
 			<if test="principalName != null and principalName != ''">and su1.user_name like concat('%',
