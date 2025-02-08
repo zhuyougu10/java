@@ -185,12 +185,12 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
      * @param project 项目信息
      */
     private void validateSubmission(ApplyForDTO dto, HqProjects project) {
-        HqReq lastRequest = getLastRequest(dto.getPjtNumber());
-        if (lastRequest != null) {
-            validateApprovalStatus(lastRequest);
-            validatePayStatus(lastRequest);
+//        HqReq lastRequest = getLastRequest(dto.getPjtNumber());
+//        if (lastRequest != null) {
+//            validateApprovalStatus(lastRequest);
+//            validatePayStatus(lastRequest);
             validateUnpaidAmount(project);
-        }
+//        }
         validateAmount(dto.getAmount(), project.getUnpaid());
     }
 

@@ -2,6 +2,7 @@ package lzpu.logistics.hq.aspect;
 
 import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.hq.domain.*;
+import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.service.*;
@@ -171,11 +172,11 @@ public class TodoAspect {
                 : PREPARE_BUDGET_KEY + project.getPjtNumber();
 
         // 获取当前流程参数并完成上一步的待办
-        HqPrepBudgetProcess nowProcess = (HqPrepBudgetProcess) joinPoint.getArgs()[0];
+        ApprovalDTO nowProcess = (ApprovalDTO) joinPoint.getArgs()[0];
         if (nowProcess != null) {
             completeTodo(key);
         }
-
+        System.out.println(nextProcess);
         // 创建新的待办
         createTodo(
                 project.getId(),
@@ -488,6 +489,7 @@ public class TodoAspect {
     /**
      * 创建并保存新的待办
      */
+
     private void createTodo(Long projId, Long userId, String content, String key) {
         HqTodo hqTodo = new HqTodo();
         hqTodo.setProjId(projId);

@@ -23,6 +23,7 @@ public interface IHqReqService extends IService<HqReq> {
     int approve(HqApproval hqApproval);
 
     int upload(HqPayProc hqPayProc);
+
     int finish(Long reqId);
 
     boolean pay(HqFinPay hqFinPay);
