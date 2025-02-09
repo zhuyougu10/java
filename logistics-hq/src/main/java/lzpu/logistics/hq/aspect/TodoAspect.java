@@ -6,6 +6,7 @@ import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.service.*;
+import lzpu.logistics.hq.sse.SseEmitterUtil;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,9 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * TodoAspect 负责处理与待办事项（Todo）相关的AOP逻辑。在项目审批、合同会签、验收等流程中，
@@ -176,7 +179,6 @@ public class TodoAspect {
         if (nowProcess != null) {
             completeTodo(key);
         }
-        System.out.println(nextProcess);
         // 创建新的待办
         createTodo(
                 project.getId(),
@@ -496,16 +498,30 @@ public class TodoAspect {
         hqTodo.setUserId(userId);
         hqTodo.setContent(content);
         hqTodoService.save(hqTodo);
-        redisCache.setCacheObject(key, hqTodo.getId());
+
+        HashMap<String, Long> hashMap = new HashMap<>();
+        hashMap.put("todoId", hqTodo.getId());
+        hashMap.put("userId", userId);
+        redisCache.setCacheObject(key, hashMap);
+        updateCount(userId);
+    }
+
+    private void updateCount(Long userId) {
+        SseEmitterUtil.sendDataEvent(userId.toString(), "todoCount", hqTodoService.lambdaQuery()
+                .eq(HqTodo::getStatus, 0)
+                .eq(HqTodo::getUserId, userId).count());
     }
 
     /**
      * 根据Redis存储的Todo ID将待办标记为完成，并删除缓存
      */
     private void completeTodo(String cacheKey) {
-        Long todoId = redisCache.getCacheObject(cacheKey);
+        Map<String, Long> map = redisCache.getCacheObject(cacheKey);
+        Long todoId = map.get("todoId");
+        Long userId = map.get("userId");
         if (todoId != null) {
             markingCompleted(cacheKey, todoId);
+            updateCount(userId);
         }
     }
 
