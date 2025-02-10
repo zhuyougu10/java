@@ -519,7 +519,7 @@ public class TodoAspect {
         Map<String, Long> map = redisCache.getCacheObject(cacheKey);
         Long todoId = map.get("todoId");
         Long userId = map.get("userId");
-        if (todoId != null) {
+        if (todoId != null && userId != null) {
             markingCompleted(cacheKey, todoId);
             updateCount(userId);
         }
