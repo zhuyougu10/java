@@ -1,9 +1,5 @@
-package lzpu.logistics.hq.sse;
+package lzpu.logistics.hq.utils;
 
-import lzpu.logistics.common.utils.SecurityUtils;
-import lzpu.logistics.hq.service.IHqTodoService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -13,8 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import javax.annotation.Resources;
 
 /**
  * SSE 后端推送前端工具类
@@ -34,6 +28,7 @@ public class SseEmitterUtil {
     public static SseEmitter createEmitter(String id, long timeout) {
         SseEmitter emitter = new SseEmitter(timeout);
         logger.info("客户端已连接: {}", id);
+        logger.info("当前在线客户端数量: {}", emitters.size());
         // 添加完成和超时的回调，完成后从集合中移除该 emitter
         emitter.onCompletion(() -> emitters.remove(id));
         emitter.onTimeout(() -> {

@@ -24,6 +24,7 @@ import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
 import lzpu.logistics.hq.mapper.*;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
+import lzpu.logistics.hq.service.IHqTodoService;
 import lzpu.logistics.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -72,6 +73,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     private HqFinPayMapper hqFinPayMapper;
     @Autowired
     private ISysUserService sysUserService;
+    @Autowired
+    private IHqTodoService hqTodoService;
     @Autowired
     private RedisCache redisCache;
 
@@ -163,6 +166,8 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public int deleteHqProjectsByIds(Long[] ids) {
+        List<Long> longList = Arrays.stream(ids).collect(Collectors.toList());
+        hqTodoService.remove(new LambdaQueryWrapper<HqTodo>().in(HqTodo::getProjId, longList));
         return hqProjectsMapper.deleteHqProjectsByIds(ids);
     }
 
