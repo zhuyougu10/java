@@ -39,6 +39,12 @@
 		    <scope>test</scope>
 	    </dependency>
 	    <dependency>
+		    <groupId>com.github.binarywang</groupId>
+		    <artifactId>wx-java-mp-spring-boot-starter</artifactId>
+		    <version>4.1.5.B</version>
+	    </dependency>
+
+	    <dependency>
 		    <groupId>org.junit.jupiter</groupId>
 		    <artifactId>junit-jupiter</artifactId>
 		    <scope>test</scope>

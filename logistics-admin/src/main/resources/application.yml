@@ -30,7 +30,12 @@ server:
       max: 800
       # Tomcat启动初始化的线程数，默认值10
       min-spare: 100
-
+wx:
+  mp:
+    app-id: wxae6f4b678291ce93
+    secret: 5400a0e4dc8c9edeab71ba77196c6e1b
+    token: zhuyougu
+    aes-key:
 # 日志配置
 logging:
   level:
