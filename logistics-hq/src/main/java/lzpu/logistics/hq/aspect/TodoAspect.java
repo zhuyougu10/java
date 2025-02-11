@@ -6,7 +6,7 @@ import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.service.*;
-import lzpu.logistics.hq.sse.SseEmitterUtil;
+import lzpu.logistics.hq.utils.SseEmitterUtil;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -517,12 +517,11 @@ public class TodoAspect {
      */
     private void completeTodo(String cacheKey) {
         Map<String, Long> map = redisCache.getCacheObject(cacheKey);
+        if (map == null) return;
         Long todoId = map.get("todoId");
         Long userId = map.get("userId");
-        if (todoId != null && userId != null) {
-            markingCompleted(cacheKey, todoId);
-            updateCount(userId);
-        }
+        markingCompleted(cacheKey, todoId);
+        updateCount(userId);
     }
 
     /**
