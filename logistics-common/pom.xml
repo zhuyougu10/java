@@ -35,6 +35,21 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 		
+		
+		<!-- WebSocket dependency -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
+		
+		<!-- pom.xml -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-messaging</artifactId>
+			<version>5.7.12</version> <!-- 与Spring Security主版本一致 -->
+		</dependency>
+		
+		
 		<!--mybatis-plus-->
 		<dependency>
 			<groupId>com.baomidou</groupId>
@@ -134,7 +149,7 @@
 			<artifactId>lombok</artifactId>
 			<scope>provided</scope>
 		</dependency>
-
+	
 	</dependencies>
 
 </project>

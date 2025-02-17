@@ -6,7 +6,7 @@ import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.service.*;
-import lzpu.logistics.hq.utils.SseEmitterUtil;
+import lzpu.logistics.hq.utils.MsgUtil;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -507,9 +507,7 @@ public class TodoAspect {
     }
 
     private void updateCount(Long userId) {
-        SseEmitterUtil.sendDataEvent(userId.toString(), "todoCount", hqTodoService.lambdaQuery()
-                .eq(HqTodo::getStatus, 0)
-                .eq(HqTodo::getUserId, userId).count());
+        MsgUtil.sendPrivateTodoCount(userId.toString());
     }
 
     /**

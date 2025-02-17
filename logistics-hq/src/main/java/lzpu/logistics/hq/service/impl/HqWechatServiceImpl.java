@@ -8,7 +8,7 @@ import com.binarywang.spring.starter.wxjava.mp.properties.WxMpProperties;
 import lombok.extern.log4j.Log4j2;
 import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.common.utils.SecurityUtils;
-import lzpu.logistics.hq.utils.SseEmitterUtil;
+
 import lzpu.logistics.hq.utils.XmlUtil;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,14 +85,14 @@ public class HqWechatServiceImpl extends ServiceImpl<HqWechatMapper, HqWechat> i
                 userId = userId.contains("qrscene_") ? userId.replaceAll("\\D+", "") : userId;
                 HqWechat wechat = getById(userId);
                 if (wechat != null) {
-                    SseEmitterUtil.sendDataEvent(userId, "bindWeChat", "绑定失败,已绑定微信");
+//                    WebSocketUtil.sendDataEvent(userId, "bindWeChat", "绑定失败,已绑定微信");
                     return "success";
                 }
                 wechat = new HqWechat();
                 wechat.setOpenId(userOpenId);
                 wechat.setUserId(userId);
                 save(wechat);
-                SseEmitterUtil.sendDataEvent(userId, "bindWeChat", "绑定成功");
+//                WebSocketUtil.sendDataEvent(userId, "bindWeChat", "绑定成功");
             }
 
 
