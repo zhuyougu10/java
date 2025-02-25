@@ -272,6 +272,14 @@
 		<include refid="selectHqProjectsVo"/>
 		where id = #{id}
 	</select>
+	<select id="getNextSequence" resultType="java.lang.Long">
+		SELECT COALESCE(MAX(CAST(SUBSTRING(pjt_number, 7, 5) AS UNSIGNED)) + 1, 1)
+		FROM hq_projects
+		WHERE pjt_number LIKE CONCAT(#{prefixYear}, '%')
+		  AND LENGTH(pjt_number) = LENGTH(#{prefixYear}) + 5
+		  AND SUBSTRING(pjt_number, 7, 5) REGEXP '^[0-9]{5}$'
+	</select>
+	
 	
 	<insert id="insertHqProjects" parameterType="HqProjects" useGeneratedKeys="true" keyProperty="id">
 		insert into hq_projects

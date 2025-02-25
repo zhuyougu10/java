@@ -3,6 +3,7 @@ package lzpu.logistics.hq.service.impl;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -120,21 +121,38 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
         hqProjects.setCreatedBy(SecurityUtils.getUserId());
         hqProjects.setCreateTime(DateUtils.getNowDate());
-        hqProjects.setPjtNumber("GT" + System.currentTimeMillis());
-        if (addProjectsDTO.getSchoolDistrict().equals("社湾校区")) {
-            hqProjects.setPjtNumber("SW" + System.currentTimeMillis());
+
+        // 根据校区确定项目编号前缀
+        String prefix = "GT";
+        if ("社湾校区".equals(addProjectsDTO.getSchoolDistrict())) {
+            prefix = "SW";
         }
+
+        // 拼接完整的项目编号：前缀 + 年份 + 五位数序号
+        int year = LocalDate.now().getYear();
+        long sequence = getNextSequenceValue(prefix + year);
+        String formattedSequence = String.format("%05d", sequence);
+        String projectNumber = prefix + year + formattedSequence;
+        hqProjects.setPjtNumber(projectNumber);
+
+        // 准备流程信息并插入
         HqPrepBudgetProcess process = new HqPrepBudgetProcess();
         process.setPjtNumber(hqProjects.getPjtNumber());
         process.setNextUserId(addProjectsDTO.getNextUserId());
         process.setApprovalUserId(addProjectsDTO.getPrincipalId());
         process.setLastProcId(-1L);
         process.setApprover(0L);
-        process.setApprovalDep("后勤保障处");
+        process.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
         process.setPjtType(hqProjects.getPjtType());
         hqPrepBudgetProcessService.insertHqPrepBudgetProcess(process);
+
+        // 将项目信息写入数据库
         hqProjectsMapper.insertHqProjects(hqProjects);
         return hqProjects;
+    }
+
+    private synchronized long getNextSequenceValue(String prefix) {
+        return hqProjectsMapper.getNextSequence(prefix);
     }
 
     /**
@@ -167,9 +185,27 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     @Override
     public int deleteHqProjectsByIds(Long[] ids) {
         List<Long> longList = Arrays.stream(ids).collect(Collectors.toList());
-        hqTodoService.remove(new LambdaQueryWrapper<HqTodo>().in(HqTodo::getProjId, longList));
+        List<String> pjtNumbers = hqProjectsMapper.selectList(new LambdaQueryWrapper<HqProjects>()
+                        .in(HqProjects::getId, longList))
+                .stream().map(HqProjects::getPjtNumber)
+                .collect(Collectors.toList());
+        // 提取的前置删除操作
+        deleteHqRelatedDataByPjtNumbers(pjtNumbers, longList);
         return hqProjectsMapper.deleteHqProjectsByIds(ids);
     }
+
+    // 提取的前置删除操作
+    private void deleteHqRelatedDataByPjtNumbers(List<String> pjtNumbers, List<Long> pjtIds) {
+        hqTodoService.remove(new LambdaQueryWrapper<HqTodo>().in(HqTodo::getProjId, pjtIds));
+        hqPrepBudgetProcessMapper.delete(new LambdaQueryWrapper<HqPrepBudgetProcess>().in(HqPrepBudgetProcess::getPjtNumber, pjtNumbers));
+        hqPreApprovalInfoMapper.delete(new LambdaQueryWrapper<HqPreApprovalInfo>().in(HqPreApprovalInfo::getPjtNumber, pjtNumbers));
+        hqCountersignMapper.delete(new LambdaQueryWrapper<HqCountersign>().in(HqCountersign::getPjtNumber, pjtNumbers));
+        hqCheckMapper.delete(new LambdaQueryWrapper<HqCheck>().in(HqCheck::getPjtNumber, pjtNumbers));
+        hqSettlementReviewMapper.delete(new LambdaQueryWrapper<HqSettlementReview>().in(HqSettlementReview::getPjtNumber, pjtNumbers));
+        hqEvaluationMapper.delete(new LambdaQueryWrapper<HqEvaluation>().in(HqEvaluation::getPjtNumber, pjtNumbers));
+        hqReqMapper.delete(new LambdaQueryWrapper<HqReq>().in(HqReq::getPjtNumber, pjtNumbers));
+    }
+
 
     /**
      * 删除项目信息信息
@@ -187,7 +223,6 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         HqProjects query = new HqProjects();
         query.setYear(startTime);
         query = setProjectQueryByRole(query);
-// 查询项目列表
         List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(query);
 
         List<ReportVO> reportVOList = BeanUtils.copyList(hqProjects, ReportVO.class);
@@ -330,7 +365,13 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
             throw new RuntimeException("项目总金额超出限制，总金额：" + amount);
         }
 
-        hqProjects.setPjtNumber("DB" + System.currentTimeMillis());
+        // 根据校区确定项目编号前缀
+        String prefix = "DB";
+        int year = LocalDate.now().getYear();
+        long sequence = getNextSequenceValue(prefix + year);
+        String formattedSequence = String.format("%05d", sequence);
+        String projectNumber = prefix + year + formattedSequence;
+        hqProjects.setPjtNumber(projectNumber);
         hqProjects.setName(packDto.getPjtName());
         hqProjects.setActualCost(amount);
         hqProjects.setIsPkgPjt(1L);

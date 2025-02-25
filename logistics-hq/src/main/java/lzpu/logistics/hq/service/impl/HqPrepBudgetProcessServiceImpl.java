@@ -31,7 +31,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     @Autowired
     private HqPreApprovalInfoMapper hqPreApprovalInfoMapper;
 
-    private static final String DEPARTMENT = "后勤保障处";
 
     @Override
     public HqPrepBudgetProcess selectById(Long id) {
@@ -199,7 +198,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         } else { // 其他项目
             nextProcess.setApprovalUserId(currentProcess.getNextUserId());
             nextProcess.setApprover(0L);
-            nextProcess.setApprovalDep(DEPARTMENT);
+            nextProcess.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
         }
     }
 
@@ -223,7 +222,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         }
         currentProcess.setAttachList(approvalDTO.getAttachList());
         nextProcess.setApprover(0L);
-        nextProcess.setApprovalDep(DEPARTMENT);
+        nextProcess.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
         nextProcess.setApprovalUserId(projects.getPrincipalId());
     }
 
@@ -233,7 +232,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     private void finalizeProject(HqProjects projects, HqPrepBudgetProcess nextProcess) {
 
         nextProcess.setApprover(0L);
-        nextProcess.setApprovalDep(DEPARTMENT);
+        nextProcess.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
         nextProcess.setApprovalUserId(projects.getPrincipalId());
         nextProcess.setIsAgree(1L);
         nextProcess.setApprovalAt(new Date());

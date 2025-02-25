@@ -1,8 +1,10 @@
 package lzpu.logistics.hq.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
 import java.util.List;
-        import lzpu.logistics.common.utils.DateUtils;
+
+import lzpu.logistics.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqApprovalMapper;
@@ -50,8 +52,8 @@ public class HqApprovalServiceImpl extends ServiceImpl<HqApprovalMapper, HqAppro
      */
     @Override
     public int insertHqApproval(HqApproval hqApproval) {
-                hqApproval.setCreateTime(DateUtils.getNowDate());
-            return hqApprovalMapper.insertHqApproval(hqApproval);
+        hqApproval.setCreateTime(DateUtils.getNowDate());
+        return hqApprovalMapper.insertHqApproval(hqApproval);
     }
 
     /**
@@ -62,7 +64,7 @@ public class HqApprovalServiceImpl extends ServiceImpl<HqApprovalMapper, HqAppro
      */
     @Override
     public int updateHqApproval(HqApproval hqApproval) {
-                hqApproval.setUpdateTime(DateUtils.getNowDate());
+        hqApproval.setUpdateTime(DateUtils.getNowDate());
         return hqApprovalMapper.updateHqApproval(hqApproval);
     }
 

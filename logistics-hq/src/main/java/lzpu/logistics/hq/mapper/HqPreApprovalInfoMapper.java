@@ -1,7 +1,10 @@
 package lzpu.logistics.hq.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 
 /**
@@ -10,8 +13,7 @@ import lzpu.logistics.hq.domain.HqPreApprovalInfo;
  * @author lgt
  * @date 2024-11-26
  */
-public interface HqPreApprovalInfoMapper
-{
+public interface HqPreApprovalInfoMapper extends BaseMapper<HqPreApprovalInfo> {
     /**
      * 查询事前审批信息
      *
