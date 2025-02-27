@@ -32,9 +32,9 @@ public class ProjectScheduleManager {
     private static final String PROJECT_INFO_KEY_PREFIX = "project:info:";
 
     /**
-     * 每天 0 点执行定时任务
+     * 每天 9 点执行定时任务
      */
-    @Scheduled(cron = "0 0 0 * * ?")
+    @Scheduled(cron = "0 0 9 * * ?")
     public void executeDailyTasks() {
         executeScheduledTasks();
         executeAcceptanceReminderTasks();

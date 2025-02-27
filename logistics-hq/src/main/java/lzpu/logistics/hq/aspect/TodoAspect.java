@@ -7,6 +7,7 @@ import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.service.*;
 import lzpu.logistics.hq.utils.MsgUtil;
+import lzpu.logistics.hq.utils.WeChatUtil;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,9 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+
+import static lzpu.logistics.hq.utils.Constants.TODO_REMINDER;
 
 /**
  * TodoAspect 负责处理与待办事项（Todo）相关的AOP逻辑。在项目审批、合同会签、验收等流程中，
@@ -178,6 +182,7 @@ public class TodoAspect {
         ApprovalDTO nowProcess = (ApprovalDTO) joinPoint.getArgs()[0];
         if (nowProcess != null) {
             completeTodo(key);
+
         }
         // 创建新的待办
         createTodo(
@@ -186,6 +191,30 @@ public class TodoAspect {
                 processContent,
                 key
         );
+        if (nowProcess != null && !Objects.equals(nowProcess.getUserId(), nextProcess.getApprovalUserId())) {
+            String projectName = project.getName();
+            String title = "待办提醒";
+            String content;
+            switch (nextProcess.getProcName().intValue()) {
+                case 1:
+                    content = String.format("项目【%s】需要您修改项目信息", projectName);
+                    break;
+                case 2:
+                    content = String.format("项目【%s】需要您进行部门审批", projectName);
+                    break;
+                case 3:
+                    content = String.format("项目【%s】需要您上传预算材料", projectName);
+                    break;
+                case 4:
+                    content = String.format("项目【%s】需要您审核预算方案", projectName);
+                    break;
+                default:
+                    content = String.format("项目【%s】需要您进行事前审批", projectName);
+                    break;
+            }
+            pushToDoReminders(nextProcess.getApprovalUserId(), title, content);
+        }
+
     }
 
     /**
@@ -220,7 +249,6 @@ public class TodoAspect {
         if (project == null) return;
         completeTodo(CONTRACT_SIGN_KEY + project.getPjtNumber());
 
-        // 如果承包人已完成会签，自动提交工作记录；否则让下一步执行开工操作
         if (getCacheObject("project:countersign:conManager:" + project.getPjtNumber()) != null) {
             completeTodo(START_UP_KEY + project.getPjtNumber());
             submitWorkRecords(project.getPjtNumber());
@@ -231,6 +259,8 @@ public class TodoAspect {
                     "开工",
                     START_UP_KEY + project.getPjtNumber()
             );
+            pushToDoReminders(project.getConManagerId(), "待办提醒", "项目【" + project.getName() + "】需要您进行开工操作");
+
         }
     }
 
@@ -257,6 +287,7 @@ public class TodoAspect {
                     "提交整改",
                     WORK_RECORD_CON_MANAGER_KEY + project.getPjtNumber()
             );
+            pushToDoReminders(project.getConManagerId(), "待办提醒", "项目【" + project.getName() + "】需要您进行整改操作");
         }
     }
 
@@ -385,6 +416,7 @@ public class TodoAspect {
                     "材料审核",
                     PROJECT_MANAGER_AUDIT_KEY + project.getPjtNumber()
             );
+            pushToDoReminders(project.getPrincipalId(), "待办提醒", "项目【" + project.getName() + "】需要您进行材料审核");
         }
     }
 
@@ -422,6 +454,8 @@ public class TodoAspect {
                     "申请结算",
                     SETTLEMENT_REVIEW_KEY + project.getPjtNumber()
             );
+            pushToDoReminders(project.getPrincipalId(), "待办提醒", "项目【" + project.getName() + "】需要您进行工程评价");
+            pushToDoReminders(project.getConManagerId(), "待办提醒", "项目【" + project.getName() + "】需要您进行结算审核");
             if (project.getUnpaid().compareTo(BigDecimal.ZERO) > 0) {
                 createTodo(
                         project.getId(),
@@ -510,6 +544,11 @@ public class TodoAspect {
         MsgUtil.sendPrivateTodoCount(userId.toString());
     }
 
+    private void pushToDoReminders(Long userId, String title, String content) {
+        WeChatUtil.sendTodoMessage(userId.toString(), title, content);
+        MsgUtil.sendPrivateMessage(userId.toString(), TODO_REMINDER, "您有新的待办事项，请及时处理");
+    }
+
     /**
      * 根据Redis存储的Todo ID将待办标记为完成，并删除缓存
      */
@@ -563,6 +602,8 @@ public class TodoAspect {
             createTodo(project.getId(), project.getSupervisorUserId(), "填写工作记录",
                     WORK_RECORD_SUPERVISOR_KEY + project.getPjtNumber());
         }
+        pushToDoReminders(project.getPrincipalId(), "待办提醒", "项目【" + project.getName() + "】需要您填写工作记录");
+        pushToDoReminders(project.getSupervisorUserId(), "待办提醒", "项目【" + project.getName() + "】需要您填写工作记录");
     }
 
     /**
@@ -588,5 +629,6 @@ public class TodoAspect {
                     ACCEPTANCE_KEY + project.getPjtNumber()
             );
         }
+        pushToDoReminders(project.getConManagerId(), "待办提醒", "项目【" + project.getName() + "】需要您进行验收操作");
     }
 }

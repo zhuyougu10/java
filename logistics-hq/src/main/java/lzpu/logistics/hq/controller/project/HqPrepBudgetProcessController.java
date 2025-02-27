@@ -41,6 +41,7 @@ public class HqPrepBudgetProcessController extends BaseController {
     @ApiOperation(value = "审批流程")
     @PutMapping("/approval")
     public R approval(@RequestBody ApprovalDTO approvalDTO) {
+        approvalDTO.setUserId(getUserId());
         return R.toAjax(hqPrepBudgetProcessService.approval(approvalDTO));
     }
 

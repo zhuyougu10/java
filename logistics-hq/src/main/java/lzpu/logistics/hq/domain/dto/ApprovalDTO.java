@@ -25,4 +25,6 @@ public class ApprovalDTO {
 
     @ApiModelProperty(value = "附件列表 只有施工方上传的时候需要填")
     private String attachList;
+
+    private Long userId;
 }

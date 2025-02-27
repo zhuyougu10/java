@@ -21,4 +21,6 @@ public interface IHqWechatService extends IService<HqWechat> {
     String getAccessToken();
 
     Map<String, Object> getQrCode();
+
+    void pushMessage(String openId, String templateId, String url, Map<String, String> content);
 }

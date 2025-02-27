@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import lzpu.logistics.common.annotation.Anonymous;
 import org.apache.coyote.Request;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -45,7 +46,7 @@ public class HqWechatController extends BaseController {
         return hqWechatService.handleMessage(signature, timestamp, nonce, echostr);
     }
 
-    @PostMapping("/callback")
+    @PostMapping(path = "/callback", produces = MediaType.TEXT_XML_VALUE)
     @ResponseBody
     public String handleMessage(HttpServletRequest request) {
         return hqWechatService.handleMessage(request);
