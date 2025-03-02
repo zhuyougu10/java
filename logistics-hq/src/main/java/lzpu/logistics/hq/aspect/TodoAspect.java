@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static lzpu.logistics.hq.utils.Constants.QUEUE_TODO;
 import static lzpu.logistics.hq.utils.Constants.TODO_REMINDER;
 
 /**
@@ -546,7 +547,7 @@ public class TodoAspect {
 
     private void pushToDoReminders(Long userId, String title, String content) {
         WeChatUtil.sendTodoMessage(userId.toString(), title, content);
-        MsgUtil.sendPrivateMessage(userId.toString(), TODO_REMINDER, "您有新的待办事项，请及时处理");
+        MsgUtil.sendPrivateMessage(userId.toString(), QUEUE_TODO,TODO_REMINDER, "您有新的待办事项，请及时处理");
     }
 
     /**

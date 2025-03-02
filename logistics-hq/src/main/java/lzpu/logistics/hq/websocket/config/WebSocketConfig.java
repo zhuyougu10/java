@@ -33,6 +33,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .withSockJS();
     }
 
+
     @Override
     public void configureWebSocketTransport(WebSocketTransportRegistration registry) {
         // 注册 WebSocketHandlerDecorator 工厂，实现对旧连接的强制关闭

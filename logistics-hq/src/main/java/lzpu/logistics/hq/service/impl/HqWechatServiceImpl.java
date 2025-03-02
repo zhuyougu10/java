@@ -231,7 +231,7 @@ public class HqWechatServiceImpl extends ServiceImpl<HqWechatMapper, HqWechat> i
      * 统一用户通知方法
      */
     private void notifyUser(String userId, String message) {
-        MsgUtil.sendPrivateMessage(userId, Constants.WECHAT_OK, message);
+        MsgUtil.sendPrivateMessage(userId, Constants.QUEUE_WECHAT, Constants.WECHAT_OK, message);
     }
     // endregion
 

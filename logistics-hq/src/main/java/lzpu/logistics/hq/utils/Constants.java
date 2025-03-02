@@ -1,7 +1,6 @@
 package lzpu.logistics.hq.utils;
 
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 
 /**
  * 系统通用常量类
@@ -11,7 +10,10 @@ public class Constants {
      * WebSocket消息队列相关常量
      */
     public static final String QUEUE_NOTIFY = "/queue/notify";
+    public static final String QUEUE_TODO = "/queue/todo";
+    public static final String QUEUE_WECHAT = "/queue/wechat";
     public static final String TOPIC_BROADCAST = "/topic/broadcast";
+
 
     /**
      * 系统通知相关常量

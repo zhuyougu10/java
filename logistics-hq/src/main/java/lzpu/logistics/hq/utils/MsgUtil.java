@@ -37,9 +37,9 @@ public class MsgUtil {
      * @param from    发送者用户名，标识消息的来源
      * @param message 消息内容，包含实际的通信信息
      */
-    public static void sendPrivateMessage(String userId, String from, Object message) {
+    public static void sendPrivateMessage(String userId, String destination, String from, Object message) {
         // 创建并发送私信消息
-        messageSender.sendPrivateMessage(userId, Constants.QUEUE_NOTIFY, new Message(from, userId, message, new Date()));
+        messageSender.sendPrivateMessage(userId, destination, new Message(from, userId, message, new Date()));
     }
 
     /**
@@ -66,7 +66,7 @@ public class MsgUtil {
                 .eq(HqTodo::getStatus, 0)
                 .count();
         // 发送私信给用户，内容包括待办事项的数量
-        sendPrivateMessage(userId, Constants.TODO_COUNT, count);
+        sendPrivateMessage(userId, Constants.QUEUE_TODO, Constants.TODO_COUNT, count);
     }
 
 }
