@@ -175,6 +175,9 @@ public class HqUserServiceImpl implements IHqUserService {
         return userMapper.getAllPosts();
     }
 
-
+    @Override
+    public List<PostVO> getPostsByUserIds(List<Long> userIds) {
+        return userMapper.getPostsByUserIds(userIds);
+    }
 }
 

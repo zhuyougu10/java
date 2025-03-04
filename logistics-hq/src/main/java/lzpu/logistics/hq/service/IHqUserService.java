@@ -27,5 +27,9 @@ public interface IHqUserService {
 
     List<PostVO> getAllPosts();
 
+    //根据userId列表批量查找岗位
+    List<PostVO> getPostsByUserIds(List<Long> userIds);
+
+
 }
 

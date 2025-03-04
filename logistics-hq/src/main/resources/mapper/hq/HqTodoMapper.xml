@@ -17,6 +17,7 @@
 		<result property="remark" column="remark"/>
 		<result property="title" column="title"/>
 		<result property="projType" column="proj_type"/>
+		<result property="processName" column="process_name"/>
 		<result property="nickName" column="nick_name"/>
 	</resultMap>
 	
@@ -39,7 +40,8 @@
 		ht.id, proj_id, ht.user_id, content, ht.status, ht.create_time, ht.update_time, ht.create_by, ht.update_by,
 		ht.remark,
 		hp.name as title, hp.pjt_type as proj_type,
-		hu.nick_name
+		hu.nick_name,
+		ht.process_name
 		from
 		hq_projects hp left join hq_todo ht on ht.proj_id = hp.id
 		left join sys_user hu on ht.user_id = hu.user_id
@@ -71,7 +73,7 @@
 			     left join hq_projects hp on ht.proj_id = hp.id
 			     left join sys_user hu on ht.user_id = hu.user_id
 		where ht.user_id = #{userId}
-		and ht.status = 0
+		  and ht.status = 0
 	</select>
 	
 	<insert id="insertHqTodo" parameterType="HqTodo" useGeneratedKeys="true" keyProperty="id">
