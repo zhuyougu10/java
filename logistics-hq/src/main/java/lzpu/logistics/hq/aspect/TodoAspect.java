@@ -8,8 +8,6 @@ import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.domain.dto.DeptPostDTO;
 import lzpu.logistics.hq.domain.vo.UserVO;
-import lzpu.logistics.hq.schedule.ProjectScheduleManager;
-import lzpu.logistics.hq.schedule.dao.ProjectScheduleInfo;
 import lzpu.logistics.hq.service.*;
 import lzpu.logistics.hq.utils.MsgUtil;
 import lzpu.logistics.hq.utils.WeChatUtil;
@@ -18,8 +16,6 @@ import org.aspectj.lang.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -34,6 +30,9 @@ import static lzpu.logistics.hq.utils.Constants.TODO_REMINDER;
 @Aspect
 @Component
 public class TodoAspect {
+    // 在Redis中存储执行状态的键定义
+    private static final String WORK_RECORD_LAST_EXECUTED = "schedule:workRecord:lastExecuted";
+    private static final String WORK_RECORD_STOP_FLAG = "schedule:workRecord:stopFlag";
 
     //-------------------------------------------------------------------------
     // 依赖注入
@@ -47,8 +46,6 @@ public class TodoAspect {
     private IHqPrepBudgetProcessService hqPrepBudgetProcessService;
     @Autowired
     private RedisCache redisCache;
-    @Autowired
-    private ProjectScheduleManager projectScheduleManager;
     @Autowired
     private IHqUserService hqUserService;
 
@@ -183,15 +180,72 @@ public class TodoAspect {
      */
     @AfterReturning(pointcut = "preApprovalPointcut()", returning = "info")
     public void preApprovalPending(JoinPoint joinPoint, HqPreApprovalInfo info) {
+        HqProjects project = getProjectByNumber(info.getPjtNumber());
+        if (project != null) {
+            completeTodo(SecurityUtils.getUserId(), "2");
+            createTodo(project.getId(), project.getPrincipalId(), "31", "合同会签");
+        }
 
     }
 
+
     /**
-     * 合同会签后，处理开工或提交工作记录的待办
+     * 合同签订完成后处理待办事项的切面方法
+     *
+     * @param joinPoint   连接点对象，包含被增强方法的信息
+     * @param countersign 会签结果对象，包含合同签订的业务数据（通过returning参数注入）
+     * <p>
+     * 方法逻辑：
+     * 1. 根据会签编号获取项目主体信息
+     * 2. 当项目存在时：
+     * - 完成当前用户的待办事项
+     * - 根据会签完成状态触发后续流程
+     * - 根据项目类型和负责人缓存状态创建对应的待办事项
      */
+
+    HqProjects workProject = null;
+
     @AfterReturning(pointcut = "contractSigningPoint()", returning = "countersign")
     public void contractSigningPending(JoinPoint joinPoint, HqCountersign countersign) {
+        // 获取关联项目信息
+        workProject = getProjectByNumber(countersign.getPjtNumber());
 
+        if (workProject != null) {
+            // 完成当前用户的待办事项
+            completeTodo(SecurityUtils.getUserId(), "31");
+
+            /* 会签完成后的处理流程 */
+            if (isCountersignComplete(workProject.getPjtNumber())) {
+                completeTodo(SecurityUtils.getUserId(), "32");
+                workRecord();
+                redisCache.setCacheObject(WORK_RECORD_LAST_EXECUTED, System.currentTimeMillis());
+                return;
+            }
+
+            /* 负责人存在时的业务处理 */
+            if (redisCache.getCacheObject("workProject:countersign:principal:" + workProject.getPjtNumber()) != null) {
+                // 打包项目创建验收待办
+                if (workProject.getIsPkgPjt() == 1) {
+                    createTodo(workProject.getId(), workProject.getConManagerId(), "51", "申请验收");
+                    pushToDoReminders(workProject.getConManagerId(), workProject.getName(), "申请验收");
+                    return;
+                }
+                // 常规项目创建开工待办
+                createTodo(workProject.getId(), workProject.getConManagerId(), "32", "开工");
+                pushToDoReminders(workProject.getConManagerId(), workProject.getName(), "开工");
+            }
+        }
+    }
+
+    public void workRecord() {
+        createTodo(workProject.getId(), workProject.getPrincipalId(), "41", "填写工作记录");
+        createTodo(workProject.getId(), workProject.getSupervisorUserId(), "41", "填写工作记录");
+    }
+
+
+    private boolean isCountersignComplete(String projectNumber) {
+        return redisCache.getCacheObject("workProject:countersign:principal:" + projectNumber) != null
+                && redisCache.getCacheObject("workProject:countersign:conManager:" + projectNumber) != null;
     }
 
     /**
@@ -199,7 +253,14 @@ public class TodoAspect {
      */
     @AfterReturning(pointcut = "submitRectificationPointcut()", returning = "shigoongAppr")
     public void submitRectificationPending(JoinPoint joinPoint, HqShigoongAppr shigoongAppr) {
-
+        if (shigoongAppr.getContent().equals("常规检查")) {
+            return;
+        }
+        HqProjects project = getProjectByNumber(shigoongAppr.getPjtNumber());
+        if (project != null) {
+            createTodo(project.getId(), project.getConManagerId(), "42", "提交整改");
+            pushToDoReminders(project.getConManagerId(), project.getName(), "提交整改");
+        }
     }
 
     /**
@@ -276,7 +337,7 @@ public class TodoAspect {
     /**
      * 根据项目编号获取项目对象
      */
-    private HqProjects getProjectByNumber(String pjtNumber) {
+    public HqProjects getProjectByNumber(String pjtNumber) {
         List<HqProjects> projects = projectsService.selectHqProjectsList(
                 new HqProjects() {{
                     setPjtNumber(pjtNumber);
@@ -285,18 +346,6 @@ public class TodoAspect {
         return (projects.isEmpty()) ? null : projects.get(0);
     }
 
-    /**
-     * 添加并更新项目调度信息
-     */
-    private void buildProjectScheduleInfo(HqProjects project, boolean submitActive, boolean checkActive) {
-        ProjectScheduleInfo info = new ProjectScheduleInfo(
-                project.getPjtNumber(),
-                LocalDateTime.now(),
-                submitActive,
-                checkActive
-        );
-        projectScheduleManager.addOrUpdateProjectInfo(info);
-    }
 
     /**
      * 创建并保存新的待办
@@ -332,17 +381,4 @@ public class TodoAspect {
     }
 
 
-    /**
-     * 提交工作记录
-     */
-    public void submitWorkRecords(String pjtNumber) {
-
-    }
-
-    /**
-     * 提醒验收
-     */
-    public void acceptanceReminder(String pjtNumber) {
-
-    }
 }
