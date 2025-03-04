@@ -258,8 +258,8 @@ public class TodoAspect {
         }
         HqProjects project = getProjectByNumber(shigoongAppr.getPjtNumber());
         if (project != null) {
-            createTodo(project.getId(), project.getConManagerId(), "42", "提交整改");
-            pushToDoReminders(project.getConManagerId(), project.getName(), "提交整改");
+            createTodo(project.getId(), project.getConManagerId(), "42", "整改：" + shigoongAppr.getContent());
+            pushToDoReminders(project.getConManagerId(), project.getName(), "整改：" + shigoongAppr.getContent());
         }
     }
 
