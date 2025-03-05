@@ -42,18 +42,12 @@ public class ProjectScheduleManager {
 
             // 满足7天间隔时执行
             if (intervalDays >= 7) {
-                doWorkRecord();
+                todoAspect.workRecord();
                 redisCache.setCacheObject(WORK_RECORD_LAST_EXECUTED, currentTime);
             }
         }
     }
 
-    /**
-     * 实际执行工作记录的方法
-     */
-    private void doWorkRecord() {
-        todoAspect.workRecord();
-    }
 
     /**
      * 手动停止定时任务

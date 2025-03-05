@@ -32,7 +32,6 @@ import static lzpu.logistics.hq.utils.Constants.TODO_REMINDER;
 public class TodoAspect {
     // 在Redis中存储执行状态的键定义
     private static final String WORK_RECORD_LAST_EXECUTED = "schedule:workRecord:lastExecuted";
-    private static final String WORK_RECORD_STOP_FLAG = "schedule:workRecord:stopFlag";
 
     //-------------------------------------------------------------------------
     // 依赖注入
@@ -176,16 +175,36 @@ public class TodoAspect {
     }
 
     /**
-     * 事前审批完成后，处理待办事项及流程
+     * 事前审批状态变更后置处理
+     *
+     * @param joinPoint 切面连接点对象，包含被代理方法的相关信息（根据AOP规范自动注入）
+     * @param info      事前审批信息对象，包含审批状态(pjtNumber、status等关键字段)
+     *                  <p>
+     *                  功能说明：
+     *                  1. 当事前审批状态变为"已完成"时：
+     *                  - 创建合同会签待办任务
+     *                  - 完成当前用户的待办事项
+     *                  2. 当项目状态为-1（特殊终止状态）时：
+     *                  - 直接完成当前用户的待办事项
      */
     @AfterReturning(pointcut = "preApprovalPointcut()", returning = "info")
     public void preApprovalPending(JoinPoint joinPoint, HqPreApprovalInfo info) {
+        // 根据项目编号获取项目详细信息
         HqProjects project = getProjectByNumber(info.getPjtNumber());
-        if (project != null) {
-            completeTodo(SecurityUtils.getUserId(), "2");
-            createTodo(project.getId(), project.getPrincipalId(), "31", "合同会签");
-        }
 
+        if (project != null) {
+            // 处理审批完成的情况
+            if (info.getStatus().equals("已完成事前审批")) {
+                // 创建合同会签待办事项
+                createTodo(project.getId(), project.getPrincipalId(), "31", "合同会签");
+                // 完成当前用户待办事项（类型2）
+                completeTodo(SecurityUtils.getUserId(), "2");
+            }
+            // 处理项目终止状态
+            else if (project.getStatus() == -1) {
+                completeTodo(SecurityUtils.getUserId(), "2");
+            }
+        }
     }
 
 
@@ -248,20 +267,34 @@ public class TodoAspect {
                 && redisCache.getCacheObject("workProject:countersign:conManager:" + projectNumber) != null;
     }
 
+
     /**
-     * 施工审批提交后，如果内容非常规检查则创建“提交整改”待办
+     * 处理整改提交后的待办事项创建和消息推送
+     *
+     * @param joinPoint    切入点对象，提供被代理方法执行上下文信息
+     * @param shigoongAppr 目标方法返回的审批对象，包含审批相关数据
+     *                     需包含项目编号(pjtNumber)和审批内容(content)字段
      */
     @AfterReturning(pointcut = "submitRectificationPointcut()", returning = "shigoongAppr")
     public void submitRectificationPending(JoinPoint joinPoint, HqShigoongAppr shigoongAppr) {
+        // 过滤常规检查类型的审批
         if (shigoongAppr.getContent().equals("常规检查")) {
             return;
         }
+
+        // 根据项目编号获取项目信息
         HqProjects project = getProjectByNumber(shigoongAppr.getPjtNumber());
+
+        // 当项目存在时创建待办事项并推送提醒
         if (project != null) {
+            // 创建整改待办事项（任务类型42）
             createTodo(project.getId(), project.getConManagerId(), "42", "整改：" + shigoongAppr.getContent());
+
+            // 向负责人推送待办提醒
             pushToDoReminders(project.getConManagerId(), project.getName(), "整改：" + shigoongAppr.getContent());
         }
     }
+
 
     /**
      * 点击完工后，提醒验收
@@ -366,8 +399,12 @@ public class TodoAspect {
     }
 
     private void pushToDoReminders(Long userId, String title, String content) {
+        Long count = hqTodoService.lambdaQuery()
+                .eq(HqTodo::getUserId, userId)
+                .eq(HqTodo::getStatus, 0)
+                .count();
+        MsgUtil.sendPrivateMessage(userId.toString(), QUEUE_TODO + "/matter", TODO_REMINDER, String.format("您有%s条新的待办事项，请及时处理", count));
         WeChatUtil.sendTodoMessage(userId.toString(), title, content);
-        MsgUtil.sendPrivateMessage(userId.toString(), QUEUE_TODO, TODO_REMINDER, "您有新的待办事项，请及时处理");
     }
 
 
