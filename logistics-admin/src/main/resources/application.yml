@@ -36,6 +36,10 @@ wx:
     secret: 5400a0e4dc8c9edeab71ba77196c6e1b
     token: zhuyougu
     aes-key:
+  auto-menu:
+    enabled: false    # 总开关
+    max-retries: 5   # 最大重试次数
+    check-exists: true # 是否校验菜单已存在
 # 日志配置
 logging:
   level:
