@@ -5,6 +5,7 @@ import java.util.List;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
+import lzpu.logistics.hq.domain.vo.ProjectSignVO;
 
 /**
  * 编制预算审批过程Service接口
@@ -28,4 +29,6 @@ public interface IHqPrepBudgetProcessService {
     HqPrepBudgetProcess selectById(Long id);
 
     HqProjects getProjectByNumber(String projectNumber);
+
+    List<ProjectSignVO> getProjectSignList(int isSign);
 }

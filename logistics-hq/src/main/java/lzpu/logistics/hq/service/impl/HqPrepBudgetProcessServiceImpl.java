@@ -7,6 +7,7 @@ import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
+import lzpu.logistics.hq.domain.vo.ProjectSignVO;
 import lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +39,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     }
 
     @Override
-    public List<HqProjects> getProjectSignList(int isSign) {
+    public List<ProjectSignVO> getProjectSignList(int isSign) {
 
         return hqPrepBudgetProcessMapper.selectProjectSignList(isSign);
     }

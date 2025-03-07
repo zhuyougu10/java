@@ -120,7 +120,7 @@ public class HqPrepBudgetProcessController extends BaseController {
 
     @ApiOperation(value = "项目会签列表")
     @GetMapping("/getProjectSignList")
-    public TableDataInfo<HqProjects> getProjectSignList(int isSign) {
+    public TableDataInfo<ProjectSignVO> getProjectSignList(int isSign) {
         return getDataTable(hqPrepBudgetProcessService.getProjectSignList(isSign));
     }
 

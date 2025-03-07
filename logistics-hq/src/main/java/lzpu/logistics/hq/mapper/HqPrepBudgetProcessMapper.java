@@ -5,6 +5,8 @@ import java.util.List;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.vo.ProjectSignVO;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 编制预算审批过程Mapper接口
@@ -72,5 +74,5 @@ public interface HqPrepBudgetProcessMapper extends BaseMapper<HqPrepBudgetProces
 
     HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber);
 
-    List<HqProjects> selectProjectSignList(int isSign);
+    List<ProjectSignVO> selectProjectSignList(@Param("isSign") int isSign);
 }
