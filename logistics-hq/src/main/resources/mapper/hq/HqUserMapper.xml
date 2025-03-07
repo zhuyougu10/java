@@ -152,6 +152,14 @@
         FROM sys_post
         ORDER BY post_sort; -- 按创建时间排序
     </select>
+<select id="getPostsByUserIds" resultMap="PostResultMap">
+	select * from sys_post sp left join db_lgt.sys_user_post sup on sp.post_id = sup.post_id
+	where sup.user_id in
+	<foreach collection="userIds" item="item" open="(" separator="," close=")">
+		#{item}
+	</foreach>
+</select>
+
 
 
 </mapper>

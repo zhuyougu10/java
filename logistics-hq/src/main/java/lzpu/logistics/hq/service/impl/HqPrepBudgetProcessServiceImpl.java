@@ -48,6 +48,10 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         return hqPrepBudgetProcessMapper.insertHqPrepBudgetProcess(hqPrepBudgetProcess);
     }
 
+    @Override
+    public int updateApprovalUser(HqPrepBudgetProcess hqPrepBudgetProcess) {
+        return hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(hqPrepBudgetProcess);
+    }
 
     @Override
     public int updateApprovalUserId(Long procId, Long approvalUserId) {
@@ -79,11 +83,14 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     public HqPrepBudgetProcess approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
-        if (currentProcess.getProcName() != 1) {
+
+        HqProjects project = getProjectByNumber(currentProcess.getPjtNumber());
+        if (currentProcess.getProcName() != 1 && project.getPjtType() != 1) {
             if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
                 throw new RuntimeException("当前步骤您无权操作");
             }
         }
+
         // 验证流程状态是否允许审批
         validateApprovalState(currentProcess);
 
@@ -163,7 +170,8 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     /**
      * 根据项目编号查询项目记录
      */
-    private HqProjects getProjectByNumber(String projectNumber) {
+    @Override
+    public HqProjects getProjectByNumber(String projectNumber) {
         return hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
                     setPjtNumber(projectNumber);
                 }}).stream()
@@ -197,22 +205,14 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         if (!SecurityUtils.hasRole("school")) {
             throw new RuntimeException("新建失败，权限不足");
         }
-        if (currentProcess.getPjtType() == 1) { // 一般项目
-            nextProcess.setApprover(1L);
-            nextProcess.setApprovalDep(projects.getContractor().getUnitName());
-            nextProcess.setApprovalUserId(projects.getConManagerId());
-        } else { // 其他项目
-            nextProcess.setApprovalUserId(currentProcess.getNextUserId());
-            nextProcess.setApprover(0L);
-            nextProcess.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
-        }
+        nextProcess.setApprovalUserId(currentProcess.getNextUserId());
+        nextProcess.setApprover(0L);
     }
 
     /**
      * 配置第二阶段流程
      */
     private void configureProcessForSecondStage(HqProjects projects, HqPrepBudgetProcess nextProcess) {
-
         nextProcess.setApprover(1L);
         nextProcess.setApprovalDep(projects.getContractor().getUnitName());
         nextProcess.setApprovalUserId(projects.getConManagerId());
@@ -257,6 +257,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      */
     private HqPrepBudgetProcess handleRejection(HqPrepBudgetProcess currentProcess) {
         HqPrepBudgetProcess newProcess;
+
 
         if (currentProcess.getProcName() == 3) {
             // 特殊逻辑：回退到第一阶段流程
@@ -331,13 +332,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         HqPrepBudgetProcess process = new HqPrepBudgetProcess();
         process.setPjtNumber(currentProcess.getPjtNumber());
         process.setLastProcId(currentProcess.getProcId());
-
-        // 如果是一般项目，直接跳到预算提交阶段
-        if (currentProcess.getPjtType() != null && currentProcess.getPjtType() == 1) {
-            process.setProcName(3L);
-        } else {
-            process.setProcName(currentProcess.getProcName() + 1);
-        }
+        process.setProcName(currentProcess.getProcName() + 1);
         return process;
     }
 

@@ -45,6 +45,11 @@ public class HqTodo extends BaseEntity {
     private Long projId;
 
     /**
+     * 流程id
+     */
+    private String processName;
+
+    /**
      * 待办人id
      */
     @Excel(name = "待办人id")

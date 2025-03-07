@@ -102,9 +102,6 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
-        hqProjects = setProjectQueryByRole(hqProjects); // 使用公共方法设置查询条件
-        startPage();
-        startOrderBy();
         return hqProjectsMapper.selectHqProjectsList(hqProjects);
     }
 
@@ -185,9 +182,17 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     @Override
     public int deleteHqProjectsByIds(Long[] ids) {
         List<Long> longList = Arrays.stream(ids).collect(Collectors.toList());
-        List<String> pjtNumbers = hqProjectsMapper.selectList(new LambdaQueryWrapper<HqProjects>()
-                        .in(HqProjects::getId, longList))
-                .stream().map(HqProjects::getPjtNumber)
+        List<HqProjects> hqProjects = hqProjectsMapper.selectList(new LambdaQueryWrapper<HqProjects>()
+                .in(HqProjects::getId, longList));
+        for (HqProjects project : hqProjects) {
+            if (!Objects.equals(project.getCreatedBy(), SecurityUtils.getUserId())) {
+                throw new RuntimeException("项目[" + project.getName() + "]不属于当前用户");
+            }
+        }
+
+        List<String> pjtNumbers = hqProjects
+                .stream()
+                .map(HqProjects::getPjtNumber)
                 .collect(Collectors.toList());
         // 提取的前置删除操作
         deleteHqRelatedDataByPjtNumbers(pjtNumbers, longList);

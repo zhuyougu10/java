@@ -1,7 +1,6 @@
 package lzpu.logistics.hq.controller.project;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
 
 import io.swagger.annotations.Api;
@@ -13,9 +12,7 @@ import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
 import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
-import lzpu.logistics.hq.domain.vo.ProjectUserVo;
 import lzpu.logistics.hq.domain.vo.ReportVO;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -52,8 +49,9 @@ public class HqProjectsController extends BaseController {
         HqProjects hqProjects = new HqProjects();
         BeanUtils.copyBeanProp(hqProjects, hqProjectsQueryDTO);
         hqProjects.setCreateTime(hqProjectsQueryDTO.getCreateTime());
+        startPage();
+        startOrderBy();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
-        System.out.println(list);
         return getDataTable(list);
     }
 

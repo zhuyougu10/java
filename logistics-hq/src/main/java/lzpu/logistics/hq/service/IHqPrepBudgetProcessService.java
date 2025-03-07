@@ -19,10 +19,13 @@ public interface IHqPrepBudgetProcessService {
 
     int updateApprovalUserId(Long procId, Long approvalUserId);
 
+    int updateApprovalUser(HqPrepBudgetProcess hqPrepBudgetProcess);
+
     List<HqPrepBudgetProcess> selectProjectFlowWithUsers(String pjtNumber);
 
     HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber);
+
     HqPrepBudgetProcess selectById(Long id);
 
-    List<HqProjects> getProjectSignList(int isSign);
+    HqProjects getProjectByNumber(String projectNumber);
 }
