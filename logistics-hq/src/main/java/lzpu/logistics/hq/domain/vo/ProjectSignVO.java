@@ -46,5 +46,6 @@ public class ProjectSignVO {
     @ApiModelProperty(value = "负责人姓名", example = "张三")
     private String principalName;
 
-    private List<HqPrepBudgetProcess> processList;
+    private HqPrepBudgetProcess process;
+
 }

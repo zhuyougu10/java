@@ -43,22 +43,22 @@
 		</association>
 	</resultMap>
 	
-	<!-- 在HqPrepBudgetProcessMapper.xml中添加 -->
-	<resultMap id="ProjectSignResultMap" type="lzpu.logistics.hq.domain.vo.ProjectSignVO">
-		<result property="id" column="id"/>
-		<result property="pjtNumber" column="pjt_number"/>
-		<result property="name" column="name"/>
-		<result property="principalId" column="principal_id"/>
-		<result property="principalName" column="principal_name"/>
-		<collection property="processList" ofType="HqPrepBudgetProcess">
-			<result property="procId" column="proc_id"/>
-			<result property="procName" column="proc_name"/>
-			<result property="approver" column="approver"/>
-			<result property="approvalDep" column="approval_dep"/>
-			<result property="isAgree" column="is_agree"/>
-			<result property="pjtType" column="pjt_type"/>
-		</collection>
-	</resultMap>
+<resultMap id="ProjectSignResultMap" type="lzpu.logistics.hq.domain.vo.ProjectSignVO">
+    <result property="id" column="id"/>
+    <result property="pjtNumber" column="pjt_number"/>
+    <result property="name" column="name"/>
+    <result property="principalId" column="principal_id"/>
+    <result property="principalName" column="principal_name"/>
+    <association property="process" javaType="HqPrepBudgetProcess">
+        <result property="procId" column="proc_id"/>
+        <result property="procName" column="proc_name"/>
+        <result property="approver" column="approver"/>
+        <result property="approvalDep" column="approval_dep"/>
+        <result property="isAgree" column="is_agree"/>
+        <result property="pjtType" column="pjt_type"/>
+    </association>
+</resultMap>
+
 	
 	
 	<select id="selectProjectFlowWithUsers" parameterType="String" resultMap="ProjectFlowResultMap">
@@ -186,7 +186,6 @@
 		  and hbp.proc_name = 2
 		  and su.del_flag = 0
 		  and hbp.is_agree = #{isSign}
-	
 	</select>
 	
 	
