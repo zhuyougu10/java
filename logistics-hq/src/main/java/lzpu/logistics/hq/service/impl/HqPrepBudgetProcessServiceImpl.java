@@ -38,6 +38,12 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     }
 
     @Override
+    public List<HqProjects> getProjectSignList(int isSign) {
+
+        return hqPrepBudgetProcessMapper.selectProjectSignList(isSign);
+    }
+
+    @Override
     public int insertHqPrepBudgetProcess(HqPrepBudgetProcess hqPrepBudgetProcess) {
         return hqPrepBudgetProcessMapper.insertHqPrepBudgetProcess(hqPrepBudgetProcess);
     }

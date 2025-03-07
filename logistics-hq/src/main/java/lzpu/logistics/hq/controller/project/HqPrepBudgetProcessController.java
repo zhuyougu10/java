@@ -2,8 +2,11 @@ package lzpu.logistics.hq.controller.project;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lzpu.logistics.common.core.page.TableDataInfo;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
+import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
+import lzpu.logistics.hq.domain.vo.ProjectSignVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -53,5 +56,10 @@ public class HqPrepBudgetProcessController extends BaseController {
         return R.toAjax(hqPrepBudgetProcessService.updateApprovalUserId(procId, approvalUserId));
     }
 
+    @ApiOperation(value = "项目会签列表")
+    @GetMapping("/getProjectSignList")
+    public TableDataInfo<HqProjects> getProjectSignList(int isSign) {
+        return getDataTable(hqPrepBudgetProcessService.getProjectSignList(isSign));
+    }
 
 }

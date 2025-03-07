@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
+import lzpu.logistics.hq.domain.HqProjects;
 
 /**
  * 编制预算审批过程Mapper接口
@@ -11,7 +12,7 @@ import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
  * @author lgt
  * @date 2024-11-23
  */
-public interface HqPrepBudgetProcessMapper  extends BaseMapper<HqPrepBudgetProcess> {
+public interface HqPrepBudgetProcessMapper extends BaseMapper<HqPrepBudgetProcess> {
     /**
      * 查询编制预算审批过程
      *
@@ -71,5 +72,5 @@ public interface HqPrepBudgetProcessMapper  extends BaseMapper<HqPrepBudgetProce
 
     HqPrepBudgetProcess selectAllByPjtNumber(String pjtNumber);
 
-
+    List<HqProjects> selectProjectSignList(int isSign);
 }
