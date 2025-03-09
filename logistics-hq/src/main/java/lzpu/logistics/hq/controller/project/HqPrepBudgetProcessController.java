@@ -4,6 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lzpu.logistics.common.core.page.TableDataInfo;
 import lzpu.logistics.common.core.redis.RedisCache;
+import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.hq.aspect.TodoAspect;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.domain.HqProjects;
@@ -58,11 +59,13 @@ public class HqPrepBudgetProcessController extends BaseController {
     @ApiOperation(value = "审批流程")
     @PutMapping("/approval")
     @Transactional
-    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R approval(@RequestBody ApprovalDTO approvalDTO) {
         HqPrepBudgetProcess process = hqPrepBudgetProcessService.selectById(approvalDTO.getProcId());
         HqProjects project = hqPrepBudgetProcessService.getProjectByNumber(process.getPjtNumber());
         if (process.getProcName() == 2 && project.getPjtType() == 1) {
+            if (!SecurityUtils.hasRole("school")) {
+                throw new RuntimeException("你无权审批");
+            }
             if (Objects.equals(project.getPrincipalId(), getUserId())) {
                 throw new RuntimeException("项目负责人不能审批");
             }
