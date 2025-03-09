@@ -153,7 +153,7 @@ public class TodoAspect {
                             .eq(HqTodo::getStatus, 0L)
                             .in(HqTodo::getUserId, nowUserId));
                 }
-                completeTodo(userId, "1" + process.getProcName());
+                completeTodo(userId, project.getId(), "1" + process.getProcName());
             }
 
             if (nextProcess.getProcName() == 2 && project.getPjtType() == 1) {
@@ -198,11 +198,11 @@ public class TodoAspect {
                 // 创建合同会签待办事项
                 createTodo(project.getId(), project.getPrincipalId(), "31", "合同会签");
                 // 完成当前用户待办事项（类型2）
-                completeTodo(SecurityUtils.getUserId(), "2");
+                completeTodo(SecurityUtils.getUserId(), project.getId(), "2");
             }
             // 处理项目终止状态
             else if (project.getStatus() == -1) {
-                completeTodo(SecurityUtils.getUserId(), "2");
+                completeTodo(SecurityUtils.getUserId(), project.getId(), "2");
             }
         }
     }
@@ -231,11 +231,11 @@ public class TodoAspect {
 
         if (workProject != null) {
             // 完成当前用户的待办事项
-            completeTodo(SecurityUtils.getUserId(), "31");
+            completeTodo(SecurityUtils.getUserId(), workProject.getId(), "31");
 
             /* 会签完成后的处理流程 */
             if (isCountersignComplete(workProject.getPjtNumber())) {
-                completeTodo(SecurityUtils.getUserId(), "32");
+                completeTodo(SecurityUtils.getUserId(), workProject.getId(), "32");
                 workRecord();
                 redisCache.setCacheObject(WORK_RECORD_LAST_EXECUTED, System.currentTimeMillis());
                 return;
@@ -289,7 +289,6 @@ public class TodoAspect {
         if (project != null) {
             // 创建整改待办事项（任务类型42）
             createTodo(project.getId(), project.getConManagerId(), "42", "整改：" + shigoongAppr.getContent());
-
             // 向负责人推送待办提醒
             pushToDoReminders(project.getConManagerId(), project.getName(), "整改：" + shigoongAppr.getContent());
         }
@@ -408,9 +407,10 @@ public class TodoAspect {
     }
 
 
-    public void completeTodo(Long userId, String processName) {
+    public void completeTodo(Long userId, Long prodId, String processName) {
         hqTodoService.lambdaUpdate()
                 .set(HqTodo::getStatus, 1L)
+                .eq(HqTodo::getProjId, prodId)
                 .eq(HqTodo::getProcessName, processName)
                 .eq(HqTodo::getUserId, userId)
                 .update();

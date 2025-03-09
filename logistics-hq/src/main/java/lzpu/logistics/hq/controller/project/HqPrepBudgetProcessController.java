@@ -58,6 +58,7 @@ public class HqPrepBudgetProcessController extends BaseController {
     @ApiOperation(value = "审批流程")
     @PutMapping("/approval")
     @Transactional
+    @PreAuthorize("@ss.hasAnyRoles('school')")
     public R approval(@RequestBody ApprovalDTO approvalDTO) {
         HqPrepBudgetProcess process = hqPrepBudgetProcessService.selectById(approvalDTO.getProcId());
         HqProjects project = hqPrepBudgetProcessService.getProjectByNumber(process.getPjtNumber());
@@ -90,7 +91,7 @@ public class HqPrepBudgetProcessController extends BaseController {
                 noIds.add(getUserId());
                 redisCache.setCacheList("agree:no:" + approvalDTO.getProcId().toString(), noIds);
             }
-            todoAspect.completeTodo(getUserId(), "1" + process.getProcName());
+            todoAspect.completeTodo(getUserId(), project.getId(), "1" + process.getProcName());
 
             okIdUsers = redisCache.getCacheList("agree:ok:" + approvalDTO.getProcId().toString());
             List<PostVO> posts = new ArrayList<>();

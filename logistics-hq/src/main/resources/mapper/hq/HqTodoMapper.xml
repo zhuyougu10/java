@@ -60,6 +60,7 @@
 			<if test="projType != null and projType != ''">and hp.pjt_type = #{projType}</if>
 			<if test="nickName != null and nickName != ''">and hu.nick_name = #{nickName}</if>
 		</where>
+		order by ht.create_time desc
 	</select>
 	
 	<select id="selectHqTodoById" parameterType="Long" resultMap="HqTodoResult">

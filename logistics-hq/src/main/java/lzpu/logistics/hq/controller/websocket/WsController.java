@@ -37,6 +37,7 @@ public class WsController extends BaseController {
     public Message handleHeartbeat(Message heartbeatMessage,
                                    Principal principal,
                                    SimpMessageHeaderAccessor accessor) {
+        logger.info("收到心跳消息: {}", heartbeatMessage);
         String userId = principal.getName();
         return new Message(
                 "server",
