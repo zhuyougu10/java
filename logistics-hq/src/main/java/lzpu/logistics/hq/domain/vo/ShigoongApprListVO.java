@@ -1,5 +1,6 @@
 package lzpu.logistics.hq.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -32,6 +33,7 @@ public class ShigoongApprListVO extends BaseEntity {
     @ApiModelProperty(value = "记录内容")
     private String content;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date recordTime;
 
     /**
