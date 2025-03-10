@@ -390,6 +390,15 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         return result;
     }
 
+    @Override
+    public Map<String, Long> getFinishedCount() {
+        // 已完成
+        Long complete = hqProjectsMapper.selectCount(new LambdaQueryWrapper<HqProjects>().ge(HqProjects::getStatus, 5));
+        // 未完成
+        Long unfinished = hqProjectsMapper.selectCount(new LambdaQueryWrapper<HqProjects>().lt(HqProjects::getStatus, 4));
+        return Map.of("complete", complete, "unfinished", unfinished);
+    }
+
 
     private void validateProjectStatus(HqProjects project) {
         if (project.getIsPkgPjt() == 1) {
@@ -566,5 +575,6 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
             PageHelper.orderBy(orderBy);
         }
     }
+
 
 }

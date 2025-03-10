@@ -2,6 +2,7 @@ package lzpu.logistics.hq.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddProjectsDTO;
@@ -75,4 +76,5 @@ public interface IHqProjectsService {
 
     int pack(PackDTO packDto);
 
+    Map<String, Long> getFinishedCount();
 }

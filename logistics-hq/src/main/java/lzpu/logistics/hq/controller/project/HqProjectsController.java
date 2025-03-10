@@ -2,6 +2,7 @@ package lzpu.logistics.hq.controller.project;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -162,6 +163,12 @@ public class HqProjectsController extends BaseController {
                 setFatherPjtId(pjtId);
             }
         }));
+    }
+
+    @ApiOperation("已完工数量和未完工数量")
+    @GetMapping("/getFinishedCount")
+    public R<Map<String, Long>> getFinishedCount() {
+        return R.ok(hqProjectsService.getFinishedCount());
     }
 
 
