@@ -6,6 +6,8 @@ import lombok.EqualsAndHashCode;
 import lzpu.logistics.common.annotation.Excel;
 import lzpu.logistics.common.core.domain.BaseEntity;
 
+import java.util.Date;
+
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class ShigoongApprListVO extends BaseEntity {
@@ -29,6 +31,8 @@ public class ShigoongApprListVO extends BaseEntity {
     @Excel(name = "记录内容")
     @ApiModelProperty(value = "记录内容")
     private String content;
+
+    private Date recordTime;
 
     /**
      * 记录附件url
