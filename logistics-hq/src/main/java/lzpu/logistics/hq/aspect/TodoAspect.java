@@ -5,9 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.hq.domain.*;
+import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.domain.dto.DeptPostDTO;
 import lzpu.logistics.hq.domain.vo.UserVO;
+import lzpu.logistics.hq.schedule.ProjectScheduleManager;
 import lzpu.logistics.hq.service.*;
 import lzpu.logistics.hq.utils.MsgUtil;
 import lzpu.logistics.hq.utils.WeChatUtil;
@@ -48,6 +50,8 @@ public class TodoAspect {
     @Autowired
     private IHqUserService hqUserService;
 
+    @Autowired
+    private ProjectScheduleManager projectScheduleManager;
 
     /**
      * 预算审批
@@ -242,7 +246,7 @@ public class TodoAspect {
             }
 
             /* 负责人存在时的业务处理 */
-            if (redisCache.getCacheObject("workProject:countersign:principal:" + workProject.getPjtNumber()) != null) {
+            if (redisCache.getCacheObject("project:countersign:principal:" + workProject.getPjtNumber()) != null) {
                 // 打包项目创建验收待办
                 if (workProject.getIsPkgPjt() == 1) {
                     createTodo(workProject.getId(), workProject.getConManagerId(), "51", "申请验收");
@@ -259,12 +263,14 @@ public class TodoAspect {
     public void workRecord() {
         createTodo(workProject.getId(), workProject.getPrincipalId(), "41", "填写工作记录");
         createTodo(workProject.getId(), workProject.getSupervisorUserId(), "41", "填写工作记录");
+        pushToDoReminders(workProject.getPrincipalId(), workProject.getName(), "填写工作记录");
+        pushToDoReminders(workProject.getSupervisorUserId(), workProject.getName(), "填写工作记录");
     }
 
 
     private boolean isCountersignComplete(String projectNumber) {
-        return redisCache.getCacheObject("workProject:countersign:principal:" + projectNumber) != null
-                && redisCache.getCacheObject("workProject:countersign:conManager:" + projectNumber) != null;
+        return redisCache.getCacheObject("project:countersign:principal:" + projectNumber) != null
+                && redisCache.getCacheObject("project:countersign:conManager:" + projectNumber) != null;
     }
 
 
@@ -277,8 +283,9 @@ public class TodoAspect {
      */
     @AfterReturning(pointcut = "submitRectificationPointcut()", returning = "shigoongAppr")
     public void submitRectificationPending(JoinPoint joinPoint, HqShigoongAppr shigoongAppr) {
+        AddShigoongApprDTO dto = (AddShigoongApprDTO) joinPoint.getArgs()[0];
         // 过滤常规检查类型的审批
-        if (shigoongAppr.getContent().equals("常规检查")) {
+        if (shigoongAppr.getContent().equals("常规检查") && !dto.getPush()) {
             return;
         }
 
@@ -288,7 +295,7 @@ public class TodoAspect {
         // 当项目存在时创建待办事项并推送提醒
         if (project != null) {
             // 创建整改待办事项（任务类型42）
-            createTodo(project.getId(), project.getConManagerId(), "42", "整改：" + shigoongAppr.getContent());
+            createTodo(project.getId(), project.getConManagerId(), "42", "  整改：" + shigoongAppr.getContent());
             // 向负责人推送待办提醒
             pushToDoReminders(project.getConManagerId(), project.getName(), "整改：" + shigoongAppr.getContent());
         }
@@ -300,7 +307,9 @@ public class TodoAspect {
      */
     @AfterReturning(pointcut = "clickFinishPointcut()", returning = "project")
     public void clickFinishPending(JoinPoint joinPoint, HqProjects project) {
-
+        projectScheduleManager.stopWorkRecordSchedule();
+        // 创建验收待办事项
+        createTodo(project.getId(), project.getConManagerId(), "51", "申请验收");
     }
 
     /**
@@ -397,7 +406,7 @@ public class TodoAspect {
         MsgUtil.sendPrivateTodoCount(userId.toString());
     }
 
-    private void pushToDoReminders(Long userId, String title, String content) {
+    public void pushToDoReminders(Long userId, String title, String content) {
         Long count = hqTodoService.lambdaQuery()
                 .eq(HqTodo::getUserId, userId)
                 .eq(HqTodo::getStatus, 0)

@@ -2,6 +2,7 @@ package lzpu.logistics.hq.domain;
 
 import java.util.Date;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -100,6 +101,15 @@ public class HqShigoongAppr extends BaseEntity {
     @Excel(name = "完工状态 0否 1是")
     @ApiModelProperty(value = "完工状态 0否 1是")
     private Long isFinish;
+
+    /**
+     * 整改反馈
+     */
+    @ApiModelProperty(value = "整改反馈")
+    private String feedback;
+
+    @TableField(exist = false)
+    private Integer push;
 
 
 }

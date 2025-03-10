@@ -50,4 +50,6 @@ public class AddShigoongApprDTO {
     @Excel(name = "备注")
     @ApiModelProperty(value = "备注")
     private String remark;
+
+    private Boolean push;
 }
