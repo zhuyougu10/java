@@ -76,5 +76,5 @@ public interface IHqProjectsService {
 
     int pack(PackDTO packDto);
 
-    Map<String, Long> getFinishedCount();
+    Map<String, Long> getFinishedCount(Integer startTime, Integer endTime);
 }

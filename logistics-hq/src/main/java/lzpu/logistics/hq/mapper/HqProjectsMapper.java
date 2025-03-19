@@ -1,9 +1,11 @@
 package lzpu.logistics.hq.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import lzpu.logistics.hq.domain.HqProjects;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 项目信息Mapper接口
@@ -61,4 +63,6 @@ public interface HqProjectsMapper extends BaseMapper<HqProjects> {
     public int deleteHqProjectsByIds(Long[] ids);
 
     long getNextSequence(String prefixYear);
+
+    Map<String, Long> selectCountMap(@Param("startTime") Integer startTime, @Param("endTime") Integer endTime);
 }

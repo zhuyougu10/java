@@ -279,6 +279,19 @@
 		  AND LENGTH(pjt_number) = LENGTH(#{prefixYear}) + 5
 		  AND SUBSTRING(pjt_number, 7, 5) REGEXP '^[0-9]{5}$'
 	</select>
+<select id="selectCountMap" resultType="java.util.Map">
+	SELECT
+	SUM(IF(status >= 5, 1, 0)) AS complete,
+	SUM(IF(status= 4, 1, 0)) AS unfinished
+	FROM hq_projects
+	<!-- 可选时间过滤条件 -->
+	<where>
+		<if test="startTime != null and endTime != null">
+			AND start_date BETWEEN #{startTime} AND #{endTime}
+		</if>
+	</where>
+</select>
+
 	
 	
 	<insert id="insertHqProjects" parameterType="HqProjects" useGeneratedKeys="true" keyProperty="id">

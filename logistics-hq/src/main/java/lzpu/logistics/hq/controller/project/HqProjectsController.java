@@ -14,6 +14,7 @@ import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -167,8 +168,8 @@ public class HqProjectsController extends BaseController {
 
     @ApiOperation("已完工数量和未完工数量")
     @GetMapping("/getFinishedCount")
-    public R<Map<String, Long>> getFinishedCount() {
-        return R.ok(hqProjectsService.getFinishedCount());
+    public R<Map<String, Long>> getFinishedCount(@RequestParam(required = false) Integer startTime, @RequestParam(required = false) Integer endTime) {
+        return R.ok(hqProjectsService.getFinishedCount(startTime, endTime));
     }
 
 

@@ -391,12 +391,9 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     }
 
     @Override
-    public Map<String, Long> getFinishedCount() {
-        // 已完成
-        Long complete = hqProjectsMapper.selectCount(new LambdaQueryWrapper<HqProjects>().ge(HqProjects::getStatus, 5));
-        // 未完成
-        Long unfinished = hqProjectsMapper.selectCount(new LambdaQueryWrapper<HqProjects>().lt(HqProjects::getStatus, 4));
-        return Map.of("complete", complete, "unfinished", unfinished);
+    public Map<String, Long> getFinishedCount(Integer startTime, Integer endTime) {
+
+        return hqProjectsMapper.selectCountMap(startTime, endTime);
     }
 
 
