@@ -229,7 +229,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         }
         currentProcess.setAttachList(approvalDTO.getAttachList());
         nextProcess.setApprover(0L);
-        nextProcess.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
         nextProcess.setApprovalUserId(projects.getPrincipalId());
     }
 
