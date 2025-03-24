@@ -159,7 +159,8 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         // 插入下一流程并更新当前流程的下一流程ID
         Long nextProcId = insertNextProcess(nextProcess);
         currentProcess.setNextProcId(nextProcId);
-
+        String nickName = SecurityUtils.getLoginUser().getUser().getNickName();
+        currentProcess.setApprovalDep(currentProcess.getProcName() == 3 ? projects.getContractor().getUnitName() + "负责人:\n" + nickName : nickName);
         // 如果是预算阶段，更新预算信息
         if (currentProcess.getProcName() == 3 && approvalDTO.getBudget() != null) {
             projects.setBudget(approvalDTO.getBudget());
@@ -215,7 +216,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
      */
     private void configureProcessForSecondStage(HqProjects projects, HqPrepBudgetProcess nextProcess) {
         nextProcess.setApprover(1L);
-        nextProcess.setApprovalDep(projects.getContractor().getUnitName());
         nextProcess.setApprovalUserId(projects.getConManagerId());
     }
 
@@ -238,7 +238,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     private void finalizeProject(HqProjects projects, HqPrepBudgetProcess nextProcess) {
 
         nextProcess.setApprover(0L);
-        nextProcess.setApprovalDep(SecurityUtils.getLoginUser().getUser().getNickName());
         nextProcess.setApprovalUserId(projects.getPrincipalId());
         nextProcess.setIsAgree(1L);
         nextProcess.setApprovalAt(new Date());
@@ -294,7 +293,6 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         newProcess.setPjtNumber(currentProcess.getPjtNumber());
         newProcess.setLastProcId(currentProcess.getProcId());
         newProcess.setProcName(targetProcess.getProcName()); // 设置回退流程的名称
-        newProcess.setApprovalDep(targetProcess.getApprovalDep());
         newProcess.setApprovalUserId(targetProcess.getApprovalUserId());
         newProcess.setApprover(targetProcess.getApprover());
         newProcess.setIsAgree(0L); // 初始化为未审批状态

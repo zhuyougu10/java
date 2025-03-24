@@ -1,9 +1,12 @@
 package lzpu.logistics.hq.controller.websocket;
 
 import lzpu.logistics.common.core.controller.BaseController;
+import lzpu.logistics.common.core.domain.R;
+import lzpu.logistics.common.core.redis.RedisCache;
 import lzpu.logistics.hq.utils.Constants;
 import lzpu.logistics.hq.utils.MsgUtil;
 import lzpu.logistics.hq.websocket.vo.Message;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.annotation.SendToUser;
@@ -17,11 +20,13 @@ import java.util.HashMap;
 @RestController
 public class WsController extends BaseController {
 
+    @Autowired
+    private RedisCache redisCache;
 
     @GetMapping("/test")
     public String test() {
         String userId = getUserId().toString();
-        MsgUtil.sendPrivateMessage(userId,Constants.QUEUE_NOTIFY,Constants.SYSTEM, "私信消息");
+        MsgUtil.sendPrivateMessage(userId, Constants.QUEUE_NOTIFY, Constants.SYSTEM, "私信消息");
         return "test";
     }
 
@@ -48,6 +53,16 @@ public class WsController extends BaseController {
                 }},
                 new Date()
         );
+    }
+
+    @MessageMapping("/acceptance")
+    @SendToUser("/queue/acceptance")
+    public R handleAcceptance(Message acceptanceMessage,
+                              Principal principal,
+                              SimpMessageHeaderAccessor accessor) {
+        logger.info("收到验收消息: {}", acceptanceMessage);
+        redisCache.deleteCacheMapValue("project:acceptance:notice:" + principal.getName(), acceptanceMessage.getMessage().toString());
+        return R.ok();
     }
 
 

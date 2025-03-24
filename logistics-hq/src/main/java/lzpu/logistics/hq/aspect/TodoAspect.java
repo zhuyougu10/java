@@ -3,6 +3,7 @@ package lzpu.logistics.hq.aspect;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import lzpu.logistics.common.core.redis.RedisCache;
+import lzpu.logistics.common.utils.DateUtils;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.hq.domain.*;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
@@ -21,8 +22,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static lzpu.logistics.hq.utils.Constants.QUEUE_TODO;
-import static lzpu.logistics.hq.utils.Constants.TODO_REMINDER;
+import static lzpu.logistics.hq.utils.Constants.*;
 
 /**
  * TodoAspect 负责处理与待办事项（Todo）相关的AOP逻辑。在项目审批、合同会签、验收等流程中，
@@ -88,15 +88,27 @@ public class TodoAspect {
     public void clickFinishPointcut() {
     }
 
-    /**
-     * 验收相关方法（提交或更新验收，通知监理等）
-     */
-    @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.insertHqCheck(..)) || " +
-            "execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.updateHqCheck(..)) || " +
-            "execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.acceptanceNotice(..)) || " +
-            "execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.supervisorAuditing(..))")
-    public void hqCheckServiceMethods() {
+    // 1. 拆分四个独立的Pointcut定义
+    @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.insertHqCheck(..))")
+    public void insertHqCheckPoint() {
     }
+
+    @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.updateHqCheck(..))")
+    public void updateHqCheckPoint() {
+    }
+
+    @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.acceptanceNotice(..))")
+    public void acceptanceNoticePoint() {
+    }
+
+    @Pointcut("execution(* lzpu.logistics.hq.service.impl.HqCheckServiceImpl.supervisorAuditing(..))")
+    public void supervisorAuditingPoint() {
+    }
+
+// 2. 删除原组合Pointcut（需同时修改对应的Advice引用）
+// 原方法已删除：
+// public void hqCheckServiceMethods() {}
+
 
     /**
      * 工程评价
@@ -214,16 +226,6 @@ public class TodoAspect {
 
     /**
      * 合同签订完成后处理待办事项的切面方法
-     *
-     * @param joinPoint   连接点对象，包含被增强方法的信息
-     * @param countersign 会签结果对象，包含合同签订的业务数据（通过returning参数注入）
-     * <p>
-     * 方法逻辑：
-     * 1. 根据会签编号获取项目主体信息
-     * 2. 当项目存在时：
-     * - 完成当前用户的待办事项
-     * - 根据会签完成状态触发后续流程
-     * - 根据项目类型和负责人缓存状态创建对应的待办事项
      */
 
     HqProjects workProject = null;
@@ -284,16 +286,16 @@ public class TodoAspect {
     @AfterReturning(pointcut = "submitRectificationPointcut()", returning = "shigoongAppr")
     public void submitRectificationPending(JoinPoint joinPoint, HqShigoongAppr shigoongAppr) {
         AddShigoongApprDTO dto = (AddShigoongApprDTO) joinPoint.getArgs()[0];
-        // 过滤常规检查类型的审批
-        if (shigoongAppr.getContent().equals("常规检查") && !dto.getPush()) {
-            return;
-        }
-
         // 根据项目编号获取项目信息
         HqProjects project = getProjectByNumber(shigoongAppr.getPjtNumber());
 
         // 当项目存在时创建待办事项并推送提醒
         if (project != null) {
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "41");
+            // 过滤常规检查类型的审批
+            if (shigoongAppr.getContent().equals("常规检查") && !dto.getPush()) {
+                return;
+            }
             // 创建整改待办事项（任务类型42）
             createTodo(project.getId(), project.getConManagerId(), "42", "  整改：" + shigoongAppr.getContent());
             // 向负责人推送待办提醒
@@ -312,13 +314,67 @@ public class TodoAspect {
         createTodo(project.getId(), project.getConManagerId(), "51", "申请验收");
     }
 
-    /**
-     * 验收相关方法执行后，统一处理返回的 HqCheck 对象
-     */
-    @AfterReturning(pointcut = "hqCheckServiceMethods()", returning = "check")
-    public void handleHqCheckServiceMethods(JoinPoint joinPoint, HqCheck check) {
 
+    @AfterReturning(pointcut = "insertHqCheckPoint()", returning = "check")
+    public void handleInsertHqCheck(JoinPoint joinPoint, HqCheck check) {
+        HqProjects project = getProjectByNumber(check.getPjtNumber());
+        if (project != null) {
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "51");
+            createTodo(project.getId(), project.getPrincipalId(), "52", "材料审核");
+            pushToDoReminders(project.getPrincipalId(), project.getName(), "材料审核");
+        }
     }
+
+    @AfterReturning(pointcut = "updateHqCheckPoint()", returning = "check")
+    public void handleUpdateHqCheck(JoinPoint joinPoint, HqCheck check) {
+        HqProjects project = getProjectByNumber(check.getPjtNumber());
+        if (project != null) {
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "52");
+            if (check.getStatus() == 1) {
+                createTodo(project.getId(), project.getConManagerId(), "51", "重新申请验收");
+                pushToDoReminders(project.getConManagerId(), project.getName(), "重新申请验收");
+                return;
+            }
+            createTodo(project.getId(), project.getPrincipalId(), "53", "发送验收通知");
+        }
+    }
+
+    @AfterReturning(pointcut = "acceptanceNoticePoint()", returning = "check")
+    public void handleAcceptanceNotice(JoinPoint joinPoint, HqCheck check) {
+        HqProjects project = getProjectByNumber(check.getPjtNumber());
+        if (project != null) {
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "53");
+            createTodo(project.getId(), project.getSupervisorUserId(), "54", "竣工验收");
+            String title = project.getName();
+            String checkAddress = check.getCheckAddress();
+            Date checkTime = check.getCheckTime();
+
+            Map<String, String> noticeData = new HashMap<>();
+            noticeData.put("pjtId", project.getId().toString());
+            noticeData.put("title", title);
+            noticeData.put("location", checkAddress);
+            noticeData.put("time", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm", checkTime));
+            noticeData.put("instructions",
+                    "请施工单位携带纸质预算书、竣工图、结算送审书、收方单、签证单到现场进行验收"
+            );
+
+            redisCache.setCacheMapValue(
+                    "project:acceptance:notice:" + project.getConManagerId(),
+                    project.getId().toString(),
+                    noticeData
+            );
+
+            MsgUtil.sendPrivateMessage(project.getConManagerId().toString(), "/queue/acceptance", "acceptance", noticeData);
+            String openId = WeChatUtil.getHqWechat(project.getConManagerId().toString()).getOpenId();
+            WeChatUtil.sendTemplateMessage(openId, TEMPLATE_ACCEPTANCE_ID, BASE_URL, noticeData);
+        }
+    }
+
+    @AfterReturning(pointcut = "supervisorAuditingPoint()", returning = "check")
+    public void handleSupervisorAuditing(JoinPoint joinPoint, HqCheck check) {
+        // 新增监理审核的处理逻辑
+    }
+
 
     /**
      * 工程评价
