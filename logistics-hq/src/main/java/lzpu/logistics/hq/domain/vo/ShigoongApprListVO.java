@@ -12,6 +12,9 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class ShigoongApprListVO extends BaseEntity {
+
+    private Long id;
+
     /**
      * 工作记录次数
      */
