@@ -120,6 +120,6 @@ public class Constants {
 
     public static final String TEMPLATE_TODO_ID = "fgU8kaDpDPPx0CNnNSyNjGJtRosxWGHGRkTH7cPlc70";
 
-    public static final String TEMPLATE_ACCEPTANCE_ID = "X2BcgaB201AfTAZ99PEe0XzXwC7zKoVKllKp9yYUTyU";
+    public static final String TEMPLATE_ACCEPTANCE_ID = "kvfnGDoXD4fK7cwzItlI8zojPC3kOXFLjQ2cpDxnHn4";
 
 }

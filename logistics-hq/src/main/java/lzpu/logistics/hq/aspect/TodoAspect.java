@@ -298,8 +298,10 @@ public class TodoAspect {
             }
             // 创建整改待办事项（任务类型42）
             createTodo(project.getId(), project.getConManagerId(), "42", "  整改：" + shigoongAppr.getContent());
+
             // 向负责人推送待办提醒
             pushToDoReminders(project.getConManagerId(), project.getName(), "整改：" + shigoongAppr.getContent());
+            pushToDoReminders(!Objects.equals(SecurityUtils.getUserId(), project.getSupervisorUserId()) ? project.getSupervisorUserId() : project.getPrincipalId(), project.getName(), "施工方整改：" + shigoongAppr.getContent());
         }
     }
 
@@ -354,9 +356,6 @@ public class TodoAspect {
             noticeData.put("title", title);
             noticeData.put("location", checkAddress);
             noticeData.put("time", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm", checkTime));
-            noticeData.put("instructions",
-                    "请施工单位携带纸质预算书、竣工图、结算送审书、收方单、签证单到现场进行验收"
-            );
 
             redisCache.setCacheMapValue(
                     "project:acceptance:notice:" + project.getConManagerId(),

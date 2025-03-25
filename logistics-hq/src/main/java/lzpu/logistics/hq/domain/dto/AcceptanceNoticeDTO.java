@@ -11,7 +11,7 @@ import java.util.Date;
 public class AcceptanceNoticeDTO {
     @ApiModelProperty(value = "项目编号")
     private String pjtNumber;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
     @Excel(name = "验收时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "验收时间")
     private Date checkTime;
