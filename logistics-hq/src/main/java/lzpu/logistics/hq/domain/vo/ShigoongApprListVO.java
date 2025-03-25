@@ -49,4 +49,10 @@ public class ShigoongApprListVO extends BaseEntity {
     @Excel(name = "经办方（0学校 1监理）")
     @ApiModelProperty(value = "经办方（0学校 1监理）")
     private Long operatorOrg;
+
+    /**
+     * 整改反馈
+     */
+    @ApiModelProperty(value = "整改反馈")
+    private String feedback;
 }
