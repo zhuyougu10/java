@@ -92,5 +92,46 @@ public class HqSettlementReview extends BaseEntity {
     @ApiModelProperty(value = "经办方（0:“学校方”、1:“施工方”")
     private Long operatorOrg;
 
+    /**
+     * 工程联系单文件路径
+     */
+    @Excel(name = "工程联系单文件路径")
+    @ApiModelProperty(value = "工程联系单文件路径")
+    private String engineeringContactFile;
+
+    /**
+     * 工程联系单整改意见
+     */
+    @Excel(name = "工程联系单整改意见")
+    @ApiModelProperty(value = "工程联系单整改意见")
+    private String engineeringContactOpinion;
+
+    /**
+     * 签证单文件路径
+     */
+    @Excel(name = "签证单文件路径")
+    @ApiModelProperty(value = "签证单文件路径")
+    private String visaFile;
+
+    /**
+     * 签证单整改意见
+     */
+    @Excel(name = "签证单整改意见")
+    @ApiModelProperty(value = "签证单整改意见")
+    private String visaOpinion;
+
+    /**
+     * 收方单文件路径
+     */
+    @Excel(name = "收方单文件路径")
+    @ApiModelProperty(value = "收方单文件路径")
+    private String receiptFile;
+
+    /**
+     * 收方单整改意见
+     */
+    @Excel(name = "收方单整改意见")
+    @ApiModelProperty(value = "收方单整改意见")
+    private String receiptOpinion;
 
 }

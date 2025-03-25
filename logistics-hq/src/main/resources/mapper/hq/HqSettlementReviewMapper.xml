@@ -19,25 +19,39 @@
 		<result property="updateBy" column="update_by"/>
 		<result property="updateTime" column="update_time"/>
 		<result property="remark" column="remark"/>
+		<result property="engineeringContactFile" column="engineering_contact_file" />
+		<result property="engineeringContactOpinion" column="engineering_contact_opinion" />
+		<result property="visaFile" column="visa_file" />
+		<result property="visaOpinion" column="visa_opinion" />
+		<result property="receiptFile" column="receipt_file" />
+		<result property="receiptOpinion" column="receipt_opinion" />
 	</resultMap>
 	
-	<sql id="selectHqSettlementReviewVo">
-		select id,
-		       pjt_number,
-		       completion_file,
-		       settlement_file,
-		       unqualified_list,
-		       settlement_opinion,
-		       completion_opinion,
-		       submission_status,
-		       operator_org,
-		       create_by,
-		       create_time,
-		       update_by,
-		       update_time,
-		       remark
-		from hq_settlement_review
-	</sql>
+<sql id="selectHqSettlementReviewVo">
+    select
+        id,
+        pjt_number,
+        completion_file,
+        settlement_file,
+        unqualified_list,
+        settlement_opinion,
+        completion_opinion,
+        submission_status,
+        operator_org,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        engineering_contact_file,
+        engineering_contact_opinion,
+        visa_file,
+        visa_opinion,
+        receipt_file,
+        receipt_opinion
+    from hq_settlement_review
+</sql>
+
 	
 	<select id="selectHqSettlementReviewList" parameterType="HqSettlementReview" resultMap="HqSettlementReviewResult">
 		<include refid="selectHqSettlementReviewVo"/>
@@ -80,6 +94,12 @@
 			<if test="updateBy != null">update_by,</if>
 			<if test="updateTime != null">update_time,</if>
 			<if test="remark != null">remark,</if>
+			<if test="engineeringContactFile != null">engineering_contact_file,</if>
+			<if test="engineeringContactOpinion != null">engineering_contact_opinion,</if>
+			<if test="visaFile != null">visa_file,</if>
+			<if test="visaOpinion != null">visa_opinion,</if>
+			<if test="receiptFile != null">receipt_file,</if>
+			<if test="receiptOpinion != null">receipt_opinion,</if>
 		</trim>
 		<trim prefix="values (" suffix=")" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
@@ -95,6 +115,12 @@
 			<if test="updateBy != null">#{updateBy},</if>
 			<if test="updateTime != null">#{updateTime},</if>
 			<if test="remark != null">#{remark},</if>
+			<if test="engineeringContactFile != null">#{engineeringContactFile},</if>
+			<if test="engineeringContactOpinion != null">#{engineeringContactOpinion},</if>
+			<if test="visaFile != null">#{visaFile},</if>
+			<if test="visaOpinion != null">#{visaOpinion},</if>
+			<if test="receiptFile != null">#{receiptFile},</if>
+			<if test="receiptOpinion != null">#{receiptOpinion},</if>
 		</trim>
 	</insert>
 	
@@ -114,6 +140,14 @@
 			<if test="updateBy != null">update_by = #{updateBy},</if>
 			<if test="updateTime != null">update_time = #{updateTime},</if>
 			<if test="remark != null">remark = #{remark},</if>
+			<if test="engineeringContactFile != null">engineering_contact_file = #{engineeringContactFile},</if>
+			<if test="engineeringContactOpinion != null">engineering_contact_opinion = #{engineeringContactOpinion},
+			</if>
+			<if test="visaFile != null">visa_file = #{visaFile},</if>
+			<if test="visaOpinion != null">visa_opinion = #{visaOpinion},</if>
+			<if test="receiptFile != null">receipt_file = #{receiptFile},</if>
+			<if test="receiptOpinion != null">receipt_opinion = #{receiptOpinion},</if>
+		
 		</trim>
 		where id = #{id}
 	</update>
