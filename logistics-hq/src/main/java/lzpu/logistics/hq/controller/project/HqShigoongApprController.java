@@ -71,15 +71,12 @@ public class HqShigoongApprController extends BaseController {
     /**
      * 施工方反馈整改
      */
-    @ApiOperation(value = "施工方反馈整改", notes = "只传项目编号 pjtNumber 和内容 content，其他不要传")
+    @ApiOperation(value = "施工方反馈整改")
     @PreAuthorize("@ss.hasAnyRoles('construction')")
     @Log(title = "施工审批流程信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public R edit(@ApiParam(value = "施工审批流程信息对象 只传项目编号和内容，其他不要传", required = true)
-                  @RequestBody AddShigoongApprDTO dto) {
-        boolean update = hqShigoongApprService.lambdaUpdate().set(HqShigoongAppr::getFeedback, dto.getContent())
-                .eq(HqShigoongAppr::getPjtNumber, dto.getPjtNumber()).update();
-        return R.toAjax(update);
+    public R edit(@RequestBody HqShigoongAppr shigoongAppr) {
+        return R.toAjax(hqShigoongApprService.updateById(shigoongAppr));
     }
 
 
