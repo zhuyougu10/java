@@ -4,6 +4,8 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.hq.aspect.TodoAspect;
+import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
 import lzpu.logistics.hq.domain.vo.ShigoongApprListVO;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,6 +43,9 @@ import lzpu.logistics.common.core.page.TableDataInfo;
 public class HqShigoongApprController extends BaseController {
     @Autowired
     private IHqShigoongApprService hqShigoongApprService;
+    @Autowired
+    private TodoAspect todoAspect;
+
 
     /**
      * 查询施工审批流程信息列表
@@ -76,6 +81,11 @@ public class HqShigoongApprController extends BaseController {
     @Log(title = "施工审批流程信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public R edit(@RequestBody HqShigoongAppr shigoongAppr) {
+        HqProjects project = todoAspect.getProjectByNumber(shigoongAppr.getPjtNumber());
+        if (project != null) {
+            todoAspect.completeTodo(getUserId(), project.getId(), "42");
+            todoAspect.pushToDoReminders(project.getPrincipalId(), project.getName(), "整改反馈："+ shigoongAppr.getFeedback());
+        }
         return R.toAjax(hqShigoongApprService.updateById(shigoongAppr));
     }
 
