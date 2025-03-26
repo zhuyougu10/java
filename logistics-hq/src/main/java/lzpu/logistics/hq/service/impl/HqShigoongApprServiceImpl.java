@@ -9,8 +9,10 @@ import java.util.List;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqProjects;
+import lzpu.logistics.hq.domain.HqTodo;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
+import lzpu.logistics.hq.service.IHqTodoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqShigoongApprMapper;
@@ -30,6 +32,8 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
     private HqShigoongApprMapper hqShigoongApprMapper;
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
+    @Autowired
+    private IHqTodoService hqTodoService;
 
     /**
      * 查询施工审批流程信息
@@ -155,8 +159,17 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
 
     @Override
     public HqProjects toBeFinished(String pjtNumber) {
-        //todo 定时推送
         HqProjects projects = validateProject(pjtNumber);
+        List<HqTodo> list = hqTodoService
+                .lambdaQuery()
+                .eq(HqTodo::getProjId, projects.getId())
+                .eq(HqTodo::getStatus, 0)
+                .eq(HqTodo::getProjType, "42")
+                .list();
+        if (!list.isEmpty()) {
+            throw new RuntimeException("存在未完成的任务");
+        }
+
         projects.setStatus(5L);
         projects.setActualEndDate(new Date());
         int hqProjects = hqProjectsMapper.updateHqProjects(projects);
