@@ -77,9 +77,9 @@ spring:
   # redis 配置
   redis:
     # 地址
-    host: localhost
+    host: zhuyougu.cn
     # 端口，默认为6379
-    port: 6379
+    port: 36379
     # 数据库索引
     database: 0
     # 密码
@@ -106,8 +106,7 @@ token:
   # 令牌密钥
   secret: abcdefghijklmnopqrstuvwxyz
   # 令牌有效期（默认30分钟）
-  expireTime: 604800
-
+  expireTime: 43830
 
 ## MyBatis配置
 #mybatis:

@@ -84,8 +84,8 @@ public class HqShigoongApprController extends BaseController {
         HqProjects project = todoAspect.getProjectByNumber(shigoongAppr.getPjtNumber());
         if (project != null) {
             todoAspect.completeTodo(getUserId(), project.getId(), "42");
-            todoAspect.pushToDoReminders(project.getPrincipalId(), project.getName(), "整改反馈："+ shigoongAppr.getFeedback());
-            todoAspect.pushToDoReminders(project.getSupervisorUserId(), project.getName(), "整改反馈："+ shigoongAppr.getFeedback());
+            todoAspect.pushToDoReminders(project.getPrincipalId(), project.getName(), "整改反馈：" + shigoongAppr.getFeedback());
+            todoAspect.pushToDoReminders(project.getSupervisorUserId(), project.getName(), "整改反馈：" + shigoongAppr.getFeedback());
         }
         return R.toAjax(hqShigoongApprService.updateById(shigoongAppr));
     }

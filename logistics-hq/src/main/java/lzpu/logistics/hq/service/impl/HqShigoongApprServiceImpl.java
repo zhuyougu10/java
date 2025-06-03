@@ -164,7 +164,7 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
                 .lambdaQuery()
                 .eq(HqTodo::getProjId, projects.getId())
                 .eq(HqTodo::getStatus, 0)
-                .eq(HqTodo::getProjType, "42")
+                .eq(HqTodo::getProcessName,42)
                 .list();
         if (!list.isEmpty()) {
             throw new RuntimeException("存在未完成的任务");
