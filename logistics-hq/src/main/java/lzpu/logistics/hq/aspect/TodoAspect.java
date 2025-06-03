@@ -364,7 +364,9 @@ public class TodoAspect {
             );
 
             MsgUtil.sendPrivateMessage(project.getConManagerId().toString(), "/queue/acceptance", "acceptance", noticeData);
-            String openId = WeChatUtil.getHqWechat(project.getConManagerId().toString()).getOpenId();
+			HqWechat hqWechat = WeChatUtil.getHqWechat(project.getConManagerId().toString());
+			if(hqWechat == null) return;
+			String openId = hqWechat.getOpenId();
             WeChatUtil.sendTemplateMessage(openId, TEMPLATE_ACCEPTANCE_ID, BASE_URL, noticeData);
         }
     }
