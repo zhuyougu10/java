@@ -24,6 +24,8 @@ import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * 编制预算审批过程Controller
@@ -127,6 +129,59 @@ public class HqPrepBudgetProcessController extends BaseController {
     public TableDataInfo<ProjectSignVO> getProjectSignList(int isSign) {
         startPage();
         return getDataTable(hqPrepBudgetProcessService.getProjectSignList(isSign));
+    }
+
+    @ApiOperation(value = "获取审批所需的剩余同意数量信息")
+    @GetMapping("/approval/remaining-count/{procId}")
+    public R<Map<String, Integer>> getApprovalRemainingCount(@PathVariable Long procId) {
+        Map<String, Integer> result = new HashMap<>();
+        
+        // 获取流程信息
+        HqPrepBudgetProcess process = hqPrepBudgetProcessService.selectById(procId);
+        if (process == null) {
+            throw new RuntimeException("流程不存在");
+        }
+        
+        // 获取项目信息
+        HqProjects project = hqPrepBudgetProcessService.getProjectByNumber(process.getPjtNumber());
+        if (project == null) {
+            throw new RuntimeException("项目不存在");
+        }
+        
+        // 只有一般项目的预算编制阶段需要计算
+        if (process.getProcName() == 2 && project.getPjtType() == 1) {
+            // 获取已同意的用户列表
+            List<Long> okIdUsers = redisCache.getCacheList("agree:ok:" + procId.toString());
+            
+            // 计算已同意的用户数量和高级管理人员数量
+            int totalApproved = 0;
+            int seniorApproved = 0;
+            
+            if (okIdUsers != null && !okIdUsers.isEmpty()) {
+                totalApproved = okIdUsers.size();
+                List<PostVO> posts = hqUserService.getPostsByUserIds(okIdUsers);
+                seniorApproved = (int) posts.stream()
+                        .filter(post -> post.getPostId() != null && post.getPostId() < 4L)
+                        .count();
+            }
+            
+            // 计算还需要的总人数和高级管理人员数量
+            int totalNeeded = Math.max(0, 3 - totalApproved);
+            int seniorNeeded = seniorApproved > 0 ? 0 : 1;
+            
+            result.put("totalNeeded", totalNeeded);
+            result.put("seniorNeeded", seniorNeeded);
+            result.put("totalApproved", totalApproved);
+            result.put("seniorApproved", seniorApproved);
+        } else {
+            // 其他类型的流程不需要多人审批
+            result.put("totalNeeded", 0);
+            result.put("seniorNeeded", 0);
+            result.put("totalApproved", 0);
+            result.put("seniorApproved", 0);
+        }
+        
+        return R.ok(result);
     }
 
 }
