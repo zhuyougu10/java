@@ -424,11 +424,11 @@ public class TodoAspect {
         if (project != null) {
             // 完成当前用户的提交结算待办任务
             completeTodo(SecurityUtils.getUserId(), project.getId(), "71");
-            
+
             // 创建结算审核待办任务给项目负责人
             createTodo(project.getId(), project.getPrincipalId(), "72", "审核结算");
             pushToDoReminders(project.getPrincipalId(), project.getName(), "请审核工程结算");
-            
+
             log.info("结算已提交，项目：{}，等待审核", project.getName());
         }
     }

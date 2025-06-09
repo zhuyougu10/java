@@ -50,7 +50,6 @@
         receipt_file,
         receipt_opinion
     from hq_settlement_review
-    where del_flag = '0'
 </sql>
 
 	

@@ -120,7 +120,6 @@
 		final_payment,    <!-- Added -->
 		warranty_fee      <!-- Added -->
 		from hq_projects hp
-		where hp.del_flag = '0'
 	</sql>
 	
 	
@@ -280,7 +279,6 @@
 		WHERE pjt_number LIKE CONCAT(#{prefixYear}, '%')
 		  AND LENGTH(pjt_number) = LENGTH(#{prefixYear}) + 5
 		  AND SUBSTRING(pjt_number, 7, 5) REGEXP '^[0-9]{5}$'
-		  AND del_flag = '0'
 	</select>
 <select id="selectCountMap" resultType="java.util.Map">
 	SELECT

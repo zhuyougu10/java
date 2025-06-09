@@ -19,7 +19,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqApprovalVo">
         select id, req_id, status, approved_amt, reason, create_by, create_time, update_by, update_time, remark from hq_approval
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqApprovalList" parameterType="HqApproval" resultMap="HqApprovalResult">

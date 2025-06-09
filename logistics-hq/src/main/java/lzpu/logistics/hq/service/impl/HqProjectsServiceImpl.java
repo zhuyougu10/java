@@ -131,9 +131,23 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
 
         // 拼接完整的项目编号：前缀 + 年份 + 五位数序号
         int year = LocalDate.now().getYear();
+        
+        // 生成项目编号并确保唯一性
+        String projectNumber;
+        boolean isUnique = false;
+        do {
         long sequence = getNextSequenceValue(prefix + year);
         String formattedSequence = String.format("%05d", sequence);
-        String projectNumber = prefix + year + formattedSequence;
+            projectNumber = prefix + year + formattedSequence;
+            
+            // 检查项目编号是否已存在
+            HqProjects existingProject = hqProjectsMapper.selectOne(
+                new LambdaQueryWrapper<HqProjects>()
+                    .eq(HqProjects::getPjtNumber, projectNumber)
+            );
+            isUnique = (existingProject == null);
+        } while (!isUnique);
+        
         hqProjects.setPjtNumber(projectNumber);
 
         // 准备流程信息并插入
@@ -404,9 +418,23 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         // 根据校区确定项目编号前缀
         String prefix = "DB";
         int year = LocalDate.now().getYear();
+        
+        // 生成项目编号并确保唯一性
+        String projectNumber;
+        boolean isUnique = false;
+        do {
         long sequence = getNextSequenceValue(prefix + year);
         String formattedSequence = String.format("%05d", sequence);
-        String projectNumber = prefix + year + formattedSequence;
+            projectNumber = prefix + year + formattedSequence;
+            
+            // 检查项目编号是否已存在
+            HqProjects existingProject = hqProjectsMapper.selectOne(
+                new LambdaQueryWrapper<HqProjects>()
+                    .eq(HqProjects::getPjtNumber, projectNumber)
+            );
+            isUnique = (existingProject == null);
+        } while (!isUnique);
+        
         hqProjects.setPjtNumber(projectNumber);
         hqProjects.setName(packDto.getPjtName());
         hqProjects.setActualCost(amount);

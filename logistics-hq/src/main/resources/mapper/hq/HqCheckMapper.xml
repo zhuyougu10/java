@@ -49,7 +49,6 @@
 		       update_time,
 		       remark
 		from hq_check
-		where del_flag = '0'
 	</sql>
 	
 	<select id="selectHqCheckList" parameterType="HqCheck" resultMap="HqCheckResult">

@@ -127,7 +127,6 @@
 		       attach_list,
 		       pjt_type
 		from hq_prep_budget_process
-		where del_flag = '0'
 	</sql>
 	
 	<select id="selectHqPrepBudgetProcessList" parameterType="HqPrepBudgetProcess"

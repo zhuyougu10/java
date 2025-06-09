@@ -14,12 +14,12 @@
 	<sql id="selectHqUserUnitVo">
 		select id, user_id, unit_id
 		from hq_user_unit
-		where del_flag = '0'
 	</sql>
 	
 	<select id="selectHqUserUnitList" parameterType="HqUserUnit" resultMap="HqUserUnitResult">
 		<include refid="selectHqUserUnitVo"/>
 		<where>
+			del_flag = '0'
 			<if test="userId != null ">and user_id = #{userId}</if>
 			<if test="unitId != null ">and unit_id = #{unitId}</if>
 		</where>
@@ -27,7 +27,7 @@
 	
 	<select id="selectHqUserUnitById" parameterType="Long" resultMap="HqUserUnitResult">
 		<include refid="selectHqUserUnitVo"/>
-		and id = #{id}
+		where id = #{id} and del_flag = '0'
 	</select>
 	<select id="selectUserUnitList" resultType="lzpu.logistics.hq.domain.HqUnits">
 		select hu.id,

@@ -33,7 +33,6 @@
 		       update_by,
 		       remark
 		from hq_todo
-		where del_flag = '0'
 	</sql>
 	
 	<select id="selectHqTodoList" parameterType="HqTodo" resultMap="HqTodoResult">
@@ -67,7 +66,7 @@
 	
 	<select id="selectHqTodoById" parameterType="Long" resultMap="HqTodoResult">
 		<include refid="selectHqTodoVo"/>
-		where id = #{id}
+		where id = #{id} and del_flag = '0'
 	</select>
 	<select id="selectTodoCountByUserId" resultType="java.util.HashMap">
 		select count(1)                       as totalCount,

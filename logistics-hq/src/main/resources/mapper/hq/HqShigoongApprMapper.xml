@@ -20,7 +20,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqShigoongApprVo">
         select id, pjt_number, check_round, check_people_id_list, content, record_time, attach_url, description, operator_org, is_finish, feedback from hq_shigoong_appr
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqShigoongApprList" parameterType="HqShigoongAppr" resultMap="HqShigoongApprResult">

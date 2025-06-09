@@ -22,7 +22,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqFinPayVo">
         select id, req_id, sys_time, treasury_time, status, pay_amt, pay_time, voucher, create_by, create_time, update_by, update_time, remark from hq_fin_pay
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqFinPayList" parameterType="HqFinPay" resultMap="HqFinPayResult">

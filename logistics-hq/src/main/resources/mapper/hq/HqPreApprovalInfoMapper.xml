@@ -89,6 +89,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 	<select id="selectOneByPjtNumber" resultMap="HqPreApprovalInfoResult">
 		<include refid="selectHqPreApprovalInfoVo"/>
-		and pjt_number = #{pjtNumber,jdbcType=VARCHAR}
+		where pjt_number = #{pjtNumber,jdbcType=VARCHAR}
 	</select>
 </mapper>

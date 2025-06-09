@@ -18,7 +18,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqPayProcVo">
         select id, req_id, approval_form, paper_status, create_by, create_time, update_by, update_time, remark from hq_pay_proc
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqPayProcList" parameterType="HqPayProc" resultMap="HqPayProcResult">
