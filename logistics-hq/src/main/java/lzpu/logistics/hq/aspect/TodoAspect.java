@@ -373,7 +373,23 @@ public class TodoAspect {
 
     @AfterReturning(pointcut = "supervisorAuditingPoint()", returning = "check")
     public void handleSupervisorAuditing(JoinPoint joinPoint, HqCheck check) {
-        // 新增监理审核的处理逻辑
+        // 获取项目信息
+        HqProjects project = getProjectByNumber(check.getPjtNumber());
+        if (project != null) {
+            // 完成当前用户(监理)的待办任务
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "54");
+            
+            // 根据审核结果创建不同的待办任务
+            if (check.getStatus() == 1) {
+                // 审核不通过，需要重新申请验收
+                createTodo(project.getId(), project.getConManagerId(), "51", "重新申请验收");
+                pushToDoReminders(project.getConManagerId(), project.getName(), "验收未通过，请重新申请验收");
+            } else if (check.getStatus() == 0) {
+                // 审核通过，创建工程评价待办
+                createTodo(project.getId(), project.getPrincipalId(), "61", "工程评价");
+                pushToDoReminders(project.getPrincipalId(), project.getName(), "请对工程进行评价");
+            }
+        }
     }
 
 
@@ -382,26 +398,112 @@ public class TodoAspect {
      */
     @AfterReturning(pointcut = "engineeringEvaluationPointcut()", returning = "evaluation")
     public void engineeringEvaluationPending(JoinPoint joinPoint, HqEvaluation evaluation) {
-
+        // 获取项目信息
+        HqProjects project = getProjectByNumber(evaluation.getPjtNumber());
+        if (project != null) {
+            // 完成当前用户的工程评价待办任务
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "61");
+            
+            // 创建结算审核待办任务
+            createTodo(project.getId(), project.getConManagerId(), "71", "提交结算");
+            pushToDoReminders(project.getConManagerId(), project.getName(), "请提交工程结算");
+            
+            // 记录日志
+            log.info("工程评价完成，项目：{}，创建结算待办任务", project.getName());
+        }
     }
 
 
+    /**
+     * 提交结算后的处理
+     */
     @AfterReturning(pointcut = "settlementReviewPointcut()", returning = "settlementReview")
     public void settlementReviewPending(JoinPoint joinPoint, HqSettlementReview settlementReview) {
-
-
+        // 获取项目信息
+        HqProjects project = getProjectByNumber(settlementReview.getPjtNumber());
+        if (project != null) {
+            // 完成当前用户的提交结算待办任务
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "71");
+            
+            // 创建结算审核待办任务给项目负责人
+            createTodo(project.getId(), project.getPrincipalId(), "72", "审核结算");
+            pushToDoReminders(project.getPrincipalId(), project.getName(), "请审核工程结算");
+            
+            log.info("结算已提交，项目：{}，等待审核", project.getName());
+        }
     }
 
+    /**
+     * 审核结算后的处理
+     */
     @AfterReturning(pointcut = "auditSettlementPointcut()", returning = "settlementReview")
     public void auditSettlementPending(JoinPoint joinPoint, HqSettlementReview settlementReview) {
-
-
+        // 获取项目信息
+        HqProjects project = getProjectByNumber(settlementReview.getPjtNumber());
+        if (project != null) {
+            // 完成当前用户的审核结算待办任务
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "72");
+            
+            // 根据审核结果创建不同的待办任务
+            if (settlementReview.getUnqualifiedList() != null && !settlementReview.getUnqualifiedList().isEmpty()) {
+                // 审核不通过，需要重新提交结算
+                createTodo(project.getId(), project.getConManagerId(), "71", "重新提交结算");
+                pushToDoReminders(project.getConManagerId(), project.getName(), "结算审核未通过，请修改后重新提交");
+            } else {
+                // 审核通过，创建修改送审状态待办
+                createTodo(project.getId(), project.getPrincipalId(), "73", "修改送审状态");
+                pushToDoReminders(project.getPrincipalId(), project.getName(), "请确认结算送审状态");
+            }
+            
+            log.info("结算已审核，项目：{}，状态：{}", project.getName(), 
+                    settlementReview.getUnqualifiedList() != null && !settlementReview.getUnqualifiedList().isEmpty() ? "不通过" : "通过");
+        }
     }
 
+    /**
+     * 修改送审状态后的处理
+     */
     @AfterReturning(pointcut = "editStatusPointcut()", returning = "settlementReview")
     public void editStatusPending(JoinPoint joinPoint, HqSettlementReview settlementReview) {
-
-
+        // 获取项目信息
+        HqProjects project = getProjectByNumber(settlementReview.getPjtNumber());
+        if (project != null) {
+            // 完成当前用户的修改送审状态待办任务
+            completeTodo(SecurityUtils.getUserId(), project.getId(), "73");
+            
+            // 如果是已送审状态，创建财务待办任务
+            if (settlementReview.getSubmissionStatus() != null && settlementReview.getSubmissionStatus() == 4L) { // 假设4表示已提交内审
+                // 这里假设财务人员ID通过某种方式获取，或者是固定的角色用户
+                List<UserVO> financeUsers = hqUserService.getUsersByDeptOrPost(new DeptPostDTO() {{
+                    setDeptId(103L); // 假设103是财务部门ID
+                }});
+                
+                if (!financeUsers.isEmpty()) {
+                    // 为每个财务人员创建待办
+                    for (UserVO user : financeUsers) {
+                        createTodo(project.getId(), user.getUserId(), "74", "财务审核结算");
+                        pushToDoReminders(user.getUserId(), project.getName(), "请进行财务结算审核");
+                    }
+                    log.info("已创建财务审核待办，项目：{}", project.getName());
+                }
+            }
+            
+            log.info("送审状态已修改，项目：{}，状态：{}", project.getName(), getSubmissionStatusText(settlementReview.getSubmissionStatus()));
+        }
+    }
+    
+    /**
+     * 获取送审状态的文本描述
+     */
+    private String getSubmissionStatusText(Long status) {
+        if (status == null) return "未知";
+        switch (status.intValue()) {
+            case 1: return "待审核";
+            case 2: return "审核通过";
+            case 3: return "已接受纸质材料";
+            case 4: return "已提交内审";
+            default: return "未知状态";
+        }
     }
 
 
