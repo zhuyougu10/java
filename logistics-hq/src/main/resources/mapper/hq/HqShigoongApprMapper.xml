@@ -20,6 +20,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqShigoongApprVo">
         select id, pjt_number, check_round, check_people_id_list, content, record_time, attach_url, description, operator_org, is_finish, feedback from hq_shigoong_appr
+        where del_flag = '0'
     </sql>
 
     <select id="selectHqShigoongApprList" parameterType="HqShigoongAppr" resultMap="HqShigoongApprResult">
@@ -85,11 +86,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteHqShigoongApprById" parameterType="Long">
-        delete from hq_shigoong_appr where id = #{id}
+        update hq_shigoong_appr set del_flag = '2' where id = #{id}
     </delete>
 
     <delete id="deleteHqShigoongApprByIds" parameterType="String">
-        delete from hq_shigoong_appr where id in
+        update hq_shigoong_appr set del_flag = '2' where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

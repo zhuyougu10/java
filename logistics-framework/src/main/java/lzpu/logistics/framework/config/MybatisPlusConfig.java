@@ -1,6 +1,7 @@
 package lzpu.logistics.framework.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
@@ -53,5 +54,18 @@ public class MybatisPlusConfig {
      */
     public BlockAttackInnerInterceptor blockAttackInnerInterceptor() {
         return new BlockAttackInnerInterceptor();
+    }
+    
+    /**
+     * 逻辑删除配置
+     */
+    @Bean
+    public GlobalConfig globalConfig() {
+        GlobalConfig globalConfig = new GlobalConfig();
+        globalConfig.setDbConfig(new GlobalConfig.DbConfig()
+                .setLogicDeleteField("del_flag")
+                .setLogicDeleteValue("2")
+                .setLogicNotDeleteValue("0"));
+        return globalConfig;
     }
 }

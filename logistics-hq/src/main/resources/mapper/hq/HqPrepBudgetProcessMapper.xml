@@ -79,6 +79,7 @@
 		                                FROM hq_prep_budget_process
 		                                WHERE pjt_number = #{pjtNumber}
 			                              AND last_proc_id = -1
+			                              AND del_flag = '0'
 		                                
 		                                UNION ALL
 		                                
@@ -98,7 +99,8 @@
 		                                       p.pjt_type
 		                                FROM hq_prep_budget_process p
 			                                     INNER JOIN
-		                                     project_flow f ON p.last_proc_id = f.proc_id)
+		                                     project_flow f ON p.last_proc_id = f.proc_id
+		                                WHERE p.del_flag = '0')
 		SELECT pf.*,
 		       u.user_id,
 		       u.user_name,
@@ -125,6 +127,7 @@
 		       attach_list,
 		       pjt_type
 		from hq_prep_budget_process
+		where del_flag = '0'
 	</sql>
 	
 	<select id="selectHqPrepBudgetProcessList" parameterType="HqPrepBudgetProcess"
@@ -170,6 +173,7 @@
 		from hq_prep_budget_process
 		where pjt_number = #{pjtNumber}
 		  and is_agree = 0
+		  and del_flag = '0'
 	</select>
 	<select id="selectProjectSignList" resultMap="ProjectSignResultMap">
 		select hp.id,
@@ -185,6 +189,8 @@
 		where hp.pjt_type = 1
 		  and hbp.proc_name = 2
 		  and su.del_flag = 0
+		  and hp.del_flag = '0'
+		  and hbp.del_flag = '0'
 		  and hbp.is_agree = #{isSign}
 	</select>
 	
@@ -245,13 +251,12 @@
 	</update>
 	
 	<delete id="deleteHqPrepBudgetProcessByProcId" parameterType="Long">
-		delete
-		from hq_prep_budget_process
+		update hq_prep_budget_process set del_flag = '2'
 		where proc_id = #{procId}
 	</delete>
 	
 	<delete id="deleteHqPrepBudgetProcessByProcIds" parameterType="String">
-		delete from hq_prep_budget_process where proc_id in
+		update hq_prep_budget_process set del_flag = '2' where proc_id in
 		<foreach item="procId" collection="array" open="(" separator="," close=")">
 			#{procId}
 		</foreach>

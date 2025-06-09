@@ -14,6 +14,7 @@
 	<sql id="selectHqUserUnitVo">
 		select id, user_id, unit_id
 		from hq_user_unit
+		where del_flag = '0'
 	</sql>
 	
 	<select id="selectHqUserUnitList" parameterType="HqUserUnit" resultMap="HqUserUnitResult">
@@ -26,7 +27,7 @@
 	
 	<select id="selectHqUserUnitById" parameterType="Long" resultMap="HqUserUnitResult">
 		<include refid="selectHqUserUnitVo"/>
-		where id = #{id}
+		and id = #{id}
 	</select>
 	<select id="selectUserUnitList" resultType="lzpu.logistics.hq.domain.HqUnits">
 		select hu.id,
@@ -45,6 +46,8 @@
 			     left join hq_user_unit huu on hu.id = huu.unit_id
 			     left join db_lgt.sys_user su on huu.user_id = su.user_id
 		where su.user_id = #{userId}
+		  and hu.del_flag = '0'
+		  and huu.del_flag = '0'
 	</select>
 	
 	
@@ -70,13 +73,12 @@
 	</update>
 	
 	<delete id="deleteHqUserUnitById" parameterType="Long">
-		delete
-		from hq_user_unit
+		update hq_user_unit set del_flag = '2'
 		where id = #{id}
 	</delete>
 	
 	<delete id="deleteHqUserUnitByIds" parameterType="String">
-		delete from hq_user_unit where id in
+		update hq_user_unit set del_flag = '2' where id in
 		<foreach item="id" collection="array" open="(" separator="," close=")">
 			#{id}
 		</foreach>
@@ -90,13 +92,11 @@
 		</foreach>
 	</insert>
 	<delete id="deleteByUserId">
-		delete
-		from hq_user_unit
+		update hq_user_unit set del_flag = '2'
 		where user_id = #{userId,jdbcType=NUMERIC}
 	</delete>
 	<delete id="deleteByUserIds">
-		delete
-		from hq_user_unit
+		update hq_user_unit set del_flag = '2'
 		where user_id in
 		<foreach item="userId" collection="userIds" open="(" separator="," close=")">
 			#{userId,jdbcType=NUMERIC}

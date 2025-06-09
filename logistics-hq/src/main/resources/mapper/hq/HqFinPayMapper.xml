@@ -22,6 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqFinPayVo">
         select id, req_id, sys_time, treasury_time, status, pay_amt, pay_time, voucher, create_by, create_time, update_by, update_time, remark from hq_fin_pay
+        where del_flag = '0'
     </sql>
 
     <select id="selectHqFinPayList" parameterType="HqFinPay" resultMap="HqFinPayResult">
@@ -96,11 +97,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteHqFinPayById" parameterType="Long">
-        delete from hq_fin_pay where id = #{id}
+        update hq_fin_pay set del_flag = '2' where id = #{id}
     </delete>
 
     <delete id="deleteHqFinPayByIds" parameterType="String">
-        delete from hq_fin_pay where id in 
+        update hq_fin_pay set del_flag = '2' where id in 
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

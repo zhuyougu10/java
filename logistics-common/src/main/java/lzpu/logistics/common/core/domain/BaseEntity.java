@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -67,6 +68,15 @@ public class BaseEntity implements Serializable {
     @Getter
     @ApiModelProperty(value = "备注")
     private String remark;
+
+    /**
+     * 删除标志（0代表存在 2代表删除）
+     */
+    @Getter
+    @TableLogic
+    @JsonIgnore
+    @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
+    private String delFlag;
 
     /**
      * 请求参数
