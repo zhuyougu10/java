@@ -101,7 +101,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         HqPrepBudgetProcess nextProcess = null;
         // 根据审批结果处理逻辑
         if (approvalDTO.getIsAgree() == 1) {
-            // 处理同意审批逻辑
+            // 处理同意审批逻辑·
             nextProcess = handleApproval(currentProcess, approvalDTO);
         } else if (approvalDTO.getIsAgree() == 2) {
             // 处理回退逻辑
@@ -160,7 +160,7 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
         Long nextProcId = insertNextProcess(nextProcess);
         currentProcess.setNextProcId(nextProcId);
         String nickName = SecurityUtils.getLoginUser().getUser().getNickName();
-        currentProcess.setApprovalDep(currentProcess.getProcName() == 3 ? projects.getContractor().getUnitName() + "负责人:\n" + nickName : nickName);
+        currentProcess.setApprovalDep(currentProcess.getProcName() == 3 ? projects.getContractor().getUnitName() + "负责人:\n" + nickName : currentProcess.getApprovalDep() != null ? currentProcess.getApprovalDep(): nickName);
         // 如果是预算阶段，更新预算信息
         if (currentProcess.getProcName() == 3 && approvalDTO.getBudget() != null) {
             projects.setBudget(approvalDTO.getBudget());
