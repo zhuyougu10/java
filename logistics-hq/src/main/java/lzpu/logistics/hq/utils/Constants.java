@@ -12,6 +12,7 @@ public class Constants {
     public static final String QUEUE_NOTIFY = "/queue/notify";
     public static final String QUEUE_TODO = "/queue/todo";
     public static final String QUEUE_WECHAT = "/queue/wechat";
+    public static final String QUEUE_ACCEPTANCE = "/queue/acceptance";
     public static final String TOPIC_BROADCAST = "/topic/broadcast";
 
 

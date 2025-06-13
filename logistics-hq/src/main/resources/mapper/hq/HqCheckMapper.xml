@@ -9,6 +9,8 @@
 		<result property="pjtNumber" column="pjt_number"/>
 		<result property="status" column="status"/>
 		<result property="checkStatus" column="check_status"/>
+		<result property="checkContent" column="check_content"/>
+		<result property="rectificationContent" column="rectification_content"/>
 		<result property="budgetFile" column="budget_file"/>
 		<result property="checkAddress" column="check_address"/>
 		<result property="completionFile" column="completion_file"/>
@@ -32,6 +34,8 @@
 		       status,
 		       pjt_number,
 		       check_status,
+		       check_content,
+		       rectification_content,
 		       budget_file,
 		       completion_file,
 		       settlement_file,

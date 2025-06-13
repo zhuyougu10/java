@@ -134,6 +134,13 @@ public class HqProjects extends BaseEntity {
     private BigDecimal budget;
 
     /**
+     * 合同金额
+     */
+    @Excel(name = "合同金额")
+    @ApiModelProperty(value = "合同金额")
+    private BigDecimal contractAmount;
+
+    /**
      * 实际成本
      */
     @Excel(name = "实际金额")

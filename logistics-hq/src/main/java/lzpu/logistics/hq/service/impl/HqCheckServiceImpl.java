@@ -80,8 +80,20 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         }
         if (check != null) {
             BeanUtils.copyProperties(dto, check);
-            check.setCheckUnit(0L);
-            check.setStatus(2L);
+            // 检查是否为竣工验收被驳回后的重提
+            if (check.getCheckStatus() != null && check.getCheckStatus() == 3L) {
+                // 是，则跳过材料审核，直接回到竣工验收
+                check.setStatus(3L); // 状态：竣工验收
+                check.setCheckUnit(2L); // 经办单位：监理
+                // 清理上一次的审核记录，以便监理重新审核
+                check.setCheckStatus(null);
+                check.setCheckContent(null);
+            } else {
+                // 否，正常流程，进入材料审核
+                check.setCheckUnit(0L); // 经办单位：学校
+                check.setStatus(2L); // 状态：材料审核
+            }
+
             boolean update = updateById(check);
             if (!update) {
                 throw new RuntimeException("更新验收信息失败");
@@ -179,6 +191,11 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         HqCheck check = selectHqCheckByPjtNumber(dto.getPjtNumber());
         // 将DTO中的属性复制到验收对象中
         BeanUtils.copyProperties(dto, check);
+
+        // 显式设置审核内容和整改内容以确保保存
+        check.setCheckContent(dto.getCheckContent());
+        check.setRectificationContent(dto.getRectificationContent());
+
         // 更新验收状态
         updateCheckStatus(dto, check, projects);
         // 更新验收信息
@@ -189,17 +206,47 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         return check;
     }
 
+    @Override
+    public HqCheck completeRectification(String pjtNumber) {
+        HqProjects projects = validateProject(pjtNumber);
+        HqCheck check = selectHqCheckByPjtNumber(pjtNumber);
+        if (check == null) {
+            throw new RuntimeException("未找到验收信息");
+        }
+        // 施工方完成整改后，视为验收通过，直接进入下一流程
+        projects.setStatus(6L); // 项目状态更新为"评价与结算请款"
+        projects.setActualEndDate(new Date());
+        hqProjectsMapper.updateById(projects);
+
+        // 将验收状态标记为合格，并将经办单位转给学校
+        check.setCheckStatus(1L); // 标记为合格
+        check.setCheckUnit(0L); // 经办单位变为学校
+
+        boolean update = updateById(check);
+        if (!update) {
+            throw new RuntimeException("更新验收信息失败");
+        }
+        return check;
+    }
+
     private void updateCheckStatus(SupervisorAuditingDTO dto, HqCheck check, HqProjects projects) {
+        // 验收不合格
         if (dto.getCheckStatus() == 3L) {
-            // 如果验收状态为3，设置验收状态和单位
-            check.setStatus(1L);
-            check.setCheckUnit(1L);
-            check.setCheckAddress(null);
-        } else {
-            // 否则，更新项目状态和实际结束日期
-            projects.setStatus(6L);
+            check.setStatus(1L); // 退回至验收申请阶段
+            check.setCheckUnit(1L); // 经办单位变为施工方
+            check.setCheckAddress(null); // 清空验收地点
+        }
+        // 验收基本合格
+        else if (dto.getCheckStatus() == 2L) {
+            check.setStatus(4L); // 状态变为：待施工方整改
+            check.setCheckUnit(1L); // 经办单位变为施工方进行整改
+        }
+        // 验收合格
+        else if (dto.getCheckStatus() == 1L) {
+            projects.setStatus(6L); // 项目状态更新为"评价与结算请款"
             projects.setActualEndDate(new Date());
             hqProjectsMapper.updateHqProjects(projects);
+            check.setCheckUnit(0L); // 经办单位变为学校，流程结束
         }
     }
 

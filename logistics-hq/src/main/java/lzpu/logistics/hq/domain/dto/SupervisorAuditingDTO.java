@@ -18,4 +18,7 @@ public class SupervisorAuditingDTO {
 
     @ApiModelProperty(value = "监理方验收内容 合格不用填，基本合格和不合格需要填")
     private String checkContent;
+
+    @ApiModelProperty(value = "监理方验收整改内容 基本合格需要填")
+    private String rectificationContent;
 }

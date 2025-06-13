@@ -13,8 +13,10 @@ import lombok.ToString;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import lzpu.logistics.common.annotation.Excel;
+import lzpu.logistics.common.core.domain.BaseEntity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -28,7 +30,7 @@ import java.util.Date;
 @ToString
 @TableName(resultMap = "lzpu.logistics.hq.mapper.HqCountersignMapper.HqCountersignResult")
 @ApiModel(description = "合同会签信息对象")
-public class HqCountersign implements Serializable {
+public class HqCountersign extends BaseEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
@@ -76,6 +78,13 @@ public class HqCountersign implements Serializable {
     private String contractUrl;
 
     /**
+     * 合同金额 (不映射到数据库)
+     */
+    @TableField(exist = false)
+    @ApiModelProperty(value = "合同金额")
+    private BigDecimal contractAmount;
+
+    /**
      * 经办方（0:“学校方”、1:“施工方”、2:“监理方”）
      */
     @Excel(name = "经办方", readConverterExp = "0=:“学校方”、1:“施工方”、2:“监理方”")
@@ -104,4 +113,22 @@ public class HqCountersign implements Serializable {
     @TableField(exist = false)
     private String supervisorUserName;
 
+    @TableField(exist = false)
+    private Boolean schoolNotified;
+
+    public Boolean getSchoolNotified() {
+        return schoolNotified;
+    }
+
+    public void setSchoolNotified(Boolean schoolNotified) {
+        this.schoolNotified = schoolNotified;
+    }
+
+    public Double getContractAmount() {
+        return contractAmount.doubleValue();
+    }
+
+    public void setContractAmount(Double contractAmount) {
+        this.contractAmount = BigDecimal.valueOf(contractAmount);
+    }
 }

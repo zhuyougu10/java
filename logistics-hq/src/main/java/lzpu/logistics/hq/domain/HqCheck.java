@@ -118,6 +118,9 @@ public class HqCheck extends BaseEntity {
     @ApiModelProperty(value = "监理方验收内容")
     private String checkContent;
 
+    @ApiModelProperty(value = "监理方验收整改内容")
+    private String rectificationContent;
+
     /**
      * 验收时间
      */

@@ -76,27 +76,67 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
             List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
                 setPjtNumber(pjtNumber);
             }});
+            if (!hqProjects.isEmpty()) {
             HqProjects hqProject = hqProjects.get(0);
-//            LambdaQueryWrapper<HqProjects> projectsQueryWrapper = new LambdaQueryWrapper<>();
-//            projectsQueryWrapper.eq(HqProjects::getPjtNumber, pjtNumber);
-//            HqProjects hqProject = hqProjectsMapper.selectOne(projectsQueryWrapper);
             if (hqProject != null) {
+                    if (hqProject.getSupervisor() != null) {
                 countersign.setSupervisorName(hqProject.getSupervisor().getUnitName());
+                    }
+                    if (hqProject.getSupervisorUser() != null) {
                 countersign.setSupervisorUserName(hqProject.getSupervisorUser().getUserName());
+                    }
+                    if (hqProject.getContractAmount() != null) {
+                        countersign.setContractAmount(hqProject.getContractAmount().doubleValue());
+                    }
+                }
             }
+            // 检查学校方是否已发送开工通知
+            String cacheKey = "project:countersign:principal:" + pjtNumber;
+            countersign.setSchoolNotified(redisCache.getCacheObject(cacheKey) != null);
         }
         return countersign;
     }
 
 
     @Override
+    @Transactional
     public int parallel(SignDTO signDTO) {
+        // 1. 查找或创建 HqCountersign 记录
         HqCountersign countersign = getOne(new LambdaQueryWrapper<HqCountersign>().eq(HqCountersign::getPjtNumber, signDTO.getPjtNumber()));
-        if (countersign != null && countersign.getProcessStatus() == 1L && signDTO.getCountersignUrl() != null) {
-            countersign.setProcessStatus(2L);
+        if (countersign == null) {
+            countersign = new HqCountersign();
+            countersign.setPjtNumber(signDTO.getPjtNumber());
+            countersign.setProcessStatus(0L); // 初始状态
         }
-        BeanUtils.copyBeanProp(countersign, signDTO);
-        return baseMapper.updateById(countersign);
+
+        // 2. 将 DTO 中的非空属性复制到实体中
+        String[] nullPropertyNames = getNullPropertyNames(signDTO);
+        BeanUtils.copyProperties(signDTO, countersign, nullPropertyNames);
+
+        // 3. 根据提交的字段更新流程状态和关联的项目信息
+        if (signDTO.getCountersignUrl() != null) {
+            countersign.setProcessStatus(1L); // 状态：完成会签单
+        }
+
+        if (signDTO.getContractUrl() != null) {
+            countersign.setProcessStatus(2L); // 状态：完成合同签订
+            if (signDTO.getContractAmount() != null) {
+                HqProjects project = getProjects(signDTO.getPjtNumber());
+                project.setContractAmount(signDTO.getContractAmount());
+                hqProjectsMapper.updateHqProjects(project);
+            }
+        }
+
+        if (signDTO.getSupervisorId() != null && signDTO.getSupervisorUserId() != null) {
+            // 第3步完成，只更新项目信息，不改变会签状态
+            HqProjects project = getProjects(signDTO.getPjtNumber());
+            project.setSupervisorId(signDTO.getSupervisorId());
+            project.setSupervisorUserId(signDTO.getSupervisorUserId());
+            hqProjectsMapper.updateHqProjects(project);
+        }
+
+        // 4. 保存或更新 HqCountersign 记录
+        return saveOrUpdate(countersign) ? 1 : 0;
     }
 
     @Override
@@ -105,6 +145,10 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         HqProjects projects = getProjects(startDTO.getPjtNumber());
 
         HqCountersign countersign = validateCountersign(startDTO.getPjtNumber());
+        // 在返回前，确保 contractAmount 有值
+        if (countersign.getContractAmount() == null && projects.getContractAmount() != null) {
+            countersign.setContractAmount(projects.getContractAmount().doubleValue());
+        }
 
         validateProjectPrincipal(projects, startDTO.getPjtNumber());
 
@@ -234,6 +278,18 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         if (cacheKey != null) {
             redisCache.setCacheObject(cacheKey, userId);
         }
+    }
+
+    private static String[] getNullPropertyNames(Object source) {
+        final org.springframework.beans.BeanWrapper src = new org.springframework.beans.BeanWrapperImpl(source);
+        java.beans.PropertyDescriptor[] pds = src.getPropertyDescriptors();
+        java.util.Set<String> emptyNames = new java.util.HashSet<>();
+        for (java.beans.PropertyDescriptor pd : pds) {
+            Object srcValue = src.getPropertyValue(pd.getName());
+            if (srcValue == null) emptyNames.add(pd.getName());
+        }
+        String[] result = new String[emptyNames.size()];
+        return emptyNames.toArray(result);
     }
 
 }

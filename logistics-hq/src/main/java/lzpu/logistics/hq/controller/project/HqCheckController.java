@@ -84,4 +84,11 @@ public class HqCheckController extends BaseController {
         return R.toAjax(hqCheckService.supervisorAuditing(dto));
     }
 
+    @ApiOperation(value = "完成整改", notes = "施工单位完成整改")
+    @PostMapping("/rectification/{pjtNumber}")
+    @PreAuthorize("@ss.hasAnyRoles('construction')")
+    public R completeRectification(@PathVariable("pjtNumber") String pjtNumber) {
+        return R.toAjax(hqCheckService.completeRectification(pjtNumber));
+    }
+
 }

@@ -67,4 +67,6 @@ public interface IHqCheckService extends IService<HqCheck> {
     HqCheck supervisorAuditing(SupervisorAuditingDTO dto);
 
     HqCheck acceptanceNotice(AcceptanceNoticeDTO dto);
+
+    HqCheck completeRectification(String pjtNumber);
 }

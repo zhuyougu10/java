@@ -5,6 +5,7 @@ import java.util.List;
 import lzpu.logistics.hq.domain.HqSettlementReview;
 import com.baomidou.mybatisplus.extension.service.IService;
 import lzpu.logistics.hq.domain.dto.AuditAndSettlementDTO;
+import lzpu.logistics.hq.domain.dto.InternalAuditDTO;
 import lzpu.logistics.hq.domain.dto.SubmitSettlementDTO;
 
 /**
@@ -65,4 +66,6 @@ public interface IHqSettlementReviewService extends IService<HqSettlementReview>
     HqSettlementReview selectHqSettlementReviewByPjtNumber(String pjtNumber);
 
     HqSettlementReview editStatus(String pjtNumber);
+
+    HqSettlementReview submitInternalAudit(InternalAuditDTO dto);
 }

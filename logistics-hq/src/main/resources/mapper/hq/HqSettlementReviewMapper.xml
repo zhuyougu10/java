@@ -25,6 +25,9 @@
 		<result property="visaOpinion" column="visa_opinion" />
 		<result property="receiptFile" column="receipt_file" />
 		<result property="receiptOpinion" column="receipt_opinion" />
+		<result property="internalAuditFile" column="internal_audit_file" />
+		<result property="finalAuditedAmount" column="final_audited_amount" />
+		<result property="reductionRate" column="reduction_rate" />
 	</resultMap>
 	
 <sql id="selectHqSettlementReviewVo">
@@ -48,7 +51,10 @@
         visa_file,
         visa_opinion,
         receipt_file,
-        receipt_opinion
+        receipt_opinion,
+        internal_audit_file,
+        final_audited_amount,
+        reduction_rate
     from hq_settlement_review
 </sql>
 
@@ -100,6 +106,9 @@
 			<if test="visaOpinion != null">visa_opinion,</if>
 			<if test="receiptFile != null">receipt_file,</if>
 			<if test="receiptOpinion != null">receipt_opinion,</if>
+			<if test="internalAuditFile != null">internal_audit_file,</if>
+			<if test="finalAuditedAmount != null">final_audited_amount,</if>
+			<if test="reductionRate != null">reduction_rate,</if>
 		</trim>
 		<trim prefix="values (" suffix=")" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
@@ -121,6 +130,9 @@
 			<if test="visaOpinion != null">#{visaOpinion},</if>
 			<if test="receiptFile != null">#{receiptFile},</if>
 			<if test="receiptOpinion != null">#{receiptOpinion},</if>
+			<if test="internalAuditFile != null">#{internalAuditFile},</if>
+			<if test="finalAuditedAmount != null">#{finalAuditedAmount},</if>
+			<if test="reductionRate != null">#{reductionRate},</if>
 		</trim>
 	</insert>
 	
@@ -147,6 +159,9 @@
 			<if test="visaOpinion != null">visa_opinion = #{visaOpinion},</if>
 			<if test="receiptFile != null">receipt_file = #{receiptFile},</if>
 			<if test="receiptOpinion != null">receipt_opinion = #{receiptOpinion},</if>
+			<if test="internalAuditFile != null">internal_audit_file = #{internalAuditFile},</if>
+			<if test="finalAuditedAmount != null">final_audited_amount = #{finalAuditedAmount},</if>
+			<if test="reductionRate != null">reduction_rate = #{reductionRate},</if>
 		
 		</trim>
 		where id = #{id}

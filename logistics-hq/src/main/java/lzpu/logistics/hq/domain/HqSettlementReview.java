@@ -11,6 +11,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 
 /**
  * 结算送审对象 hq_settlement_review
@@ -79,17 +81,17 @@ public class HqSettlementReview extends BaseEntity {
     private String completionOpinion;
 
     /**
-     * 送审状态 1.待审核 2.审核通过 3.已接受纸质材料 4.已提交内审
+     * 送审状态 1.待审核 2.审核通过 3.已提交内审 4.内审完成 5.已转交纸质材料
      */
-    @Excel(name = "送审状态 1.待审核 2.审核通过 3.已接受纸质材料 4.已提交内审")
-    @ApiModelProperty(value = "送审状态 1.待审核 2.审核通过 3.已接受纸质材料 4.已提交内审")
+    @Excel(name = "送审状态 1.待审核 2.审核通过 3.已提交内审 4.内审完成 5.已转交纸质材料")
+    @ApiModelProperty(value = "送审状态 1.待审核 2.审核通过 3.已提交内审 4.内审完成 5.已转交纸质材料")
     private Long submissionStatus;
 
     /**
-     * 经办方（0:“学校方”、1:“施工方”）
+     * 经办方（0:“学校方”、1:“施工方”、2:“内审方”）
      */
-    @Excel(name = "经办方", readConverterExp = "0=:“学校方”、1:“施工方”")
-    @ApiModelProperty(value = "经办方（0:“学校方”、1:“施工方”")
+    @Excel(name = "经办方", readConverterExp = "0=学校方,1=施工方,2=内审方")
+    @ApiModelProperty(value = "经办方（0:“学校方”、1:“施工方”、2:“内审方”）")
     private Long operatorOrg;
 
     /**
@@ -134,4 +136,15 @@ public class HqSettlementReview extends BaseEntity {
     @ApiModelProperty(value = "收方单整改意见")
     private String receiptOpinion;
 
+    @Excel(name = "审结结果附件")
+    @ApiModelProperty(value = "审结结果附件")
+    private String internalAuditFile;
+
+    @Excel(name = "审结金额")
+    @ApiModelProperty(value = "审结金额")
+    private BigDecimal finalAuditedAmount;
+
+    @Excel(name = "核减率")
+    @ApiModelProperty(value = "核减率(%)")
+    private BigDecimal reductionRate;
 }

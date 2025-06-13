@@ -18,7 +18,9 @@
 		<result property="supervisorId" column="supervisor_id"/>
 		<result property="supervisorUserId" column="supervisor_user_id"/>
 		<result property="budget" column="budget"/>
+		<result property="contractAmount" column="contract_amount"/>
 		<result property="actualCost" column="actual_cost"/>
+		<result property="remark" column="remark"/>
 		<result property="createdBy" column="created_by"/>
 		<result property="principalId" column="principal_id"/>
 		<result property="conManagerId" column="con_manager_id"/>
@@ -101,7 +103,9 @@
 		contractor_id,
 		supervisor_id,
 		budget,
+		contract_amount,
 		actual_cost,
+		remark,
 		created_by,
 		principal_id,
 		con_manager_id,
@@ -116,9 +120,9 @@
 		school_district,
 		pjt_description,
 		completion_status,
-		advance_payment,  <!-- Added -->
-		final_payment,    <!-- Added -->
-		warranty_fee      <!-- Added -->
+		advance_payment,
+		final_payment,
+		warranty_fee
 		from hq_projects hp
 	</sql>
 	
@@ -138,7 +142,9 @@
 		hp.supervisor_id,
 		hp.supervisor_user_id,
 		hp.budget,
+		hp.contract_amount,
 		hp.actual_cost,
+		hp.remark,
 		hp.created_by,
 		hp.principal_id,
 		hp.con_manager_id,
@@ -265,6 +271,13 @@
 			</if>
 			<if test="startDate != null">and hp.start_date = #{startDate}</if>
 			<if test="year != null">and year(hp.start_date) = #{year}</if>
+			<if test="createBy != null  and createBy != ''">and hp.created_by = #{createBy}</if>
+			<if test="updateTime != null ">and hp.update_time = #{updateTime}</if>
+			<if test="updateBy != null  and updateBy != ''">and hp.updated_by = #{updateBy}</if>
+			<if test="contractAmount != null ">and hp.contract_amount = #{contractAmount}</if>
+			<if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+				and hp.create_time between #{params.beginCreateTime} and #{params.endCreateTime}
+			</if>
 		</where>
 	</select>
 	
@@ -399,6 +412,7 @@
 			<if test="advancePayment != null">advance_payment = #{advancePayment},</if> <!-- 首款 -->
 			<if test="finalPayment != null">final_payment = #{finalPayment},</if>   <!-- 尾款 -->
 			<if test="warrantyFee != null">warranty_fee = #{warrantyFee},</if>      <!-- 质保金 -->
+			<if test="contractAmount != null">contract_amount = #{contractAmount},</if>
 		</trim>
 		where id = #{id}
 	</update>

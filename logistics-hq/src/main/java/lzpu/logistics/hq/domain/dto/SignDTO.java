@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -46,4 +47,13 @@ public class SignDTO {
     @Excel(name = "合同url")
     @ApiModelProperty(value = "合同url", example = "http://example.com/contract.pdf")
     private String contractUrl;
+
+    @ApiModelProperty(value = "合同金额")
+    private BigDecimal contractAmount;
+
+    @ApiModelProperty(value = "监理单位ID")
+    private Long supervisorId;
+
+    @ApiModelProperty(value = "监理员ID")
+    private Long supervisorUserId;
 }

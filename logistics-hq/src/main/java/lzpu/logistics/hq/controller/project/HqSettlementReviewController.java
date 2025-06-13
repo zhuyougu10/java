@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import lzpu.logistics.hq.domain.dto.AuditAndSettlementDTO;
 import lzpu.logistics.hq.domain.dto.SubmitSettlementDTO;
+import lzpu.logistics.hq.domain.dto.InternalAuditDTO;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -77,5 +78,12 @@ public class HqSettlementReviewController extends BaseController {
         return R.toAjax(hqSettlementReviewService.editStatus(pjtNumber));
     }
 
+    @ApiOperation(value = "内审提交审结结果", notes = "内审处提交审结结果，包括附件、审结金额和核减率")
+    @Log(title = "结算送审", businessType = BusinessType.UPDATE)
+    @PostMapping("/internal-audit")
+    @PreAuthorize("@ss.hasAnyRoles('internal_audit')")
+    public R submitInternalAudit(@RequestBody InternalAuditDTO dto) {
+        return R.toAjax(hqSettlementReviewService.submitInternalAudit(dto));
+    }
 
 }
