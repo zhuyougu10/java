@@ -562,10 +562,16 @@ public class TodoAspect {
     }
 
     private void updateCount(Long userId) {
+        if (userId == null) {
+            return;
+        }
         MsgUtil.sendPrivateTodoCount(userId.toString());
     }
 
     public void pushToDoReminders(Long userId, String title, String content) {
+        if (userId == null) {
+            return;
+        }
         Long count = hqTodoService.lambdaQuery()
                 .eq(HqTodo::getUserId, userId)
                 .eq(HqTodo::getStatus, 0)

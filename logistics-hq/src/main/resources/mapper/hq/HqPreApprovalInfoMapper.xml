@@ -17,12 +17,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqPreApprovalInfoVo">
         select pre_appr_id, pjt_number, status, pre_appr_attach, start_time, end_time, pjt_price, approval_user_id from hq_pre_approval_info
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqPreApprovalInfoList" parameterType="HqPreApprovalInfo" resultMap="HqPreApprovalInfoResult">
         <include refid="selectHqPreApprovalInfoVo"/>
         <where>
+            del_flag = '0'
             <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="preApprAttach != null  and preApprAttach != ''"> and pre_appr_attach = #{preApprAttach}</if>
@@ -35,7 +35,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <select id="selectHqPreApprovalInfoByPreApprId" parameterType="Long" resultMap="HqPreApprovalInfoResult">
         <include refid="selectHqPreApprovalInfoVo"/>
-        where pre_appr_id = #{preApprId}
+        where del_flag = '0' and pre_appr_id = #{preApprId}
     </select>
 
     <insert id="insertHqPreApprovalInfo" parameterType="HqPreApprovalInfo" useGeneratedKeys="true" keyProperty="preApprId">
@@ -89,6 +89,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 	<select id="selectOneByPjtNumber" resultMap="HqPreApprovalInfoResult">
 		<include refid="selectHqPreApprovalInfoVo"/>
-		where pjt_number = #{pjtNumber,jdbcType=VARCHAR}
+		where del_flag = '0' and pjt_number = #{pjtNumber,jdbcType=VARCHAR}
 	</select>
 </mapper>

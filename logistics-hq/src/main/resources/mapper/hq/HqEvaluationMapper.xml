@@ -18,12 +18,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqEvaluationVo">
         select id, pjt_number, average_score, evaluation_file_path, create_by, create_time, update_by, update_time, remark from hq_evaluation
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqEvaluationList" parameterType="HqEvaluation" resultMap="HqEvaluationResult">
         <include refid="selectHqEvaluationVo"/>
-        <where>  
+        <where>
+            del_flag = '0'
             <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
             <if test="averageScore != null "> and average_score = #{averageScore}</if>
             <if test="evaluationFilePath != null  and evaluationFilePath != ''"> and evaluation_file_path = #{evaluationFilePath}</if>
@@ -32,7 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <select id="selectHqEvaluationById" parameterType="Long" resultMap="HqEvaluationResult">
         <include refid="selectHqEvaluationVo"/>
-        where id = #{id}
+        where del_flag = '0' and id = #{id}
     </select>
 
     <insert id="insertHqEvaluation" parameterType="HqEvaluation" useGeneratedKeys="true" keyProperty="id">

@@ -18,12 +18,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectHqCountersignVo">
         select id, process_status, start_time, finish_time, countersign_url, contract_url, operator_org, approval_user_id, pjt_number from hq_countersign
-        where del_flag = '0'
     </sql>
 
     <select id="selectHqCountersignList" parameterType="HqCountersign" resultMap="HqCountersignResult">
         <include refid="selectHqCountersignVo"/>
-        <where>  
+        <where>
+            del_flag = '0'
             <if test="processStatus != null "> and process_status = #{processStatus}</if>
             <if test="startTime != null "> and start_time = #{startTime}</if>
             <if test="finishTime != null "> and finish_time = #{finishTime}</if>
@@ -37,7 +37,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <select id="selectHqCountersignById" parameterType="Long" resultMap="HqCountersignResult">
         <include refid="selectHqCountersignVo"/>
-        where id = #{id}
+        where del_flag = '0' and id = #{id}
     </select>
 
     <insert id="insertHqCountersign" parameterType="HqCountersign" useGeneratedKeys="true" keyProperty="id">
