@@ -185,13 +185,24 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
      * @param project 项目信息
      */
     private void validateSubmission(ApplyForDTO dto, HqProjects project) {
-//        HqReq lastRequest = getLastRequest(dto.getPjtNumber());
-//        if (lastRequest != null) {
-//            validateApprovalStatus(lastRequest);
-//            validatePayStatus(lastRequest);
-            validateUnpaidAmount(project);
-//        }
-        validateAmount(dto.getAmount(), project.getUnpaid());
+        // 校验项目是否已结清
+        validateUnpaidAmount(project);
+
+        // 计算当前所有未完成请款的总额
+        List<HqReq> pendingRequests = this.lambdaQuery()
+                .eq(HqReq::getPjtNumber, dto.getPjtNumber())
+                .ne(HqReq::getPayStatus, 4L) // 状态4为"已支付"
+                .list();
+
+        BigDecimal pendingAmount = pendingRequests.stream()
+                .map(HqReq::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 计算项目当前实际可请款金额
+        BigDecimal availableToClaim = project.getUnpaid().subtract(pendingAmount);
+
+        // 验证本次请款金额是否在可用范围内
+        validateAmount(dto.getAmount(), availableToClaim);
     }
 
     /**
@@ -367,13 +378,14 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
      * @param existingPayment 已有付款信息
      */
     private void finalizePayment(HqFinPay hqFinPay, HqReq request, HqProjects project, HqFinPay existingPayment) {
-        if (existingPayment != null) {
-            BeanUtils.copyProperties(hqFinPay, existingPayment);
-            finPayMapper.updateById(existingPayment);
+        if (existingPayment == null) {
+            finPayMapper.insert(hqFinPay);
         } else {
-            request.setPayStatus(4L);
-            saveDependenciesAfterPayment(request, project, hqFinPay);
+            hqFinPay.setId(existingPayment.getId());
+            finPayMapper.updateById(hqFinPay);
         }
+        request.setPayStatus(4L);
+        updateById(request);
     }
 
     /**
@@ -390,16 +402,17 @@ public class HqReqServiceImpl extends ServiceImpl<HqReqMapper, HqReq> implements
     }
 
     /**
-     * 验证请款金额是否合法
+     * 验证金额
      *
-     * @param amount 请款金额
-     * @param unpaid 未付款金额
+     * @param amount 金额
+     * @param unpaid 未付金额
      */
     private void validateAmount(BigDecimal amount, BigDecimal unpaid) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("请款金额必须大于0");
-        } else if (amount.compareTo(unpaid) > 0) {
-            throw new RuntimeException("请款金额不能大于未付款金额");
+            throw new RuntimeException("金额不能为0或负数");
+        }
+        if (amount.compareTo(unpaid) > 0) {
+            throw new RuntimeException("超出项目可请款金额(总未付 - 其他待支付总额)，请重新输入");
         }
     }
 
