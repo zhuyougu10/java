@@ -125,10 +125,10 @@ public class HqCountersign extends BaseEntity implements Serializable {
     }
 
     public Double getContractAmount() {
-        return contractAmount.doubleValue();
+        return contractAmount != null ? contractAmount.doubleValue() : null;
     }
 
     public void setContractAmount(Double contractAmount) {
-        this.contractAmount = BigDecimal.valueOf(contractAmount);
+        this.contractAmount = contractAmount != null ? BigDecimal.valueOf(contractAmount) : null;
     }
 }

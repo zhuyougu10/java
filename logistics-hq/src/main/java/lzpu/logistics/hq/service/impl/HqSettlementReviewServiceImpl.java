@@ -118,8 +118,8 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         BeanUtils.copyProperties(dto, settlementReview);
         // 如果没有不合格项，即审核通过
         if (dto.getUnqualifiedList().isEmpty() || dto.getUnqualifiedList().contains("0")) {
-            settlementReview.setSubmissionStatus(2L);
-            settlementReview.setOperatorOrg(0L);
+        settlementReview.setSubmissionStatus(2L);
+        settlementReview.setOperatorOrg(0L);
 
             // 发送通知给施工方经理
             Long constructionManagerId = project.getConManagerId();
