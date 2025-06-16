@@ -2,12 +2,15 @@ package lzpu.logistics.hq.service.impl;
 
 import java.util.Date;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Objects;
 
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.ApprovalDTO;
 import lzpu.logistics.hq.domain.vo.ProjectSignVO;
+import lzpu.logistics.hq.domain.vo.PostVO;
 import lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +18,13 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqPrepBudgetProcessMapper;
 import lzpu.logistics.hq.domain.HqPrepBudgetProcess;
 import lzpu.logistics.hq.service.IHqPrepBudgetProcessService;
+import lzpu.logistics.hq.service.IHqUserService;
 import org.springframework.transaction.annotation.Transactional;
+import lzpu.logistics.hq.event.HqPrepBudgetProcessApprovedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lzpu.logistics.hq.service.IHqProjectsService;
+import lzpu.logistics.common.core.redis.RedisCache;
 
 /**
  * 编制预算审批过程Service业务层处理
@@ -24,14 +33,23 @@ import org.springframework.transaction.annotation.Transactional;
  * @date 2024-11-23
  */
 @Service
-public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessService {
+public class HqPrepBudgetProcessServiceImpl extends ServiceImpl<HqPrepBudgetProcessMapper, HqPrepBudgetProcess> implements IHqPrepBudgetProcessService {
     @Autowired
     private HqPrepBudgetProcessMapper hqPrepBudgetProcessMapper;
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
     @Autowired
     private HqPreApprovalInfoMapper hqPreApprovalInfoMapper;
+    @Autowired
+    private IHqUserService hqUserService;
+    @Autowired
+    private RedisCache redisCache;
 
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+
+    @Autowired
+    private IHqProjectsService projectsService;
 
     @Override
     public HqPrepBudgetProcess selectById(Long id) {
@@ -84,8 +102,81 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
     public HqPrepBudgetProcess approval(ApprovalDTO approvalDTO) {
         // 查询当前流程记录
         HqPrepBudgetProcess currentProcess = getCurrentProcess(approvalDTO.getProcId());
-
         HqProjects project = getProjectByNumber(currentProcess.getPjtNumber());
+
+        // =================================================================================
+        // 多人会签逻辑 (原Controller层逻辑)
+        // =================================================================================
+        if (currentProcess.getProcName() == 2 && project.getPjtType() == 1) {
+            // 权限校验
+            if (!SecurityUtils.hasRole("school")) {
+                throw new RuntimeException("你无权审批");
+            }
+            if (Objects.equals(project.getPrincipalId(), SecurityUtils.getUserId())) {
+                throw new RuntimeException("项目负责人不能审批");
+            }
+            // 重复性检查
+            List<Long> okIdUsers = redisCache.getCacheList("agree:ok:" + approvalDTO.getProcId().toString());
+            if (okIdUsers != null && okIdUsers.contains(SecurityUtils.getUserId())) {
+                throw new RuntimeException("您已同意，不能审批");
+            }
+            List<Long> noIdUsers = redisCache.getCacheList("agree:no:" + approvalDTO.getProcId().toString());
+            if (noIdUsers != null && noIdUsers.contains(SecurityUtils.getUserId())) {
+                throw new RuntimeException("您已否决，不能审批");
+            }
+
+            // 记录审批
+            if (approvalDTO.getIsAgree() == 1) { // 同意
+                HqPrepBudgetProcess budgetProcess = new HqPrepBudgetProcess();
+                budgetProcess.setProcId(currentProcess.getProcId());
+                String approvalDep = currentProcess.getApprovalDep();
+                String dep = approvalDep != null ? approvalDep + "," + SecurityUtils.getLoginUser().getUser().getNickName() : SecurityUtils.getLoginUser().getUser().getNickName();
+                budgetProcess.setApprovalDep(dep);
+                hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(budgetProcess);
+
+                // 追加到同意列表 (修复原Controller覆盖问题)
+                List<Long> currentOkIds = redisCache.getCacheList("agree:ok:" + approvalDTO.getProcId().toString());
+                if (currentOkIds == null) {
+                    currentOkIds = new ArrayList<>();
+                }
+                currentOkIds.add(SecurityUtils.getUserId());
+                redisCache.setCacheList("agree:ok:" + approvalDTO.getProcId().toString(), currentOkIds);
+            } else { // 否决
+                // 追加到否决列表
+                List<Long> currentNoIds = redisCache.getCacheList("agree:no:" + approvalDTO.getProcId().toString());
+                if (currentNoIds == null) {
+                    currentNoIds = new ArrayList<>();
+                }
+                currentNoIds.add(SecurityUtils.getUserId());
+                redisCache.setCacheList("agree:no:" + approvalDTO.getProcId().toString(), currentNoIds);
+            }
+
+            // 检查会签是否完成
+            okIdUsers = redisCache.getCacheList("agree:ok:" + approvalDTO.getProcId().toString());
+             if (okIdUsers == null) okIdUsers = new ArrayList<>();
+
+            List<PostVO> posts = new ArrayList<>();
+            if (!okIdUsers.isEmpty()) {
+                posts = hqUserService.getPostsByUserIds(okIdUsers);
+            }
+            int totalCount = posts.size();
+            int smallIdCount = (int) posts.stream()
+                    .filter(post -> post.getPostId() != null && post.getPostId() < 4L)
+                    .count();
+            
+            // 如果条件未满足，则仅记录投票，不推进流程
+            if (totalCount < 3 || smallIdCount == 0) {
+                return currentProcess;
+            }
+            
+            // 条件满足，清理缓存，继续向下执行以推进流程
+            redisCache.deleteObject("agree:ok:" + approvalDTO.getProcId().toString());
+            redisCache.deleteObject("agree:no:" + approvalDTO.getProcId().toString());
+        }
+        // =================================================================================
+        // 核心流程推进逻辑 (原Service层逻辑)
+        // =================================================================================
+
         if (currentProcess.getProcName() != 1 && project.getPjtType() != 1) {
             if (!SecurityUtils.getUserId().equals(currentProcess.getApprovalUserId())) {
                 throw new RuntimeException("当前步骤您无权操作");
@@ -110,6 +201,10 @@ public class HqPrepBudgetProcessServiceImpl implements IHqPrepBudgetProcessServi
 
         // 更新当前流程记录
         hqPrepBudgetProcessMapper.updateHqPrepBudgetProcess(currentProcess);
+
+        // 发布领域事件
+        eventPublisher.publishEvent(new HqPrepBudgetProcessApprovedEvent(this, project, currentProcess, nextProcess));
+
         return nextProcess;
     }
 

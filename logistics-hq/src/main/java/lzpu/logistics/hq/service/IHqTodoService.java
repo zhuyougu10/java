@@ -60,5 +60,10 @@ public interface IHqTodoService extends IService<HqTodo> {
      */
     public int deleteHqTodoById(Long id);
 
-    HashMap<String, Integer> todoCount();
+    /**
+     * 获取用户待办数量
+     * @param userId 用户ID
+     * @return 结果
+     */
+    HashMap<String, Integer> todoCount(Long userId);
 }

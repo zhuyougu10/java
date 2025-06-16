@@ -136,41 +136,10 @@ public class HqProjectsController extends BaseController {
         hqProjectsService.downloadZip(pjtNumber, response);
     }
 
-    @ApiOperation(value = "设置打包最大金额和单项目最大金额")
-    @PutMapping("/setMaxAmount")
-    public R setMaxAmount(@ApiParam(value = "最大金额") @RequestParam BigDecimal maxAmount,
-                          @ApiParam(value = "单项目最大金额") @RequestParam BigDecimal singleMaxAmount) {
-        return R.toAjax(hqProjectsService.setMaxAmount(maxAmount, singleMaxAmount));
-    }
-
-    @ApiOperation(value = "查询打包最大金额和单项目最大金额")
-    @GetMapping("/getMaxAmount")
-    public R getMaxAmount() {
-        return R.ok(hqProjectsService.getMaxAmount());
-    }
-
-    @ApiOperation(value = "打包项目")
-    @PostMapping("/pack")
-    @PreAuthorize("@ss.hasAnyRoles('school')")
-    public R pack(@Valid @RequestBody PackDTO packDto) {
-        return R.toAjax(hqProjectsService.pack(packDto));
-    }
-
-    @ApiOperation(value = "根据项目id查询打包的子项目列表")
-    @GetMapping("/getPackList")
-    public TableDataInfo<HqProjects> getPackList(@ApiParam(value = "项目id", required = true) @RequestParam Long pjtId) {
-        return getDataTable(hqProjectsService.selectHqProjectsList(new HqProjects() {
-            {
-                setFatherPjtId(pjtId);
-            }
-        }));
-    }
-
     @ApiOperation("已完工数量和未完工数量")
     @GetMapping("/getFinishedCount")
     public R<Map<String, Long>> getFinishedCount(@RequestParam(required = false) Integer startTime, @RequestParam(required = false) Integer endTime) {
         return R.ok(hqProjectsService.getFinishedCount(startTime, endTime));
     }
-
 
 }

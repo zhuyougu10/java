@@ -4,7 +4,6 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import lzpu.logistics.common.utils.bean.BeanUtils;
-import lzpu.logistics.hq.aspect.TodoAspect;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
 import lzpu.logistics.hq.domain.vo.ShigoongApprListVO;
@@ -43,9 +42,6 @@ import lzpu.logistics.common.core.page.TableDataInfo;
 public class HqShigoongApprController extends BaseController {
     @Autowired
     private IHqShigoongApprService hqShigoongApprService;
-    @Autowired
-    private TodoAspect todoAspect;
-
 
     /**
      * 查询施工审批流程信息列表
@@ -80,14 +76,26 @@ public class HqShigoongApprController extends BaseController {
     @PreAuthorize("@ss.hasAnyRoles('construction')")
     @Log(title = "施工审批流程信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public R edit(@RequestBody HqShigoongAppr shigoongAppr) {
-        HqProjects project = todoAspect.getProjectByNumber(shigoongAppr.getPjtNumber());
-        if (project != null) {
-            todoAspect.completeTodo(getUserId(), project.getId(), "42");
-            todoAspect.pushToDoReminders(project.getPrincipalId(), project.getName(), "整改反馈：" + shigoongAppr.getFeedback());
-            todoAspect.pushToDoReminders(project.getSupervisorUserId(), project.getName(), "整改反馈：" + shigoongAppr.getFeedback());
+    public R edit(@RequestBody HqShigoongAppr apprFromRequest) {
+        // 1. 根据ID从数据库获取完整的实体
+        HqShigoongAppr fullAppr = hqShigoongApprService.getById(apprFromRequest.getId());
+        if (fullAppr == null) {
+            return R.fail("操作失败，工作记录不存在");
         }
-        return R.toAjax(hqShigoongApprService.updateById(shigoongAppr));
+
+        // 2. 更新反馈内容
+        fullAppr.setFeedback(apprFromRequest.getFeedback());
+
+        // 3. 使用完整的实体信息来完成待办
+        // HqProjects project = todoAspect.getProjectByNumber(fullAppr.getPjtNumber());
+        // if (project != null) {
+        //     todoAspect.completeTodo(getUserId(), project.getId(), "42" + fullAppr.getId());
+        //     todoAspect.pushToDoReminders(project.getPrincipalId(), project.getName(), "整改反馈：" + fullAppr.getFeedback());
+        //     todoAspect.pushToDoReminders(project.getSupervisorUserId(), project.getName(), "整改反馈：" + fullAppr.getFeedback());
+        // }
+
+        // 4. 更新数据库
+        return R.toAjax(hqShigoongApprService.updateById(fullAppr));
     }
 
 

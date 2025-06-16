@@ -19,6 +19,11 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqSettlementReviewMapper;
 import lzpu.logistics.hq.domain.HqSettlementReview;
 import lzpu.logistics.hq.service.IHqSettlementReviewService;
+import lzpu.logistics.hq.event.InternalAuditSubmittedEvent;
+import lzpu.logistics.hq.event.SettlementReviewAuditedEvent;
+import lzpu.logistics.hq.event.SettlementReviewSubmittedEvent;
+import lzpu.logistics.hq.event.SettlementSubmissionStatusChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * 结算送审Service业务层处理
@@ -36,6 +41,8 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
     private WeChatUtil weChatUtil;
     @Autowired
     private MsgUtil msgUtil;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     /**
      * 查询结算送审
@@ -84,6 +91,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
             if (i == 0) {
                 throw new RuntimeException("更新失败");
             }
+            eventPublisher.publishEvent(new SettlementReviewSubmittedEvent(this, settlementReview));
             return settlementReview;
         }
         settlementReview = new HqSettlementReview();
@@ -93,6 +101,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         if (insert == 0) {
             throw new RuntimeException("新增失败");
         }
+        eventPublisher.publishEvent(new SettlementReviewSubmittedEvent(this, settlementReview));
         return settlementReview;
     }
 
@@ -143,6 +152,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         if (i == 0) {
             throw new RuntimeException("更新失败");
         }
+        eventPublisher.publishEvent(new SettlementReviewAuditedEvent(this, settlementReview));
         return settlementReview;
     }
 
@@ -170,6 +180,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
             if (!update) {
                 throw new RuntimeException("更新失败");
             }
+            eventPublisher.publishEvent(new SettlementSubmissionStatusChangedEvent(this, settlementReview));
             return settlementReview;
         }
 
@@ -192,6 +203,7 @@ public class HqSettlementReviewServiceImpl extends ServiceImpl<HqSettlementRevie
         if (!update) {
             throw new RuntimeException("提交内审结果失败");
         }
+        eventPublisher.publishEvent(new InternalAuditSubmittedEvent(this, settlementReview));
         return settlementReview;
     }
 

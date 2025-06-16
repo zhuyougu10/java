@@ -70,11 +70,5 @@ public interface IHqProjectsService {
 
     void downloadZip(String pjtNumber, HttpServletResponse response);
 
-    int setMaxAmount(BigDecimal maxAmount, BigDecimal singleMaxAmount);
-
-    Object getMaxAmount();
-
-    int pack(PackDTO packDto);
-
     Map<String, Long> getFinishedCount(Integer startTime, Integer endTime);
 }

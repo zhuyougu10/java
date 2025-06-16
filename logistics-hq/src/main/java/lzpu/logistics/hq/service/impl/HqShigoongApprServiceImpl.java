@@ -12,12 +12,16 @@ import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.HqTodo;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
 import lzpu.logistics.hq.mapper.HqProjectsMapper;
-import lzpu.logistics.hq.service.IHqTodoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqShigoongApprMapper;
 import lzpu.logistics.hq.domain.HqShigoongAppr;
 import lzpu.logistics.hq.service.IHqShigoongApprService;
+import lzpu.logistics.hq.event.RectificationSubmittedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import lzpu.logistics.hq.event.ProjectFinishedEvent;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lzpu.logistics.hq.service.IHqProjectsService;
 
 /**
  * 施工审批流程信息Service业务层处理
@@ -33,7 +37,9 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
     @Autowired
-    private IHqTodoService hqTodoService;
+    private ApplicationEventPublisher eventPublisher;
+    @Autowired
+    private IHqProjectsService iHqProjectsService;
 
     /**
      * 查询施工审批流程信息
@@ -68,26 +74,31 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
         validatePermissions();
         validateProject(dto.getPjtNumber());
 
-        HqShigoongAppr hqShigoongAppr = getExistingShigoongAppr(dto.getPjtNumber());
+        HqShigoongAppr lastAppr = getExistingShigoongAppr(dto.getPjtNumber());
 
-        if (hqShigoongAppr != null) {
-            hqShigoongAppr.setCheckRound(hqShigoongAppr.getCheckRound() + 1);
+        HqShigoongAppr newAppr = new HqShigoongAppr();
+        BeanUtils.copyProperties(dto, newAppr);
+
+        if (lastAppr != null) {
+            newAppr.setCheckRound(lastAppr.getCheckRound() + 1);
         } else {
-            hqShigoongAppr = createNewShigoongAppr();
+            newAppr.setCheckRound(1L);
         }
 
-        hqShigoongAppr.setId(null);
-        BeanUtils.copyProperties(dto, hqShigoongAppr);
         if (dto.getContent() == null) {
-            hqShigoongAppr.setContent("常规检查");
+            newAppr.setContent("常规检查");
         }
-        hqShigoongAppr.setRemark(dto.getRemark());
-        hqShigoongAppr.setOperatorOrg(getOperatorOrg());
-        int i = baseMapper.insert(hqShigoongAppr);
+        newAppr.setFeedback(null);
+        newAppr.setOperatorOrg(getOperatorOrg());
+        int i = baseMapper.insert(newAppr);
         if (i == 0) {
             throw new RuntimeException("新增失败");
         }
-        return hqShigoongAppr;
+
+        // 发布领域事件
+        eventPublisher.publishEvent(new RectificationSubmittedEvent(this, newAppr));
+
+        return newAppr;
     }
 
     private void validatePermissions() {
@@ -111,12 +122,6 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
         LambdaQueryChainWrapper<HqShigoongAppr> wrapper = lambdaQuery().eq(HqShigoongAppr::getPjtNumber, pjtNumber);
         wrapper.eq(HqShigoongAppr::getOperatorOrg, getOperatorOrg());
         return wrapper.list().stream().reduce((first, second) -> second).orElse(null);
-    }
-
-    private HqShigoongAppr createNewShigoongAppr() {
-        HqShigoongAppr newShigoongAppr = new HqShigoongAppr();
-        newShigoongAppr.setCheckRound(1L);
-        return newShigoongAppr;
     }
 
     private Long getOperatorOrg() {
@@ -159,23 +164,14 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
 
     @Override
     public HqProjects toBeFinished(String pjtNumber) {
-        HqProjects projects = validateProject(pjtNumber);
-        List<HqTodo> list = hqTodoService
-                .lambdaQuery()
-                .eq(HqTodo::getProjId, projects.getId())
-                .eq(HqTodo::getStatus, 0)
-                .eq(HqTodo::getProcessName,42)
-                .list();
-        if (!list.isEmpty()) {
-            throw new RuntimeException("存在未完成的任务");
-        }
+        HqProjects project = hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>()
+                .eq(HqProjects::getPjtNumber, pjtNumber));
+        project.setStatus(5L);
+        hqProjectsMapper.updateById(project);
 
-        projects.setStatus(5L);
-        projects.setActualEndDate(new Date());
-        int hqProjects = hqProjectsMapper.updateHqProjects(projects);
-        if (hqProjects == 0) {
-            throw new RuntimeException("更新失败");
-        }
-        return projects;
+        // 发布领域事件
+        eventPublisher.publishEvent(new ProjectFinishedEvent(this, project));
+
+        return project;
     }
 }

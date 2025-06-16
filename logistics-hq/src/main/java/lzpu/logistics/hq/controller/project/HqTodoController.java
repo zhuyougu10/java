@@ -64,11 +64,14 @@ public class HqTodoController extends BaseController {
     public R finish(@PathVariable("id") Long id) {
         return R.toAjax(hqTodoService.lambdaUpdate().eq(HqTodo::getId, id).set(HqTodo::getStatus, 1));
     }
-    @ApiOperation("获取待办任务数量")
-    @GetMapping("/count")
-    public R<HashMap<String, Integer>> count() {
-        return R.ok(hqTodoService.todoCount());
+
+    @PutMapping("/{id}")
+    public R edit(@PathVariable Long id) {
+        return R.toAjax(hqTodoService.lambdaUpdate().eq(HqTodo::getId, id).set(HqTodo::getStatus, 1));
     }
 
-
+    @GetMapping("/count")
+    public R<HashMap<String, Integer>> count() {
+        return R.ok(hqTodoService.todoCount(getUserId()));
+    }
 }

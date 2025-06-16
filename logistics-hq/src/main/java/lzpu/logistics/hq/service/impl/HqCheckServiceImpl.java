@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqCheckMapper;
 import lzpu.logistics.hq.domain.HqCheck;
+import lzpu.logistics.hq.event.*;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * 验收Service业务层处理
@@ -33,6 +35,8 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
     private HqPrepBudgetProcessMapper budgetProcessMapper;
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     /**
      * 查询验收
@@ -98,6 +102,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
             if (!update) {
                 throw new RuntimeException("更新验收信息失败");
             }
+            eventPublisher.publishEvent(new CheckSubmittedEvent(this, check));
             return check;
         }
         check = new HqCheck();
@@ -108,6 +113,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (!save) {
             throw new RuntimeException("保存验收信息失败");
         }
+        eventPublisher.publishEvent(new CheckSubmittedEvent(this, check));
         return check;
     }
 
@@ -142,6 +148,10 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         boolean update = updateById(check);
         if (!update) {
             throw new RuntimeException("更新验收信息失败");
+        }
+        // 当材料审核不通过时，才发布事件
+        if (check.getStatus() == 1L) {
+            eventPublisher.publishEvent(new CheckMaterialAuditedEvent(this, check));
         }
         return check;
     }
@@ -180,6 +190,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (!update) {
             throw new RuntimeException("更新验收信息失败");
         }
+        eventPublisher.publishEvent(new AcceptanceNoticeSentEvent(this, hqCheck));
         return hqCheck;
     }
 
@@ -203,6 +214,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (!update) {
             throw new RuntimeException("更新验收信息失败");
         }
+        eventPublisher.publishEvent(new SupervisorAuditedEvent(this, check));
         return check;
     }
 
@@ -226,6 +238,7 @@ public class HqCheckServiceImpl extends ServiceImpl<HqCheckMapper, HqCheck> impl
         if (!update) {
             throw new RuntimeException("更新验收信息失败");
         }
+        eventPublisher.publishEvent(new RectificationCompletedEvent(this, check));
         return check;
     }
 

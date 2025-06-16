@@ -3,9 +3,10 @@ package lzpu.logistics.hq.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
-import lzpu.logistics.common.core.redis.RedisCache;
+import lombok.var;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqProjects;
@@ -18,6 +19,10 @@ import lzpu.logistics.hq.mapper.HqCountersignMapper;
 import lzpu.logistics.hq.domain.HqCountersign;
 import lzpu.logistics.hq.service.IHqCountersignService;
 import org.springframework.transaction.annotation.Transactional;
+import lzpu.logistics.hq.event.ContractStartedEvent;
+import lzpu.logistics.hq.service.IHqProjectsService;
+import org.springframework.context.ApplicationEventPublisher;
+
 
 /**
  * 合同会签信息Service业务层处理
@@ -32,7 +37,10 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     @Autowired
     private HqProjectsMapper hqProjectsMapper;
     @Autowired
-    private RedisCache redisCache;
+    private ApplicationEventPublisher eventPublisher;
+    @Autowired
+    private IHqProjectsService projectsService;
+
 
 
     /**
@@ -91,8 +99,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
                 }
             }
             // 检查学校方是否已发送开工通知
-            String cacheKey = "project:countersign:principal:" + pjtNumber;
-            countersign.setSchoolNotified(redisCache.getCacheObject(cacheKey) != null);
+            countersign.setPrincipalNotified(countersign.getPrincipalSignedAt() != null);
         }
         return countersign;
     }
@@ -143,46 +150,55 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     @Transactional
     public HqCountersign start(StartDTO startDTO) {
         HqProjects projects = getProjects(startDTO.getPjtNumber());
-
         HqCountersign countersign = validateCountersign(startDTO.getPjtNumber());
+
         // 在返回前，确保 contractAmount 有值
         if (countersign.getContractAmount() == null && projects.getContractAmount() != null) {
             countersign.setContractAmount(projects.getContractAmount().doubleValue());
         }
 
-        validateProjectPrincipal(projects, startDTO.getPjtNumber());
-
         updateSupervisorInfoIfNeeded(projects, startDTO);
 
         Long userId = SecurityUtils.getUserId();
-        String cacheKey = resolveCacheKey(userId, startDTO.getPjtNumber(), projects);
 
-        if (isProjectPrincipal(projects)) {
-            if (isPackageProject(projects)) {
-                projects.setStatus(5L);
-                if (updateProjectStatus(projects) > 0) {
-                    int i = updateCountersign(countersign);
-                    if (i == 0) {
-                        throw new RuntimeException("操作失败");
-                    }
-                    return countersign;
-                }
-            }
-            countersign.setOperatorOrg(1L);
+        if (isProjectPrincipal(projects, userId)) {
+            // 如果是校方负责人
+            countersign.setPrincipalSignedAt(LocalDateTime.now());
+            countersign.setOperatorOrg(1L); // 标记为校方操作
+            // 对于打包项目，校方确认即开工
+            /*if (isPackageProject(projects)) {
+                projects.setStatus(5L); // 直接进入施工阶段
+                updateProjectStatus(projects);
+                updateCountersign(countersign);
+                return countersign;
+            }*/
+        } else if (isConstructionManager(projects, userId)) {
+            // 如果是施工方负责人，需要校验校方是否已确认
+            validateConManagerCanProceed(countersign);
+            countersign.setConManagerSignedAt(LocalDateTime.now());
+        } else {
+            throw new RuntimeException("当前用户无权执行此操作");
         }
 
-        cacheUserRole(cacheKey, userId);
-
-        if (isCountersignComplete(startDTO.getPjtNumber())) {
-            countersign.setProcessStatus(3L);
-            projects.setStatus(4L);
+        // 检查双方是否都已确认
+        if (isCountersignComplete(countersign)) {
+            countersign.setProcessStatus(3L); // 流程状态: 施工
+            projects.setStatus(4L); // 项目状态: 施工
             hqProjectsMapper.updateHqProjects(projects);
         }
 
-        int i = updateCountersign(countersign);
-        if (i == 0) {
-            throw new RuntimeException("操作失败");
+        if (!updateById(countersign)) {
+            throw new RuntimeException("更新会签状态失败");
         }
+
+        // 发布领域事件，通知待办等
+        HqProjects project = hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>()
+                .eq(HqProjects::getPjtNumber, startDTO.getPjtNumber()).last("limit 1"));
+
+        if (project != null) {
+            eventPublisher.publishEvent(new ContractStartedEvent(this, countersign, project));
+        }
+
         return countersign;
     }
 
@@ -194,18 +210,8 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         return hqProjects.stream().findFirst().orElseThrow(() -> new RuntimeException("项目不存在或不处于此流程"));
     }
 
-    private String resolveCacheKey(Long userId, String projectNumber, HqProjects projects) {
-        if (userId.equals(projects.getPrincipalId())) {
-            return "project:countersign:principal:" + projectNumber;
-        } else if (userId.equals(projects.getConManagerId())) {
-            return "project:countersign:conManager:" + projectNumber;
-        }
-        return null;
-    }
-
-    private boolean isCountersignComplete(String projectNumber) {
-        return redisCache.getCacheObject("project:countersign:principal:" + projectNumber) != null
-                && redisCache.getCacheObject("project:countersign:conManager:" + projectNumber) != null;
+    private boolean isCountersignComplete(HqCountersign countersign) {
+        return countersign.getPrincipalSignedAt() != null && countersign.getConManagerSignedAt() != null;
     }
 
     /**
@@ -223,65 +229,46 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     }
 
     /**
-     * 验证当前用户是否为项目主体。
+     * 验证施工方是否可以进行开工操作（必须在校方操作之后）
      */
-    private void validateProjectPrincipal(HqProjects projects, String pjtNumber) {
-        if (!projects.getPrincipalId().equals(SecurityUtils.getUserId())
-                && redisCache.getCacheObject("project:countersign:principal:" + pjtNumber) == null) {
+    private void validateConManagerCanProceed(HqCountersign countersign) {
+        if (countersign.getPrincipalSignedAt() == null) {
             throw new RuntimeException("请等待项目管理员发送开工通知");
         }
     }
 
-    /**
-     * 如果未设置，则更新主管信息。
-     */
+
     private void updateSupervisorInfoIfNeeded(HqProjects projects, StartDTO startDTO) {
-        if (projects.getSupervisorUserId() == null || projects.getSupervisorId() == null) {
-            projects.setSupervisorUserId(startDTO.getSupervisorUserId());
+        if (startDTO.getSupervisorId() != null && startDTO.getSupervisorUserId() != null && projects.getSupervisorId() == null) {
             projects.setSupervisorId(startDTO.getSupervisorId());
-            hqProjectsMapper.updateHqProjects(projects);
+            projects.setSupervisorUserId(startDTO.getSupervisorUserId());
+            updateProjectStatus(projects);
         }
     }
 
-    /**
-     * 检查当前用户是否为项目主体。
-     */
-    private boolean isProjectPrincipal(HqProjects projects) {
-        return SecurityUtils.getUserId().equals(projects.getPrincipalId());
+    private boolean isProjectPrincipal(HqProjects projects, Long userId) {
+        return userId.equals(projects.getPrincipalId());
     }
 
-    /**
-     * 检查项目是否为包项目。
-     */
-    private boolean isPackageProject(HqProjects projects) {
-        return projects.getIsPkgPjt() == 1 && projects.getFatherPjtId() != null;
+    private boolean isConstructionManager(HqProjects projects, Long userId) {
+        return userId.equals(projects.getConManagerId());
     }
 
-    /**
-     * 更新项目状态。
-     */
+    /*private boolean isPackageProject(HqProjects projects) {
+        // 假设项目类型ID为1表示"打包项目"
+        return projects.getProjectTypeId() != null && projects.getProjectTypeId() == 1;
+    }*/
+
     private int updateProjectStatus(HqProjects projects) {
         return hqProjectsMapper.updateHqProjects(projects);
     }
 
-    /**
-     * 更新会签信息。
-     */
     private int updateCountersign(HqCountersign countersign) {
-        return baseMapper.updateById(countersign);
-    }
-
-    /**
-     * 缓存用户角色信息。
-     */
-    private void cacheUserRole(String cacheKey, Long userId) {
-        if (cacheKey != null) {
-            redisCache.setCacheObject(cacheKey, userId);
-        }
+        return hqCountersignMapper.updateHqCountersign(countersign);
     }
 
     private static String[] getNullPropertyNames(Object source) {
-        final org.springframework.beans.BeanWrapper src = new org.springframework.beans.BeanWrapperImpl(source);
+        final var src = new org.springframework.beans.BeanWrapperImpl(source);
         java.beans.PropertyDescriptor[] pds = src.getPropertyDescriptors();
         java.util.Set<String> emptyNames = new java.util.HashSet<>();
         for (java.beans.PropertyDescriptor pd : pds) {
@@ -291,5 +278,4 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         String[] result = new String[emptyNames.size()];
         return emptyNames.toArray(result);
     }
-
 }

@@ -93,7 +93,7 @@ public class HqTodoServiceImpl extends ServiceImpl<HqTodoMapper, HqTodo> impleme
     }
 
     @Override
-    public HashMap<String, Integer> todoCount() {
-        return hqTodoMapper.selectTodoCountByUserId(SecurityUtils.getUserId());
+    public HashMap<String, Integer> todoCount(Long userId) {
+        return hqTodoMapper.selectTodoCountByUserId(userId);
     }
 }

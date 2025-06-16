@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import lzpu.logistics.hq.mapper.HqEvaluationMapper;
 import lzpu.logistics.hq.domain.HqEvaluation;
 import lzpu.logistics.hq.service.IHqEvaluationService;
+import lzpu.logistics.hq.event.EngineeringEvaluatedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * 工程评价Service业务层处理
@@ -22,6 +24,9 @@ import lzpu.logistics.hq.service.IHqEvaluationService;
 public class HqEvaluationServiceImpl extends ServiceImpl<HqEvaluationMapper, HqEvaluation> implements IHqEvaluationService {
     @Autowired
     private HqEvaluationMapper hqEvaluationMapper;
+
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     /**
      * 查询工程评价
@@ -92,6 +97,10 @@ public class HqEvaluationServiceImpl extends ServiceImpl<HqEvaluationMapper, HqE
      */
     @Override
     public int deleteHqEvaluationById(Long id) {
-        return hqEvaluationMapper.deleteHqEvaluationById(id);
+        HqEvaluation hqEvaluation = getById(id);
+        if (hqEvaluation != null) {
+            eventPublisher.publishEvent(new EngineeringEvaluatedEvent(this, hqEvaluation));
+        }
+        return baseMapper.deleteById(id);
     }
 }

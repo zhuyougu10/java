@@ -358,100 +358,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     }
 
     @Override
-    public int setMaxAmount(BigDecimal maxAmount, BigDecimal singleMaxAmount) {
-        if (maxAmount != null && singleMaxAmount != null) {
-            redisCache.setCacheObject("maxAmount", maxAmount);
-            redisCache.setCacheObject("singleMaxAmount", singleMaxAmount);
-            return 1;
-        }
-        return 0;
-    }
-
-    @Override
-    public Map<String, BigDecimal> getMaxAmount() {
-        if (redisCache.hasKey("maxAmount") && redisCache.hasKey("singleMaxAmount")) {
-            Map<String, BigDecimal> decimalMap = new HashMap<>();
-            decimalMap.put("maxAmount", redisCache.getCacheObject("maxAmount"));
-            decimalMap.put("singleMaxAmount", redisCache.getCacheObject("singleMaxAmount"));
-            return decimalMap;
-        }
-        return null;
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public int pack(PackDTO packDto) {
-        // 验证项目名称是否合法
-        validateProjectName(packDto.getPjtName());
-        
-        Map<String, BigDecimal> maxAmountMap = getMaxAmount();
-        BigDecimal maxAmount = maxAmountMap != null ? maxAmountMap.get("maxAmount") : null;
-        BigDecimal singleMaxAmount = maxAmountMap != null ? maxAmountMap.get("singleMaxAmount") : null;
-        BigDecimal amount = BigDecimal.ZERO;
-        Date startDate = null;
-
-        List<HqProjects> projects = hqProjectsMapper.selectBatchIds(packDto.getPjtIds());
-        if (projects == null || projects.isEmpty()) {
-            throw new RuntimeException("项目不存在，ID：" + packDto.getPjtIds());
-        }
-
-        HqProjects hqProjects = new HqProjects();
-        for (HqProjects project : projects) {
-            validateProjectStatus(project);
-            if (singleMaxAmount != null && project.getActualCost() != null && project.getActualCost().compareTo(singleMaxAmount) > 0) {
-                throw new RuntimeException("项目[" + project.getName() + "]金额超出限制，金额：" + project.getActualCost());
-            }
-            amount = amount.add(project.getActualCost() != null ? project.getActualCost() : BigDecimal.ZERO);
-            startDate = (startDate == null || (project.getStartDate() != null && project.getStartDate().compareTo(startDate) < 0))
-                    ? project.getStartDate()
-                    : startDate;
-            if (hqProjects.getId() != null && !project.getConManagerId().equals(hqProjects.getConManagerId())) {
-                throw new RuntimeException("项目[" + project.getName() + "]不属于该施工方");
-            }
-            BeanUtils.copyProperties(project, hqProjects);
-        }
-
-        if (maxAmount != null && amount.compareTo(maxAmount) > 0) {
-            throw new RuntimeException("项目总金额超出限制，总金额：" + amount);
-        }
-
-        // 根据校区确定项目编号前缀
-        String prefix = "DB";
-        int year = LocalDate.now().getYear();
-        
-        // 生成项目编号并确保唯一性
-        String projectNumber;
-        boolean isUnique = false;
-        do {
-        long sequence = getNextSequenceValue(prefix + year);
-        String formattedSequence = String.format("%05d", sequence);
-            projectNumber = prefix + year + formattedSequence;
-            
-            // 检查项目编号是否已存在
-            HqProjects existingProject = hqProjectsMapper.selectOne(
-                new LambdaQueryWrapper<HqProjects>()
-                    .eq(HqProjects::getPjtNumber, projectNumber)
-            );
-            isUnique = (existingProject == null);
-        } while (!isUnique);
-        
-        hqProjects.setPjtNumber(projectNumber);
-        hqProjects.setName(packDto.getPjtName());
-        hqProjects.setActualCost(amount);
-        hqProjects.setIsPkgPjt(1L);
-        hqProjects.setStatus(3L);
-        hqProjects.setStartDate(startDate);
-
-        int result = hqProjectsMapper.insertHqProjects(hqProjects);
-        if (result > 0) {
-            updateChildProjects(packDto.getPjtIds(), hqProjects);
-        }
-        return result;
-    }
-
-    @Override
     public Map<String, Long> getFinishedCount(Integer startTime, Integer endTime) {
-
         return hqProjectsMapper.selectCountMap(startTime, endTime);
     }
 
@@ -466,20 +373,17 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
     }
 
     private void updateChildProjects(List<Long> pjtIds, HqProjects parentProject) {
-        LambdaUpdateWrapper<HqProjects> updateWrapper = new LambdaUpdateWrapper<HqProjects>()
-                .in(HqProjects::getId, pjtIds)
-                .set(HqProjects::getIsPkgPjt, 1)
-                .set(HqProjects::getFatherPjtId, parentProject.getId());
-        int update = hqProjectsMapper.update(new HqProjects(), updateWrapper);
-        if (update != pjtIds.size()) {
-            throw new RuntimeException("更新子项目失败");
-        }
-        int info = hqPreApprovalInfoMapper.insertHqPreApprovalInfo(new HqPreApprovalInfo() {{
-            setPjtNumber(parentProject.getPjtNumber());
-            setApprovalUserId(parentProject.getPrincipalId());
-        }});
-        if (info != 1) {
-            throw new RuntimeException("插入审批信息失败");
+        if (pjtIds != null && !pjtIds.isEmpty() && parentProject != null && parentProject.getId() != null) {
+            // 创建一个更新包装器
+            LambdaUpdateWrapper<HqProjects> updateWrapper = new LambdaUpdateWrapper<>();
+            // 设置要更新的字段
+            updateWrapper
+                    .set(HqProjects::getFatherPjtId, parentProject.getId())
+                    .set(HqProjects::getIsPkgPjt, 1L)
+                    .in(HqProjects::getId, pjtIds); // 指定要更新的记录的ID
+
+            // 执行批量更新
+            hqProjectsMapper.update(null, updateWrapper);
         }
     }
 

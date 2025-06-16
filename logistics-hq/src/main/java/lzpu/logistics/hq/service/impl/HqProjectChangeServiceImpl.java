@@ -6,10 +6,13 @@ import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.hq.domain.HqProjectChange;
 import lzpu.logistics.hq.domain.dto.AuditDto;
 import lzpu.logistics.hq.domain.dto.HqProjectChangeDto;
+import lzpu.logistics.hq.event.ProjectChangeAuditedEvent;
+import lzpu.logistics.hq.event.ProjectChangeRequestedEvent;
 import lzpu.logistics.hq.mapper.HqProjectChangeMapper;
 import lzpu.logistics.hq.service.IHqProjectChangeService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +29,9 @@ public class HqProjectChangeServiceImpl implements IHqProjectChangeService {
     @Autowired
     private HqProjectChangeMapper hqProjectChangeMapper;
 
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+
     @Override
     public HqProjectChange insertHqProjectChange(HqProjectChangeDto projectChangeDto) {
         HqProjectChange projectChange = new HqProjectChange();
@@ -34,6 +40,9 @@ public class HqProjectChangeServiceImpl implements IHqProjectChangeService {
         projectChange.setCreateBy(SecurityUtils.getUsername());
         projectChange.setCreateTime(DateUtils.getNowDate());
         hqProjectChangeMapper.insert(projectChange);
+        
+        eventPublisher.publishEvent(new ProjectChangeRequestedEvent(this, projectChange));
+        
         return projectChange;
     }
 
@@ -51,6 +60,10 @@ public class HqProjectChangeServiceImpl implements IHqProjectChangeService {
         projectChange.setRemark(auditDto.getRemark());
         projectChange.setUpdateBy(SecurityUtils.getUsername());
         projectChange.setUpdateTime(DateUtils.getNowDate());
-        return hqProjectChangeMapper.updateById(projectChange);
+        int rows = hqProjectChangeMapper.updateById(projectChange);
+        
+        eventPublisher.publishEvent(new ProjectChangeAuditedEvent(this, projectChange));
+        
+        return rows;
     }
 } 

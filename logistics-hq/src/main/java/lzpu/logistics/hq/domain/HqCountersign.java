@@ -17,6 +17,7 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -114,14 +115,28 @@ public class HqCountersign extends BaseEntity implements Serializable {
     private String supervisorUserName;
 
     @TableField(exist = false)
-    private Boolean schoolNotified;
+    private Boolean principalNotified;
 
-    public Boolean getSchoolNotified() {
-        return schoolNotified;
+    /**
+     * 校方负责人确认时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "校方负责人确认时间")
+    private LocalDateTime principalSignedAt;
+
+    /**
+     * 施工方负责人确认时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "施工方负责人确认时间")
+    private LocalDateTime conManagerSignedAt;
+
+    public Boolean getPrincipalNotified() {
+        return principalNotified;
     }
 
-    public void setSchoolNotified(Boolean schoolNotified) {
-        this.schoolNotified = schoolNotified;
+    public void setPrincipalNotified(Boolean principalNotified) {
+        this.principalNotified = principalNotified;
     }
 
     public Double getContractAmount() {

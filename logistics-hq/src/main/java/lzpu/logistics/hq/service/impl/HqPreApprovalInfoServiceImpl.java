@@ -12,6 +12,8 @@ import lzpu.logistics.hq.mapper.HqPreApprovalInfoMapper;
 import lzpu.logistics.hq.domain.HqPreApprovalInfo;
 import lzpu.logistics.hq.service.IHqPreApprovalInfoService;
 import org.springframework.transaction.annotation.Transactional;
+import lzpu.logistics.hq.event.PreApprovalCompletedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 
@@ -30,6 +32,9 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
     private HqProjectsMapper projectsMapper;
     @Autowired
     private HqCountersignMapper hqCountersignMapper;
+
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Override
     public HqPreApprovalInfo selectOneByPjtNumber(String pjtNumber) {
@@ -53,6 +58,10 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
         if (i == 0) {
             throw new RuntimeException("更新事前审批信息失败");
         }
+
+        // 发布领域事件
+        eventPublisher.publishEvent(new PreApprovalCompletedEvent(this, info));
+
         return info;
     }
 
