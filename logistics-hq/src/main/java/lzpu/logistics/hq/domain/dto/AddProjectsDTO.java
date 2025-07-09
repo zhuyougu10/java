@@ -8,7 +8,6 @@ import lzpu.logistics.common.annotation.Excel;
 
 import java.util.Date;
 
-@Data
 @ApiModel(description = "添加项目DTO")
 public class AddProjectsDTO {
 
@@ -55,6 +54,18 @@ public class AddProjectsDTO {
     private Long conManagerId;
 
     /**
+     * 监理单位ID
+     */
+    @ApiModelProperty(value = "监理单位ID")
+    private Long supervisorId;
+
+    /**
+     * 监理经理id
+     */
+    @ApiModelProperty(value = "监理经理id")
+    private Long supervisorUserId;
+
+    /**
      * 开始日期
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -68,4 +79,91 @@ public class AddProjectsDTO {
     @ApiModelProperty(value = "第二环节处理人id")
     private Long nextUserId;
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Long getPjtType() {
+        return pjtType;
+    }
+
+    public void setPjtType(Long pjtType) {
+        this.pjtType = pjtType;
+    }
+
+    public Long getPrincipalId() {
+        return principalId;
+    }
+
+    public void setPrincipalId(Long principalId) {
+        this.principalId = principalId;
+    }
+
+    public Long getContractorId() {
+        return contractorId;
+    }
+
+    public void setContractorId(Long contractorId) {
+        this.contractorId = contractorId;
+    }
+
+    public Long getConManagerId() {
+        return conManagerId;
+    }
+
+    public void setConManagerId(Long conManagerId) {
+        this.conManagerId = conManagerId;
+    }
+
+    public Long getSupervisorId() {
+        return supervisorId;
+    }
+
+    public void setSupervisorId(Long supervisorId) {
+        this.supervisorId = supervisorId;
+    }
+
+    public Long getSupervisorUserId() {
+        return supervisorUserId;
+    }
+
+    public void setSupervisorUserId(Long supervisorUserId) {
+        this.supervisorUserId = supervisorUserId;
+    }
+
+    public Date getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
+
+    public String getSchoolDistrict() {
+        return schoolDistrict;
+    }
+
+    public void setSchoolDistrict(String schoolDistrict) {
+        this.schoolDistrict = schoolDistrict;
+    }
+
+    public Long getNextUserId() {
+        return nextUserId;
+    }
+
+    public void setNextUserId(Long nextUserId) {
+        this.nextUserId = nextUserId;
+    }
 }

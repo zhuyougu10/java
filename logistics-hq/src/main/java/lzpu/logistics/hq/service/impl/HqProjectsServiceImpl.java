@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -38,6 +39,7 @@ import java.util.stream.Collectors;
 import java.util.zip.*;
 
 import static lzpu.logistics.common.utils.PageUtils.startPage;
+import lzpu.logistics.common.exception.ServiceException;
 
 /**
  * 项目信息Service业务层处理
@@ -102,7 +104,16 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
      */
     @Override
     public List<HqProjects> selectHqProjectsList(HqProjects hqProjects) {
-        return hqProjectsMapper.selectHqProjectsList(hqProjects);
+        // 只查询父项目
+        hqProjects.setParentIdIsNull(true);
+        List<HqProjects> projects = hqProjectsMapper.selectHqProjectsList(hqProjects);
+        // 为打包项目加载子项目
+        for (HqProjects project : projects) {
+            if (project.getIsPkgPjt() != null && project.getIsPkgPjt() == 2L) {
+                project.setChildren(getPackList(project.getId()));
+            }
+        }
+        return projects;
     }
 
 
@@ -122,33 +133,7 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
         BeanUtils.copyBeanProp(hqProjects, addProjectsDTO);
         hqProjects.setCreatedBy(SecurityUtils.getUserId());
         hqProjects.setCreateTime(DateUtils.getNowDate());
-
-        // 根据校区确定项目编号前缀
-        String prefix = "GT";
-        if ("社湾校区".equals(addProjectsDTO.getSchoolDistrict())) {
-            prefix = "SW";
-        }
-
-        // 拼接完整的项目编号：前缀 + 年份 + 五位数序号
-        int year = LocalDate.now().getYear();
-        
-        // 生成项目编号并确保唯一性
-        String projectNumber;
-        boolean isUnique = false;
-        do {
-        long sequence = getNextSequenceValue(prefix + year);
-        String formattedSequence = String.format("%05d", sequence);
-            projectNumber = prefix + year + formattedSequence;
-            
-            // 检查项目编号是否已存在
-            HqProjects existingProject = hqProjectsMapper.selectOne(
-                new LambdaQueryWrapper<HqProjects>()
-                    .eq(HqProjects::getPjtNumber, projectNumber)
-            );
-            isUnique = (existingProject == null);
-        } while (!isUnique);
-        
-        hqProjects.setPjtNumber(projectNumber);
+        hqProjects.setPjtNumber(generatePjtNumber(addProjectsDTO.getSchoolDistrict()));
 
         // 准备流程信息并插入
         HqPrepBudgetProcess process = new HqPrepBudgetProcess();
@@ -506,6 +491,94 @@ public class HqProjectsServiceImpl implements IHqProjectsService {
             e.printStackTrace();
             throw new RuntimeException("生成ZIP文件失败");
         }
+    }
+
+    @Override
+    @Transactional
+    public int pack(PackDTO packDTO) {
+        if (packDTO.getPjtIds() == null || packDTO.getPjtIds().isEmpty()) {
+            throw new IllegalArgumentException("要打包的项目列表不能为空");
+        }
+
+        // 1. 验证传入的 pjtIds 是否都存在
+        HqProjects query = new HqProjects();
+        query.setIds(packDTO.getPjtIds());
+        List<HqProjects> projectsToPack = hqProjectsMapper.selectHqProjectsList(query);
+        if (projectsToPack.size() != packDTO.getPjtIds().size()) {
+            throw new ServiceException("部分项目不存在，无法打包");
+        }
+
+        // 2. 创建一个新的总包项目
+        HqProjects packageProject = createPackageProject(packDTO, projectsToPack);
+
+        // 3. 插入总包项目以获取ID
+        hqProjectsMapper.insertHqProjects(packageProject);
+
+        // 4. 更新所有子项目的parentId
+        Long parentId = packageProject.getId();
+        
+        LambdaUpdateWrapper<HqProjects> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.in(HqProjects::getId, packDTO.getPjtIds()).set(HqProjects::getFatherPjtId, parentId);
+        return hqProjectsMapper.update(null, updateWrapper);
+    }
+
+    private HqProjects createPackageProject(PackDTO packDTO, List<HqProjects> projectsToPack) {
+        HqProjects packageProject = new HqProjects();
+        packageProject.setName(packDTO.getPjtName());
+        packageProject.setIsPkgPjt(2L); // 2 is total package project
+        packageProject.setStatus(3L); // start from contract signing
+        packageProject.setFatherPjtId(0L); // it's a top level project
+        packageProject.setCreatedBy(SecurityUtils.getUserId());
+        packageProject.setCreateTime(DateUtils.getNowDate());
+
+        // total amount is sum of child projects' actualCost
+        BigDecimal totalAmount = projectsToPack.stream()
+                .map(HqProjects::getActualCost)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        packageProject.setBudget(totalAmount);
+        packageProject.setActualCost(totalAmount);
+
+        // determine school district from children
+        String schoolDistrict = null;
+        if (!projectsToPack.isEmpty()) {
+            schoolDistrict = projectsToPack.get(0).getSchoolDistrict();
+            packageProject.setSchoolDistrict(schoolDistrict);
+        }
+        packageProject.setPjtNumber(generatePjtNumber(schoolDistrict));
+        hqProjectsMapper.insertHqProjects(packageProject);
+        return packageProject;
+    }
+
+    private synchronized String generatePjtNumber(String schoolDistrict) {
+        String prefix;
+        if ("社湾校区".equals(schoolDistrict)) {
+            prefix = "SW";
+        } else {
+            prefix = "GT";
+        }
+        LocalDate now = LocalDate.now();
+        String pjtNumberPrefix = prefix + "-" + now.format(DateTimeFormatter.ofPattern("yyyyMM")) + "-";
+
+        HqProjects query = new HqProjects();
+        query.setPjtNumberPrefix(pjtNumberPrefix);
+        String maxPjtNumber = hqProjectsMapper.selectMaxPjtNumber(query);
+        int nextSeq = 1;
+        if (maxPjtNumber != null) {
+            nextSeq = Integer.parseInt(maxPjtNumber.substring(pjtNumberPrefix.length())) + 1;
+        }
+
+        return pjtNumberPrefix + String.format("%04d", nextSeq);
+    }
+
+    @Override
+    public List<HqProjects> getPackList(Long parentId) {
+        if (parentId == null) {
+            return Collections.emptyList();
+        }
+        HqProjects query = new HqProjects();
+        query.setFatherPjtId(parentId);
+        return hqProjectsMapper.selectHqProjectsList(query);
     }
 
     public HqProjects setProjectQueryByRole(HqProjects hqProjects) {

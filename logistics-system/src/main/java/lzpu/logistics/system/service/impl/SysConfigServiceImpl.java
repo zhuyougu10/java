@@ -17,9 +17,11 @@ import lzpu.logistics.system.domain.SysConfig;
 import lzpu.logistics.system.mapper.SysConfigMapper;
 import lzpu.logistics.system.service.ISysConfigService;
 
+import static lzpu.logistics.common.utils.SecurityUtils.getUsername;
+
 /**
  * 参数配置 服务层实现
- * 
+ *
  * @author lgt
  */
 @Service
@@ -42,7 +44,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 查询参数配置信息
-     * 
+     *
      * @param configId 参数配置ID
      * @return 参数配置信息
      */
@@ -57,7 +59,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 根据键名查询参数配置信息
-     * 
+     *
      * @param configKey 参数key
      * @return 参数键值
      */
@@ -82,7 +84,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 获取验证码开关
-     * 
+     *
      * @return true开启，false关闭
      */
     @Override
@@ -98,7 +100,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 查询参数配置列表
-     * 
+     *
      * @param config 参数配置信息
      * @return 参数配置集合
      */
@@ -110,7 +112,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 新增参数配置
-     * 
+     *
      * @param config 参数配置信息
      * @return 结果
      */
@@ -127,19 +129,13 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 修改参数配置
-     * 
+     *
      * @param config 参数配置信息
      * @return 结果
      */
     @Override
     public int updateConfig(SysConfig config)
     {
-        SysConfig temp = configMapper.selectConfigById(config.getConfigId());
-        if (!StringUtils.equals(temp.getConfigKey(), config.getConfigKey()))
-        {
-            redisCache.deleteObject(getCacheKey(temp.getConfigKey()));
-        }
-
         int row = configMapper.updateConfig(config);
         if (row > 0)
         {
@@ -149,8 +145,45 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
+     * 根据参数键名修改参数配置
+     *
+     * @param key 参数键名
+     * @param value 参数键值
+     * @return 结果
+     */
+    @Override
+    public int updateConfigByKey(String key, String value)
+    {
+        // 先检查是否存在，不存在则插入
+        SysConfig config = configMapper.checkConfigKeyUnique(key);
+        if (StringUtils.isNull(config))
+        {
+            SysConfig newConfig = new SysConfig();
+            newConfig.setConfigKey(key);
+            newConfig.setConfigValue(value);
+            newConfig.setConfigName("打包项目配置"); // 根据业务场景设置默认名称
+            newConfig.setConfigType("Y"); // Y-系统内置 N-否
+            newConfig.setCreateBy(getUsername());
+            return insertConfig(newConfig);
+        }
+        else
+        {
+            config.setConfigValue(value);
+            config.setUpdateBy(getUsername());
+            // 如果使用updateConfig，需要configId
+            // 我们直接创建一个新的update方法
+            int row = configMapper.updateConfigByKey(config);
+             if (row > 0)
+            {
+                redisCache.setCacheObject(getCacheKey(key), value);
+            }
+            return row;
+        }
+    }
+
+    /**
      * 批量删除参数信息
-     * 
+     *
      * @param configIds 需要删除的参数ID
      */
     @Override
@@ -203,7 +236,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 校验参数键名是否唯一
-     * 
+     *
      * @param config 参数配置信息
      * @return 结果
      */
@@ -221,7 +254,7 @@ public class SysConfigServiceImpl implements ISysConfigService
 
     /**
      * 设置cache key
-     * 
+     *
      * @param configKey 参数键
      * @return 缓存键key
      */

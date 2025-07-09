@@ -58,6 +58,15 @@ public interface ISysConfigService
     public int updateConfig(SysConfig config);
 
     /**
+     * 根据参数键名修改参数配置
+     *
+     * @param key 参数键名
+     * @param value 参数键值
+     * @return 结果
+     */
+    public int updateConfigByKey(String key, String value);
+
+    /**
      * 批量删除参数信息
      * 
      * @param configIds 需要删除的参数ID

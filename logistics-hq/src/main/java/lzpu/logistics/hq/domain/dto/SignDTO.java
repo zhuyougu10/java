@@ -11,7 +11,6 @@ import lzpu.logistics.common.annotation.Excel;
 import java.math.BigDecimal;
 import java.util.Date;
 
-@Data
 @ApiModel(description = "会签数据传输对象")
 public class SignDTO {
 
@@ -21,7 +20,7 @@ public class SignDTO {
     /**
      * 会签开始时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "会签开始时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "会签开始时间", example = "2023-10-01 12:00:00")
     private Date startTime;
@@ -29,7 +28,7 @@ public class SignDTO {
     /**
      * 会签完成时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "会签完成时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "会签完成时间", example = "2023-10-01 12:00:00")
     private Date finishTime;
@@ -48,12 +47,54 @@ public class SignDTO {
     @ApiModelProperty(value = "合同url", example = "http://example.com/contract.pdf")
     private String contractUrl;
 
-    @ApiModelProperty(value = "合同金额")
+    @ApiModelProperty("合同金额")
     private BigDecimal contractAmount;
 
-    @ApiModelProperty(value = "监理单位ID")
-    private Long supervisorId;
+    public String getPjtNumber() {
+        return pjtNumber;
+    }
 
-    @ApiModelProperty(value = "监理员ID")
-    private Long supervisorUserId;
+    public void setPjtNumber(String pjtNumber) {
+        this.pjtNumber = pjtNumber;
+    }
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        this.startTime = startTime;
+    }
+
+    public Date getFinishTime() {
+        return finishTime;
+    }
+
+    public void setFinishTime(Date finishTime) {
+        this.finishTime = finishTime;
+    }
+
+    public String getCountersignUrl() {
+        return countersignUrl;
+    }
+
+    public void setCountersignUrl(String countersignUrl) {
+        this.countersignUrl = countersignUrl;
+    }
+
+    public String getContractUrl() {
+        return contractUrl;
+    }
+
+    public void setContractUrl(String contractUrl) {
+        this.contractUrl = contractUrl;
+    }
+
+    public BigDecimal getContractAmount() {
+        return contractAmount;
+    }
+
+    public void setContractAmount(BigDecimal contractAmount) {
+        this.contractAmount = contractAmount;
+    }
 }

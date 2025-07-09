@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
@@ -114,8 +115,8 @@ public class HqCountersign extends BaseEntity implements Serializable {
     @TableField(exist = false)
     private String supervisorUserName;
 
-    @TableField(exist = false)
-    private Boolean principalNotified;
+    @ApiModelProperty(value = "学校是否已通知开工")
+    private Boolean schoolNotified;
 
     /**
      * 校方负责人确认时间
@@ -131,19 +132,11 @@ public class HqCountersign extends BaseEntity implements Serializable {
     @ApiModelProperty(value = "施工方负责人确认时间")
     private LocalDateTime conManagerSignedAt;
 
-    public Boolean getPrincipalNotified() {
-        return principalNotified;
+    public BigDecimal getContractAmount() {
+        return contractAmount;
     }
 
-    public void setPrincipalNotified(Boolean principalNotified) {
-        this.principalNotified = principalNotified;
-    }
-
-    public Double getContractAmount() {
-        return contractAmount != null ? contractAmount.doubleValue() : null;
-    }
-
-    public void setContractAmount(Double contractAmount) {
-        this.contractAmount = contractAmount != null ? BigDecimal.valueOf(contractAmount) : null;
+    public void setContractAmount(BigDecimal contractAmount) {
+        this.contractAmount = contractAmount;
     }
 }

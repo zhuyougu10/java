@@ -3,10 +3,10 @@ package lzpu.logistics.hq.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import lombok.var;
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqProjects;
@@ -78,28 +78,27 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         queryWrapper.eq(HqCountersign::getPjtNumber, pjtNumber);
         HqCountersign countersign = hqCountersignMapper.selectOne(queryWrapper);
 
-        // 如果 countersign 不为空，则可以设置 supervisorName 和 supervisorUserName
-        if (countersign != null) {
-            //根据 pjtNumber 查 HqProjects
-            List<HqProjects> hqProjects = hqProjectsMapper.selectHqProjectsList(new HqProjects() {{
-                setPjtNumber(pjtNumber);
-            }});
-            if (!hqProjects.isEmpty()) {
-            HqProjects hqProject = hqProjects.get(0);
-            if (hqProject != null) {
-                    if (hqProject.getSupervisor() != null) {
+        // 关键修复：如果查询不到记录（特别是对于打包项目），则创建一个新的空对象
+        if (countersign == null) {
+            countersign = new HqCountersign();
+            // 修正BUG：必须将项目编号设置进去，否则前端会丢失此信息
+            countersign.setPjtNumber(pjtNumber);
+        }
+
+        // 无论如何，都尝试从项目主表中填充一些前端需要展示的、非持久化的信息
+        HqProjects hqProject = hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>().eq(HqProjects::getPjtNumber, pjtNumber));
+
+        if (hqProject != null) {
+            if (hqProject.getSupervisor() != null) {
                 countersign.setSupervisorName(hqProject.getSupervisor().getUnitName());
-                    }
-                    if (hqProject.getSupervisorUser() != null) {
-                countersign.setSupervisorUserName(hqProject.getSupervisorUser().getUserName());
-                    }
-                    if (hqProject.getContractAmount() != null) {
-                        countersign.setContractAmount(hqProject.getContractAmount().doubleValue());
-                    }
-                }
             }
-            // 检查学校方是否已发送开工通知
-            countersign.setPrincipalNotified(countersign.getPrincipalSignedAt() != null);
+            if (hqProject.getSupervisorUser() != null) {
+                countersign.setSupervisorUserName(hqProject.getSupervisorUser().getUserName());
+            }
+            // 从项目主表填充合同金额，用于前端显示
+            if (countersign.getContractAmount() == null && hqProject.getContractAmount() != null) {
+                countersign.setContractAmount(hqProject.getContractAmount());
+            }
         }
         return countersign;
     }
@@ -117,8 +116,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         }
 
         // 2. 将 DTO 中的非空属性复制到实体中
-        String[] nullPropertyNames = getNullPropertyNames(signDTO);
-        BeanUtils.copyProperties(signDTO, countersign, nullPropertyNames);
+        BeanUtils.copyBeanProp(countersign, signDTO);
 
         // 3. 根据提交的字段更新流程状态和关联的项目信息
         if (signDTO.getCountersignUrl() != null) {
@@ -134,14 +132,6 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
             }
         }
 
-        if (signDTO.getSupervisorId() != null && signDTO.getSupervisorUserId() != null) {
-            // 第3步完成，只更新项目信息，不改变会签状态
-            HqProjects project = getProjects(signDTO.getPjtNumber());
-            project.setSupervisorId(signDTO.getSupervisorId());
-            project.setSupervisorUserId(signDTO.getSupervisorUserId());
-            hqProjectsMapper.updateHqProjects(project);
-        }
-
         // 4. 保存或更新 HqCountersign 记录
         return saveOrUpdate(countersign) ? 1 : 0;
     }
@@ -150,11 +140,22 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
     @Transactional
     public HqCountersign start(StartDTO startDTO) {
         HqProjects projects = getProjects(startDTO.getPjtNumber());
-        HqCountersign countersign = validateCountersign(startDTO.getPjtNumber());
+        HqCountersign countersign;
+        // 如果是打包项目，则跳过合同签订的校验
+        if (projects.getIsPkgPjt() != null && projects.getIsPkgPjt() == 1) {
+            countersign = getOne(new LambdaQueryWrapper<HqCountersign>().eq(HqCountersign::getPjtNumber, startDTO.getPjtNumber()));
+            if (countersign == null) {
+                // 为打包项目创建一个空的会签记录，以继续流程
+                countersign = new HqCountersign();
+                countersign.setPjtNumber(startDTO.getPjtNumber());
+            }
+        } else {
+            countersign = validateCountersign(startDTO.getPjtNumber());
+        }
 
         // 在返回前，确保 contractAmount 有值
         if (countersign.getContractAmount() == null && projects.getContractAmount() != null) {
-            countersign.setContractAmount(projects.getContractAmount().doubleValue());
+            countersign.setContractAmount(projects.getContractAmount());
         }
 
         updateSupervisorInfoIfNeeded(projects, startDTO);
@@ -165,6 +166,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
             // 如果是校方负责人
             countersign.setPrincipalSignedAt(LocalDateTime.now());
             countersign.setOperatorOrg(1L); // 标记为校方操作
+            countersign.setSchoolNotified(true);
             // 对于打包项目，校方确认即开工
             /*if (isPackageProject(projects)) {
                 projects.setStatus(5L); // 直接进入施工阶段
@@ -187,7 +189,7 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
             hqProjectsMapper.updateHqProjects(projects);
         }
 
-        if (!updateById(countersign)) {
+        if (!saveOrUpdate(countersign)) {
             throw new RuntimeException("更新会签状态失败");
         }
 
@@ -267,15 +269,4 @@ public class HqCountersignServiceImpl extends ServiceImpl<HqCountersignMapper, H
         return hqCountersignMapper.updateHqCountersign(countersign);
     }
 
-    private static String[] getNullPropertyNames(Object source) {
-        final var src = new org.springframework.beans.BeanWrapperImpl(source);
-        java.beans.PropertyDescriptor[] pds = src.getPropertyDescriptors();
-        java.util.Set<String> emptyNames = new java.util.HashSet<>();
-        for (java.beans.PropertyDescriptor pd : pds) {
-            Object srcValue = src.getPropertyValue(pd.getName());
-            if (srcValue == null) emptyNames.add(pd.getName());
-        }
-        String[] result = new String[emptyNames.size()];
-        return emptyNames.toArray(result);
-    }
 }

@@ -71,4 +71,20 @@ public interface IHqProjectsService {
     void downloadZip(String pjtNumber, HttpServletResponse response);
 
     Map<String, Long> getFinishedCount(Integer startTime, Integer endTime);
+
+    /**
+     * 将多个项目打包成一个总项目
+     *
+     * @param packDTO 包含包名和子项目ID列表
+     * @return 结果
+     */
+    int pack(PackDTO packDTO);
+
+    /**
+     * 根据父项目ID获取其下的所有子项目
+     *
+     * @param parentId 父项目ID
+     * @return 子项目列表
+     */
+    List<HqProjects> getPackList(Long parentId);
 }

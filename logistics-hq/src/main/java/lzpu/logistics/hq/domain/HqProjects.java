@@ -12,7 +12,9 @@ import lzpu.logistics.common.annotation.Excel;
 import lzpu.logistics.common.core.domain.BaseEntity;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 项目信息对象 hq_projects
@@ -20,12 +22,6 @@ import java.util.Date;
  * @author lgt
  * @date 2024-11-20
  */
-@Setter
-@Getter
-@ApiModel(description = "项目信息对象")
-@AllArgsConstructor
-@NoArgsConstructor
-@ToString
 public class HqProjects extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -196,10 +192,10 @@ public class HqProjects extends BaseEntity {
 
 
     /**
-     * 是否打包项目 0-否，1-是
+     * 是否打包项目 0-普通项目, 1-可打包的独立项目, 2-总包项目(容器)
      */
     @Excel(name = "是否打包项目 0-否，1-是")
-    @ApiModelProperty(value = "是否打包项目 0-否，1-是")
+    @ApiModelProperty(value = "是否打包项目 0-普通项目, 1-可打包的独立项目, 2-总包项目(容器)")
     private Long isPkgPjt;
 
     /**
@@ -283,5 +279,389 @@ public class HqProjects extends BaseEntity {
     private BigDecimal warrantyFee;
 
     @TableField(exist = false)
+    private Boolean parentIdIsNull;
+
+    @TableField(exist = false)
+    private Long statusGte;
+
+    @TableField(exist = false)
     private Integer year;
+
+    /**
+     * 用于in查询
+     */
+    @TableField(exist = false)
+    private List<Long> ids;
+
+    /**
+     * 用于查询最大项目编号
+     */
+    @TableField(exist = false)
+    private String pjtNumberPrefix;
+
+    /**
+     * 子项目列表
+     */
+    @TableField(exist = false)
+    private List<HqProjects> children;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getPjtNumber() {
+        return pjtNumber;
+    }
+
+    public void setPjtNumber(String pjtNumber) {
+        this.pjtNumber = pjtNumber;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Long getPjtType() {
+        return pjtType;
+    }
+
+    public void setPjtType(Long pjtType) {
+        this.pjtType = pjtType;
+    }
+
+    public Date getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
+
+    public Date getExpectedEndDate() {
+        return expectedEndDate;
+    }
+
+    public void setExpectedEndDate(Date expectedEndDate) {
+        this.expectedEndDate = expectedEndDate;
+    }
+
+    public Date getActualEndDate() {
+        return actualEndDate;
+    }
+
+    public void setActualEndDate(Date actualEndDate) {
+        this.actualEndDate = actualEndDate;
+    }
+
+    public Long getStatus() {
+        return status;
+    }
+
+    public void setStatus(Long status) {
+        this.status = status;
+    }
+
+    public String getContractName() {
+        return contractName;
+    }
+
+    public void setContractName(String contractName) {
+        this.contractName = contractName;
+    }
+
+    public String getContractorName() {
+        return contractorName;
+    }
+
+    public void setContractorName(String contractorName) {
+        this.contractorName = contractorName;
+    }
+
+    public String getPrincipalName() {
+        return principalName;
+    }
+
+    public void setPrincipalName(String principalName) {
+        this.principalName = principalName;
+    }
+
+    public Long getContractorId() {
+        return contractorId;
+    }
+
+    public void setContractorId(Long contractorId) {
+        this.contractorId = contractorId;
+    }
+
+    public HqUnits getContractor() {
+        return contractor;
+    }
+
+    public void setContractor(HqUnits contractor) {
+        this.contractor = contractor;
+    }
+
+    public Long getSupervisorId() {
+        return supervisorId;
+    }
+
+    public void setSupervisorId(Long supervisorId) {
+        this.supervisorId = supervisorId;
+    }
+
+    public HqUnits getSupervisor() {
+        return supervisor;
+    }
+
+    public void setSupervisor(HqUnits supervisor) {
+        this.supervisor = supervisor;
+    }
+
+    public BigDecimal getBudget() {
+        return budget;
+    }
+
+    public void setBudget(BigDecimal budget) {
+        this.budget = budget;
+    }
+
+    public BigDecimal getContractAmount() {
+        return contractAmount;
+    }
+
+    public void setContractAmount(BigDecimal contractAmount) {
+        this.contractAmount = contractAmount;
+    }
+
+    public BigDecimal getActualCost() {
+        return actualCost;
+    }
+
+    public void setActualCost(BigDecimal actualCost) {
+        this.actualCost = actualCost;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Long getPrincipalId() {
+        return principalId;
+    }
+
+    public void setPrincipalId(Long principalId) {
+        this.principalId = principalId;
+    }
+
+    public ProjectUserVo getPrincipal() {
+        return principal;
+    }
+
+    public void setPrincipal(ProjectUserVo principal) {
+        this.principal = principal;
+    }
+
+    public Long getConManagerId() {
+        return conManagerId;
+    }
+
+    public void setConManagerId(Long conManagerId) {
+        this.conManagerId = conManagerId;
+    }
+
+    public ProjectUserVo getConManager() {
+        return conManager;
+    }
+
+    public void setConManager(ProjectUserVo conManager) {
+        this.conManager = conManager;
+    }
+
+    public String getConManagerPhone() {
+        return conManagerPhone;
+    }
+
+    public void setConManagerPhone(String conManagerPhone) {
+        this.conManagerPhone = conManagerPhone;
+    }
+
+    public Long getSupervisorUserId() {
+        return supervisorUserId;
+    }
+
+    public void setSupervisorUserId(Long supervisorUserId) {
+        this.supervisorUserId = supervisorUserId;
+    }
+
+    public ProjectUserVo getSupervisorUser() {
+        return supervisorUser;
+    }
+
+    public void setSupervisorUser(ProjectUserVo supervisorUser) {
+        this.supervisorUser = supervisorUser;
+    }
+
+    public Long getIsPkgPjt() {
+        return isPkgPjt;
+    }
+
+    public void setIsPkgPjt(Long isPkgPjt) {
+        this.isPkgPjt = isPkgPjt;
+    }
+
+    public Long getFatherPjtId() {
+        return fatherPjtId;
+    }
+
+    public void setFatherPjtId(Long fatherPjtId) {
+        this.fatherPjtId = fatherPjtId;
+    }
+
+    public Long getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(Long updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    public String getSchoolDistrict() {
+        return schoolDistrict;
+    }
+
+    public void setSchoolDistrict(String schoolDistrict) {
+        this.schoolDistrict = schoolDistrict;
+    }
+
+    public String getPjtDescription() {
+        return pjtDescription;
+    }
+
+    public void setPjtDescription(String pjtDescription) {
+        this.pjtDescription = pjtDescription;
+    }
+
+    public BigDecimal getPaid() {
+        return paid;
+    }
+
+    public void setPaid(BigDecimal paid) {
+        this.paid = paid;
+    }
+
+    public BigDecimal getUnpaid() {
+        return unpaid;
+    }
+
+    public void setUnpaid(BigDecimal unpaid) {
+        this.unpaid = unpaid;
+    }
+
+    public Long getCompletionStatus() {
+        return completionStatus;
+    }
+
+    public void setCompletionStatus(Long completionStatus) {
+        this.completionStatus = completionStatus;
+    }
+
+    public Long getSubmissionStatus() {
+        return submissionStatus;
+    }
+
+    public void setSubmissionStatus(Long submissionStatus) {
+        this.submissionStatus = submissionStatus;
+    }
+
+    public Long getNextUserId() {
+        return nextUserId;
+    }
+
+    public void setNextUserId(Long nextUserId) {
+        this.nextUserId = nextUserId;
+    }
+
+    public BigDecimal getAdvancePayment() {
+        return advancePayment;
+    }
+
+    public void setAdvancePayment(BigDecimal advancePayment) {
+        this.advancePayment = advancePayment;
+    }
+
+    public BigDecimal getFinalPayment() {
+        return finalPayment;
+    }
+
+    public void setFinalPayment(BigDecimal finalPayment) {
+        this.finalPayment = finalPayment;
+    }
+
+    public BigDecimal getWarrantyFee() {
+        return warrantyFee;
+    }
+
+    public void setWarrantyFee(BigDecimal warrantyFee) {
+        this.warrantyFee = warrantyFee;
+    }
+
+    public Boolean getParentIdIsNull() {
+        return parentIdIsNull;
+    }
+
+    public void setParentIdIsNull(Boolean parentIdIsNull) {
+        this.parentIdIsNull = parentIdIsNull;
+    }
+
+    public Long getStatusGte() {
+        return statusGte;
+    }
+
+    public void setStatusGte(Long statusGte) {
+        this.statusGte = statusGte;
+    }
+
+    public Integer getYear() {
+        return year;
+    }
+
+    public void setYear(Integer year) {
+        this.year = year;
+    }
+
+    public List<Long> getIds() {
+        return ids;
+    }
+
+    public void setIds(List<Long> ids) {
+        this.ids = ids;
+    }
+
+    public String getPjtNumberPrefix() {
+        return pjtNumberPrefix;
+    }
+
+    public void setPjtNumberPrefix(String pjtNumberPrefix) {
+        this.pjtNumberPrefix = pjtNumberPrefix;
+    }
+
+    public List<HqProjects> getChildren() {
+        return children;
+    }
+
+    public void setChildren(List<HqProjects> children) {
+        this.children = children;
+    }
 }

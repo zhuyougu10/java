@@ -1,6 +1,7 @@
 package lzpu.logistics.hq.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lzpu.logistics.common.annotation.Excel;
@@ -12,7 +13,7 @@ import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
-@Data
+@ApiModel(description = "事前审批信息数据传输对象")
 public class PreApprovalInfoDTO {
     /**
      * 项目编号
@@ -37,6 +38,9 @@ public class PreApprovalInfoDTO {
     @NotNull(message = "审批流程开始时间不能为空")
     @ApiModelProperty(value = "事前审批单附件url")
     private String preApprAttach;
+
+    @ApiModelProperty("是否打包项目 0-否，1-是")
+    private Integer isPkgPjt;
 
     /**
      * 项目金额
@@ -73,5 +77,69 @@ public class PreApprovalInfoDTO {
 
     public boolean verifySubmission() {
         return submit == 1 && !status.equals("已完成事前审批");
+    }
+
+    public String getPjtNumber() {
+        return pjtNumber;
+    }
+
+    public void setPjtNumber(String pjtNumber) {
+        this.pjtNumber = pjtNumber;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getPreApprAttach() {
+        return preApprAttach;
+    }
+
+    public void setPreApprAttach(String preApprAttach) {
+        this.preApprAttach = preApprAttach;
+    }
+
+    public Integer getIsPkgPjt() {
+        return isPkgPjt;
+    }
+
+    public void setIsPkgPjt(Integer isPkgPjt) {
+        this.isPkgPjt = isPkgPjt;
+    }
+
+    public BigDecimal getPjtPrice() {
+        return pjtPrice;
+    }
+
+    public void setPjtPrice(BigDecimal pjtPrice) {
+        this.pjtPrice = pjtPrice;
+    }
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        this.startTime = startTime;
+    }
+
+    public Date getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Date endTime) {
+        this.endTime = endTime;
+    }
+
+    public Long getSubmit() {
+        return submit;
+    }
+
+    public void setSubmit(Long submit) {
+        this.submit = submit;
     }
 }

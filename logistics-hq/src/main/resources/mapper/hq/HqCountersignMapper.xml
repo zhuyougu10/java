@@ -14,11 +14,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="operatorOrg"    column="operator_org"    />
         <result property="approvalUserId"    column="approval_user_id"    />
         <result property="pjtNumber"    column="pjt_number"    />
-        <result property="contractAmount"    column="contract_amount"    />
     </resultMap>
 
     <sql id="selectHqCountersignVo">
-        select id, process_status, start_time, finish_time, countersign_url, contract_url, operator_org, approval_user_id, pjt_number, contract_amount from hq_countersign
+        select id, process_status, start_time, finish_time, countersign_url, contract_url, operator_org, approval_user_id, pjt_number, school_notified, principal_signed_at, con_manager_signed_at from hq_countersign
     </sql>
 
     <select id="selectHqCountersignList" parameterType="HqCountersign" resultMap="HqCountersignResult">
@@ -33,7 +32,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="operatorOrg != null "> and operator_org = #{operatorOrg}</if>
             <if test="approvalUserId != null "> and approval_user_id = #{approvalUserId}</if>
             <if test="pjtNumber != null  and pjtNumber != ''"> and pjt_number = #{pjtNumber}</if>
-            <if test="contractAmount != null "> and contract_amount = #{contractAmount}</if>
         </where>
     </select>
     
@@ -53,7 +51,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="operatorOrg != null">operator_org,</if>
             <if test="approvalUserId != null">approval_user_id,</if>
             <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
-            <if test="contractAmount != null">contract_amount,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="processStatus != null">#{processStatus},</if>
@@ -64,7 +61,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="operatorOrg != null">#{operatorOrg},</if>
             <if test="approvalUserId != null">#{approvalUserId},</if>
             <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
-            <if test="contractAmount != null">#{contractAmount},</if>
          </trim>
     </insert>
 
@@ -79,7 +75,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="operatorOrg != null">operator_org = #{operatorOrg},</if>
             <if test="approvalUserId != null">approval_user_id = #{approvalUserId},</if>
             <if test="pjtNumber != null and pjtNumber != ''">pjt_number = #{pjtNumber},</if>
-            <if test="contractAmount != null">contract_amount = #{contractAmount},</if>
         </trim>
         where id = #{id}
     </update>

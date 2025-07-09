@@ -234,6 +234,7 @@
 			<if test="expectedEndDate != null">and hp.expected_end_date = #{expectedEndDate}</if>
 			<if test="actualEndDate != null">and hp.actual_end_date = #{actualEndDate}</if>
 			<if test="status != null">and hp.status = #{status}</if>
+			<if test="statusGte != null">and hp.status >= #{statusGte}</if>
 			<if test="contractName != null and contractName != ''">and hp.contract_name like concat('%',
 				#{contractName}, '%')
 			</if>
@@ -243,15 +244,19 @@
 			<if test="principalName != null and principalName != ''">and su1.user_name like concat('%',
 				#{principalName}, '%')
 			</if>
-			<if test="isPkgPjt">and hp.is_pkg_pjt = #{isPkgPjt}</if>
-			<choose>
-				<when test="fatherPjtId != null">
-					and hp.father_pjt_id = #{fatherPjtId}
-				</when>
-				<otherwise>
-					and hp.father_pjt_id is null
-				</otherwise>
-			</choose>
+			<if test="isPkgPjt != null">and hp.is_pkg_pjt = #{isPkgPjt}</if>
+			<if test="fatherPjtId != null">
+				and hp.father_pjt_id = #{fatherPjtId}
+			</if>
+			<if test="ids != null and ids.size > 0">
+				and hp.id in
+				<foreach item="id" collection="ids" open="(" separator="," close=")">
+					#{id}
+				</foreach>
+			</if>
+			<if test="parentIdIsNull != null and parentIdIsNull == true">
+				and hp.father_pjt_id is null
+			</if>
 			
 			<if test="contractorId != null">and hp.contractor_id = #{contractorId}</if>
 			<if test="contractorName != null and contractorName != ''">
@@ -279,6 +284,7 @@
 				and hp.create_time between #{params.beginCreateTime} and #{params.endCreateTime}
 			</if>
 		</where>
+        order by hp.create_time desc
 	</select>
 	
 	
@@ -319,29 +325,31 @@
 			<if test="expectedEndDate != null">expected_end_date,</if>
 			<if test="actualEndDate != null">actual_end_date,</if>
 			<if test="status != null">status,</if>
-			<if test="contractName != null">contract_name,</if>
+			<if test="contractName != null and contractName != ''">contract_name,</if>
 			<if test="contractorId != null">contractor_id,</if>
 			<if test="supervisorId != null">supervisor_id,</if>
 			<if test="budget != null">budget,</if>
+			<if test="contractAmount != null">contract_amount,</if>
 			<if test="actualCost != null">actual_cost,</if>
 			<if test="createdBy != null">created_by,</if>
 			<if test="principalId != null">principal_id,</if>
 			<if test="conManagerId != null">con_manager_id,</if>
+			<if test="conManagerPhone != null and conManagerPhone != ''">con_manager_phone,</if>
 			<if test="supervisorUserId != null">supervisor_user_id,</if>
-			<if test="conManagerPhone != null">con_manager_phone,</if>
 			<if test="isPkgPjt != null">is_pkg_pjt,</if>
 			<if test="fatherPjtId != null">father_pjt_id,</if>
 			<if test="updatedBy != null">updated_by,</if>
+			<if test="schoolDistrict != null and schoolDistrict != ''">school_district,</if>
+			<if test="pjtDescription != null and pjtDescription != ''">pjt_description,</if>
+			<if test="paid != null">paid,</if>
+			<if test="unpaid != null">unpaid,</if>
+			<if test="completionStatus != null">completion_status,</if>
+			<if test="advancePayment != null">advance_payment,</if>
+			<if test="finalPayment != null">final_payment,</if>
+			<if test="warrantyFee != null">warranty_fee,</if>
 			<if test="createTime != null">create_time,</if>
 			<if test="updateTime != null">update_time,</if>
-			<if test="schoolDistrict != null">school_district,</if>
-			<if test="pjtDescription != null">pjt_description,</if>
-			<if test="completionStatus != null">completion_status,</if>
-			
-			<!-- 新增字段：首款、尾款、质保金 -->
-			<if test="advancePayment != null">advance_payment,</if> <!-- 首款 -->
-			<if test="finalPayment != null">final_payment,</if>   <!-- 尾款 -->
-			<if test="warrantyFee != null">warranty_fee,</if>      <!-- 质保金 -->
+			<if test="remark != null and remark != ''">remark,</if>
 		</trim>
 		<trim prefix="values (" suffix=")" suffixOverrides=",">
 			<if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
@@ -351,28 +359,31 @@
 			<if test="expectedEndDate != null">#{expectedEndDate},</if>
 			<if test="actualEndDate != null">#{actualEndDate},</if>
 			<if test="status != null">#{status},</if>
-			<if test="contractName != null">#{contractName},</if>
+			<if test="contractName != null and contractName != ''">#{contractName},</if>
 			<if test="contractorId != null">#{contractorId},</if>
 			<if test="supervisorId != null">#{supervisorId},</if>
 			<if test="budget != null">#{budget},</if>
+			<if test="contractAmount != null">#{contractAmount},</if>
 			<if test="actualCost != null">#{actualCost},</if>
 			<if test="createdBy != null">#{createdBy},</if>
 			<if test="principalId != null">#{principalId},</if>
 			<if test="conManagerId != null">#{conManagerId},</if>
-			<if test="conManagerPhone != null">#{conManagerPhone},</if>
+			<if test="conManagerPhone != null and conManagerPhone != ''">#{conManagerPhone},</if>
+			<if test="supervisorUserId != null">#{supervisorUserId},</if>
 			<if test="isPkgPjt != null">#{isPkgPjt},</if>
 			<if test="fatherPjtId != null">#{fatherPjtId},</if>
 			<if test="updatedBy != null">#{updatedBy},</if>
+			<if test="schoolDistrict != null and schoolDistrict != ''">#{schoolDistrict},</if>
+			<if test="pjtDescription != null and pjtDescription != ''">#{pjtDescription},</if>
+			<if test="paid != null">#{paid},</if>
+			<if test="unpaid != null">#{unpaid},</if>
+			<if test="completionStatus != null">#{completionStatus},</if>
+			<if test="advancePayment != null">#{advancePayment},</if>
+			<if test="finalPayment != null">#{finalPayment},</if>
+			<if test="warrantyFee != null">#{warrantyFee},</if>
 			<if test="createTime != null">#{createTime},</if>
 			<if test="updateTime != null">#{updateTime},</if>
-			<if test="schoolDistrict != null">#{schoolDistrict},</if>
-			<if test="pjtDescription != null">#{pjtDescription},</if>
-			<if test="completionStatus != null">#{completionStatus},</if>
-			
-			<!-- 新增字段的对应值：首款、尾款、质保金 -->
-			<if test="advancePayment != null">#{advancePayment},</if> <!-- 首款 -->
-			<if test="finalPayment != null">#{finalPayment},</if>   <!-- 尾款 -->
-			<if test="warrantyFee != null">#{warrantyFee},</if>      <!-- 质保金 -->
+			<if test="remark != null and remark != ''">#{remark},</if>
 		</trim>
 	</insert>
 	
@@ -416,11 +427,15 @@
 		</trim>
 		where id = #{id}
 	</update>
-	
-	
+
+	<select id="selectMaxPjtNumber" parameterType="lzpu.logistics.hq.domain.HqProjects" resultType="java.lang.String">
+		select max(pjt_number) from hq_projects
+		where pjt_number like concat(#{pjtNumberPrefix}, '%')
+	</select>
+
 	<delete id="deleteHqProjectsById" parameterType="Long">
-		update hq_projects set del_flag = '2' where id = #{id}
-	</delete>
+        delete from hq_projects where id = #{id}
+    </delete>
 	
 	<delete id="deleteHqProjectsByIds" parameterType="String">
 		update hq_projects set del_flag = '2' where id in

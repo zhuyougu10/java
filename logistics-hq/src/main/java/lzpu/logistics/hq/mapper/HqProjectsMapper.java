@@ -47,6 +47,13 @@ public interface HqProjectsMapper extends BaseMapper<HqProjects> {
     public int updateHqProjects(HqProjects hqProjects);
 
     /**
+     * 查询指定前缀的最高项目编号
+     * @param hqProjects 查询条件
+     * @return 最高项目编号
+     */
+    public String selectMaxPjtNumber(HqProjects hqProjects);
+
+    /**
      * 删除项目信息
      *
      * @param id 项目信息主键

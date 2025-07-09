@@ -1,24 +1,50 @@
 package lzpu.logistics.hq.domain.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
-
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 import java.util.List;
 
-@Data
-@ApiModel(description = "包装数据传输对象")
+/**
+ * 项目打包数据传输对象
+ *
+ * @author gpt
+ */
 public class PackDTO {
 
-    @NotBlank(message = "项目名称不能为空")
-    @ApiModelProperty(value = "项目名称", required = true, example = "物流项目")
+    /**
+     * 打包后的项目名称
+     */
     private String pjtName;
 
-    @NotNull(message = "项目ID不能为空")
-    @Size(min = 2, message = "项目ID数组不能少于2")
-    @ApiModelProperty(value = "项目ID列表", required = true, example = "[1, 2]")
+    /**
+     * 要打包的子项目ID列表
+     */
     private List<Long> pjtIds;
+
+    /**
+     * 父项目ID
+     */
+    private Long fatherPjtId;
+
+    public String getPjtName() {
+        return pjtName;
+    }
+
+    public void setPjtName(String pjtName) {
+        this.pjtName = pjtName;
+    }
+
+    public List<Long> getPjtIds() {
+        return pjtIds;
+    }
+
+    public void setPjtIds(List<Long> pjtIds) {
+        this.pjtIds = pjtIds;
+    }
+
+    public Long getFatherPjtId() {
+        return fatherPjtId;
+    }
+
+    public void setFatherPjtId(Long fatherPjtId) {
+        this.fatherPjtId = fatherPjtId;
+    }
 }

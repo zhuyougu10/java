@@ -142,4 +142,19 @@ public class HqProjectsController extends BaseController {
         return R.ok(hqProjectsService.getFinishedCount(startTime, endTime));
     }
 
+    @ApiOperation(value = "将多个项目打包成一个总项目")
+    @PostMapping("/pack")
+    @PreAuthorize("@ss.hasAnyRoles('school')")
+    public R pack(@RequestBody PackDTO packDTO) {
+        return R.toAjax(hqProjectsService.pack(packDTO));
+    }
+
+    /**
+     * 获取打包项目的子项目列表
+     */
+    @GetMapping("/getPackList")
+    public TableDataInfo getPackList(@RequestParam("pjtId") Long parentId) {
+        List<HqProjects> list = hqProjectsService.getPackList(parentId);
+        return getDataTable(list);
+    }
 }

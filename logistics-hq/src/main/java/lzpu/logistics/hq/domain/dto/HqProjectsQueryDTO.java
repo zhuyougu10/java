@@ -10,7 +10,6 @@ import lzpu.logistics.common.core.domain.BaseEntity;
 import java.math.BigDecimal;
 import java.util.Date;
 
-@Data
 @ApiModel(description = "项目查询条件DTO")
 public class HqProjectsQueryDTO {
     @ApiModelProperty(value = "校区", example = "官塘校区")
@@ -64,4 +63,162 @@ public class HqProjectsQueryDTO {
     @ApiModelProperty(value = "创建时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
+
+    @ApiModelProperty(value = "父项目ID是否为空")
+    private Boolean parentIdIsNull;
+
+    @ApiModelProperty(value = "项目状态大于等于")
+    private Long statusGte;
+
+    public String getSchoolDistrict() {
+        return schoolDistrict;
+    }
+
+    public void setSchoolDistrict(String schoolDistrict) {
+        this.schoolDistrict = schoolDistrict;
+    }
+
+    public String getPjtNumber() {
+        return pjtNumber;
+    }
+
+    public void setPjtNumber(String pjtNumber) {
+        this.pjtNumber = pjtNumber;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Long getPjtType() {
+        return pjtType;
+    }
+
+    public void setPjtType(Long pjtType) {
+        this.pjtType = pjtType;
+    }
+
+    public Date getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
+
+    public Date getExpectedEndDate() {
+        return expectedEndDate;
+    }
+
+    public void setExpectedEndDate(Date expectedEndDate) {
+        this.expectedEndDate = expectedEndDate;
+    }
+
+    public Date getActualEndDate() {
+        return actualEndDate;
+    }
+
+    public void setActualEndDate(Date actualEndDate) {
+        this.actualEndDate = actualEndDate;
+    }
+
+    public Long getStatus() {
+        return status;
+    }
+
+    public void setStatus(Long status) {
+        this.status = status;
+    }
+
+    public String getContractorName() {
+        return contractorName;
+    }
+
+    public void setContractorName(String contractorName) {
+        this.contractorName = contractorName;
+    }
+
+    public String getPrincipalName() {
+        return principalName;
+    }
+
+    public void setPrincipalName(String principalName) {
+        this.principalName = principalName;
+    }
+
+    public Long getContractorId() {
+        return contractorId;
+    }
+
+    public void setContractorId(Long contractorId) {
+        this.contractorId = contractorId;
+    }
+
+    public Long getSupervisorId() {
+        return supervisorId;
+    }
+
+    public void setSupervisorId(Long supervisorId) {
+        this.supervisorId = supervisorId;
+    }
+
+    public BigDecimal getBudget() {
+        return budget;
+    }
+
+    public void setBudget(BigDecimal budget) {
+        this.budget = budget;
+    }
+
+    public Long getFatherPjtId() {
+        return fatherPjtId;
+    }
+
+    public void setFatherPjtId(Long fatherPjtId) {
+        this.fatherPjtId = fatherPjtId;
+    }
+
+    public Long getIsPkgPjt() {
+        return isPkgPjt;
+    }
+
+    public void setIsPkgPjt(Long isPkgPjt) {
+        this.isPkgPjt = isPkgPjt;
+    }
+
+    public Long getSubmissionStatus() {
+        return submissionStatus;
+    }
+
+    public void setSubmissionStatus(Long submissionStatus) {
+        this.submissionStatus = submissionStatus;
+    }
+
+    public Date getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(Date createTime) {
+        this.createTime = createTime;
+    }
+
+    public Boolean getParentIdIsNull() {
+        return parentIdIsNull;
+    }
+
+    public void setParentIdIsNull(Boolean parentIdIsNull) {
+        this.parentIdIsNull = parentIdIsNull;
+    }
+
+    public Long getStatusGte() {
+        return statusGte;
+    }
+
+    public void setStatusGte(Long statusGte) {
+        this.statusGte = statusGte;
+    }
 }

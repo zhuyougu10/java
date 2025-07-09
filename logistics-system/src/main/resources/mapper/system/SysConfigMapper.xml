@@ -114,4 +114,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
     
+    <update id="updateConfigByKey" parameterType="SysConfig">
+        update sys_config
+        set config_value = #{configValue}
+        where config_key = #{configKey}
+    </update>
+    
 </mapper>
