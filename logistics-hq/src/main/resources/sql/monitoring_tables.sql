@@ -1,0 +1,51 @@
+-- 项目监控表
+CREATE TABLE `hq_project_monitoring` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `project_id` bigint(20) NOT NULL COMMENT '项目ID',
+  `node_type` varchar(50) NOT NULL COMMENT '监控节点类型',
+  `node_label` varchar(100) NOT NULL COMMENT '节点名称',
+  `planned_date` date NOT NULL COMMENT '计划完成时间',
+  `actual_date` datetime DEFAULT NULL COMMENT '实际完成时间',
+  `monitoring_status` varchar(30) NOT NULL DEFAULT 'notStarted' COMMENT '监控状态',
+  `overtime_count` int(11) NOT NULL DEFAULT '0' COMMENT '超时次数',
+  `is_enabled` tinyint(1) NOT NULL DEFAULT '1' COMMENT '是否启用监控',
+  `sub_node_type` varchar(50) DEFAULT NULL COMMENT '子节点类型',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `del_flag` char(1) DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  PRIMARY KEY (`id`),
+  KEY `idx_project_id` (`project_id`),
+  KEY `idx_node_type` (`node_type`),
+  KEY `idx_planned_date` (`planned_date`),
+  KEY `idx_monitoring_status` (`monitoring_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='项目监控设置表';
+
+-- 监控申诉表
+CREATE TABLE `hq_monitoring_appeal` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `monitoring_id` bigint(20) NOT NULL COMMENT '监控项ID',
+  `project_id` bigint(20) NOT NULL COMMENT '项目ID',
+  `appealer_id` bigint(20) NOT NULL COMMENT '申诉人ID',
+  `appealer_name` varchar(50) NOT NULL COMMENT '申诉人姓名',
+  `reason` text NOT NULL COMMENT '申诉理由',
+  `original_planned_date` date DEFAULT NULL COMMENT '原计划完成时间',
+  `appeal_status` varchar(20) NOT NULL DEFAULT 'pending' COMMENT '申诉状态',
+  `approver_id` bigint(20) DEFAULT NULL COMMENT '审批人ID',
+  `approver_name` varchar(50) DEFAULT NULL COMMENT '审批人姓名',
+  `approval_time` datetime DEFAULT NULL COMMENT '审批时间',
+  `approval_comment` varchar(500) DEFAULT NULL COMMENT '审批意见',
+  `new_planned_date` date DEFAULT NULL COMMENT '新的计划完成时间',
+  `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `del_flag` char(1) DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  PRIMARY KEY (`id`),
+  KEY `idx_monitoring_id` (`monitoring_id`),
+  KEY `idx_project_id` (`project_id`),
+  KEY `idx_appealer_id` (`appealer_id`),
+  KEY `idx_appeal_status` (`appeal_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='监控申诉表';

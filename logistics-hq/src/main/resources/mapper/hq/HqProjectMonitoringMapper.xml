@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqProjectMonitoringMapper">
+
+    <resultMap type="HqProjectMonitoring" id="HqProjectMonitoringResult">
+        <result property="id" column="id" />
+        <result property="projectId" column="project_id" />
+        <result property="nodeType" column="node_type" />
+        <result property="nodeLabel" column="node_label" />
+        <result property="plannedDate" column="planned_date" />
+        <result property="actualDate" column="actual_date" />
+        <result property="monitoringStatus" column="monitoring_status" />
+        <result property="overtimeCount" column="overtime_count" />
+        <result property="isEnabled" column="is_enabled" />
+        <result property="subNodeType" column="sub_node_type" />
+        <result property="remark" column="remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <association property="project" column="project_id" javaType="HqProjects" resultMap="projectResult" />
+    </resultMap>
+
+    <resultMap type="HqProjects" id="projectResult">
+        <result property="id" column="project_id" />
+        <result property="pjtNumber" column="pjt_number" />
+        <result property="name" column="project_name" />
+        <result property="status" column="project_status" />
+        <result property="principalId" column="principal_id" />
+    </resultMap>
+
+    <sql id="selectHqProjectMonitoringVo">
+        select m.id, m.project_id, m.node_type, m.node_label, m.planned_date, m.actual_date, 
+               m.monitoring_status, m.overtime_count, m.is_enabled, m.sub_node_type, m.remark,
+               m.create_by, m.create_time, m.update_by, m.update_time,
+               p.pjt_number, p.name as project_name, p.status as project_status, p.principal_id
+        from hq_project_monitoring m
+        left join hq_projects p on p.id = m.project_id
+    </sql>
+
+    <select id="selectAllMonitoringWithProject" parameterType="HqProjectMonitoring" resultMap="HqProjectMonitoringResult">
+        <include refid="selectHqProjectMonitoringVo"/>
+        where m.is_enabled = 1
+        order by m.planned_date asc
+    </select>
+
+    <select id="selectMonitoringByPrincipal" parameterType="Long" resultMap="HqProjectMonitoringResult">
+        <include refid="selectHqProjectMonitoringVo"/>
+        where m.is_enabled = 1 
+        and p.principal_id = #{principalId}
+        order by m.planned_date asc
+    </select>
+
+    <select id="selectUrgentMonitoring" resultMap="HqProjectMonitoringResult">
+        <include refid="selectHqProjectMonitoringVo"/>
+        where m.is_enabled = 1 
+        and m.actual_date is null
+        and DATEDIFF(m.planned_date, CURDATE()) BETWEEN 0 AND 3
+        order by m.planned_date asc
+    </select>
+
+    <select id="selectMonitoringStatusByProject" parameterType="Long" resultMap="HqProjectMonitoringResult">
+        <include refid="selectHqProjectMonitoringVo"/>
+        where m.project_id = #{projectId} 
+        and m.is_enabled = 1
+        order by m.node_type, m.sub_node_type
+    </select>
+
+</mapper>

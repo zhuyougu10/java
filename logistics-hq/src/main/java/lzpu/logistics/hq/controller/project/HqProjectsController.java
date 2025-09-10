@@ -14,6 +14,7 @@ import lzpu.logistics.hq.domain.dto.HqProjectsQueryDTO;
 import lzpu.logistics.hq.domain.dto.PackDTO;
 import lzpu.logistics.hq.domain.vo.IndexListVO;
 import lzpu.logistics.hq.domain.vo.ReportVO;
+import lzpu.logistics.hq.domain.vo.MonitoringStatusVo;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,6 +25,7 @@ import lzpu.logistics.common.core.domain.R;
 import lzpu.logistics.common.enums.BusinessType;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.service.IHqProjectsService;
+import lzpu.logistics.hq.service.IHqMonitoringService;
 import lzpu.logistics.common.core.page.TableDataInfo;
 
 import javax.servlet.http.HttpServletResponse;
@@ -41,6 +43,9 @@ import javax.validation.Valid;
 public class HqProjectsController extends BaseController {
     @Autowired
     private IHqProjectsService hqProjectsService;
+    
+    @Autowired
+    private IHqMonitoringService hqMonitoringService;
 
     /**
      * 查询项目信息列表
@@ -54,6 +59,13 @@ public class HqProjectsController extends BaseController {
         startPage();
         startOrderBy();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
+        
+        // 为每个项目添加监控状态信息
+        for (HqProjects project : list) {
+            List<MonitoringStatusVo> monitoringStatusList = hqMonitoringService.getProjectMonitoringStatus(project.getId());
+            project.setMonitoringStatus(monitoringStatusList);
+        }
+        
         return getDataTable(list);
     }
 
@@ -109,8 +121,14 @@ public class HqProjectsController extends BaseController {
         hqProjects.setIsPkgPjt(0L);
         startPage();
         List<HqProjects> list = hqProjectsService.selectHqProjectsList(hqProjects);
+        
+        // 为每个项目添加监控状态信息，用于首页进度展示
+        for (HqProjects project : list) {
+            List<MonitoringStatusVo> monitoringStatusList = hqMonitoringService.getProjectMonitoringStatus(project.getId());
+            project.setMonitoringStatus(monitoringStatusList);
+        }
+        
         List<IndexListVO> listVos = BeanUtils.copyList(list, IndexListVO.class);
-        // todo 等超时捋清楚之后再修改完成状态
         return getDataTable(listVos);
     }
 

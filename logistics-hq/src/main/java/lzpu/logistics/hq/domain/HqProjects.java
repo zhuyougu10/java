@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
 import lzpu.logistics.hq.domain.vo.ProjectUserVo;
+import lzpu.logistics.hq.domain.vo.MonitoringStatusVo;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import lzpu.logistics.common.annotation.Excel;
@@ -304,6 +305,13 @@ public class HqProjects extends BaseEntity {
      */
     @TableField(exist = false)
     private List<HqProjects> children;
+
+    /**
+     * 监控状态列表
+     */
+    @TableField(exist = false)
+    @ApiModelProperty(value = "监控状态列表")
+    private List<MonitoringStatusVo> monitoringStatus;
 
     public Long getId() {
         return id;
@@ -663,5 +671,13 @@ public class HqProjects extends BaseEntity {
 
     public void setChildren(List<HqProjects> children) {
         this.children = children;
+    }
+
+    public List<MonitoringStatusVo> getMonitoringStatus() {
+        return monitoringStatus;
+    }
+
+    public void setMonitoringStatus(List<MonitoringStatusVo> monitoringStatus) {
+        this.monitoringStatus = monitoringStatus;
     }
 }

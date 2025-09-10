@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lzpu.logistics.hq.mapper.HqMonitoringAppealMapper">
+
+    <resultMap type="HqMonitoringAppeal" id="HqMonitoringAppealResult">
+        <result property="id" column="id" />
+        <result property="monitoringId" column="monitoring_id" />
+        <result property="projectId" column="project_id" />
+        <result property="appealerId" column="appealer_id" />
+        <result property="appealerName" column="appealer_name" />
+        <result property="reason" column="reason" />
+        <result property="originalPlannedDate" column="original_planned_date" />
+        <result property="appealStatus" column="appeal_status" />
+        <result property="approverId" column="approver_id" />
+        <result property="approverName" column="approver_name" />
+        <result property="approvalTime" column="approval_time" />
+        <result property="approvalComment" column="approval_comment" />
+        <result property="newPlannedDate" column="new_planned_date" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectHqMonitoringAppealVo">
+        select id, monitoring_id, project_id, appealer_id, appealer_name, reason, 
+               original_planned_date, appeal_status, approver_id, approver_name, 
+               approval_time, approval_comment, new_planned_date,
+               create_by, create_time, update_by, update_time 
+        from hq_monitoring_appeal
+    </sql>
+
+</mapper>
