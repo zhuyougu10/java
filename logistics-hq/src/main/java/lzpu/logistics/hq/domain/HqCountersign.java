@@ -1,9 +1,6 @@
 package lzpu.logistics.hq.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.annotations.ApiModel;
@@ -87,11 +84,12 @@ public class HqCountersign extends BaseEntity implements Serializable {
     private BigDecimal contractAmount;
 
     /**
-     * 经办方（0:“学校方”、1:“施工方”、2:“监理方”）
+     * 经办方（0:"学校方"、1:"施工方"、2:"监理方"）
      */
-    @Excel(name = "经办方", readConverterExp = "0=:“学校方”、1:“施工方”、2:“监理方”")
+    @Excel(name = "经办方")
     @ApiModelProperty(value = "经办方 (0: 学校方 1: 施工方)", example = "0")
-    private Long operatorOrg;
+    @TableField(value = "operator_org", fill = FieldFill.INSERT)
+    private Long operatorOrg = 0L;
 
     /**
      * 经办人id

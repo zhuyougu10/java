@@ -49,6 +49,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="countersignUrl != null">countersign_url,</if>
             <if test="contractUrl != null">contract_url,</if>
             <if test="operatorOrg != null">operator_org,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
             <if test="approvalUserId != null">approval_user_id,</if>
             <if test="pjtNumber != null and pjtNumber != ''">pjt_number,</if>
          </trim>
@@ -59,6 +61,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="countersignUrl != null">#{countersignUrl},</if>
             <if test="contractUrl != null">#{contractUrl},</if>
             <if test="operatorOrg != null">#{operatorOrg},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
             <if test="approvalUserId != null">#{approvalUserId},</if>
             <if test="pjtNumber != null and pjtNumber != ''">#{pjtNumber},</if>
          </trim>
