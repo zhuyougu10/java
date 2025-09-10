@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.annotations.Api;
@@ -102,7 +103,10 @@ public class HqShigoongApprController extends BaseController {
     @PostMapping("/toBeFinished")
     @PreAuthorize("@ss.hasAnyRoles('construction')")
     @ApiOperation(value = "标记项目为完工", notes = "根据项目编号将项目状态标记为完工，进入验收状态")
-    public R toBeFinished(String pjtNumber) {
+    public R toBeFinished(@RequestBody String pjtNumber) {
+        if (pjtNumber == null || pjtNumber.trim().isEmpty()) {
+            return R.fail("项目编号不能为空");
+        }
         return R.toAjax(hqShigoongApprService.toBeFinished(pjtNumber));
     }
 }

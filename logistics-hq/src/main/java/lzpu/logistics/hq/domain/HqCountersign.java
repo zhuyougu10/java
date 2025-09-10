@@ -79,6 +79,8 @@ public class HqCountersign extends BaseEntity implements Serializable {
     /**
      * 合同金额 (不映射到数据库)
      */
+    @Setter
+    @Getter
     @TableField(exist = false)
     @ApiModelProperty(value = "合同金额")
     private BigDecimal contractAmount;
@@ -130,11 +132,4 @@ public class HqCountersign extends BaseEntity implements Serializable {
     @ApiModelProperty(value = "施工方负责人确认时间")
     private LocalDateTime conManagerSignedAt;
 
-    public BigDecimal getContractAmount() {
-        return contractAmount;
-    }
-
-    public void setContractAmount(BigDecimal contractAmount) {
-        this.contractAmount = contractAmount;
-    }
 }
