@@ -6,6 +6,8 @@ import javax.servlet.http.HttpServletResponse;
 import lzpu.logistics.common.utils.bean.BeanUtils;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
+import lzpu.logistics.hq.domain.dto.ProjectFinishedDto;
+import javax.validation.Valid;
 import lzpu.logistics.hq.domain.vo.ShigoongApprListVO;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,10 +105,7 @@ public class HqShigoongApprController extends BaseController {
     @PostMapping("/toBeFinished")
     @PreAuthorize("@ss.hasAnyRoles('construction')")
     @ApiOperation(value = "标记项目为完工", notes = "根据项目编号将项目状态标记为完工，进入验收状态")
-    public R toBeFinished(@RequestBody String pjtNumber) {
-        if (pjtNumber == null || pjtNumber.trim().isEmpty()) {
-            return R.fail("项目编号不能为空");
-        }
-        return R.toAjax(hqShigoongApprService.toBeFinished(pjtNumber));
+    public R toBeFinished(@Valid @RequestBody ProjectFinishedDto dto) {
+        return R.toAjax(hqShigoongApprService.toBeFinished(dto.getPjtNumber()));
     }
 }
