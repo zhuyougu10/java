@@ -8,6 +8,7 @@ import java.util.List;
 
 import lzpu.logistics.common.utils.SecurityUtils;
 import lzpu.logistics.common.utils.bean.BeanUtils;
+import lzpu.logistics.common.exception.ServiceException;
 import lzpu.logistics.hq.domain.HqProjects;
 import lzpu.logistics.hq.domain.HqTodo;
 import lzpu.logistics.hq.domain.dto.AddShigoongApprDTO;
@@ -166,6 +167,11 @@ public class HqShigoongApprServiceImpl extends ServiceImpl<HqShigoongApprMapper,
     public HqProjects toBeFinished(String pjtNumber) {
         HqProjects project = hqProjectsMapper.selectOne(new LambdaQueryWrapper<HqProjects>()
                 .eq(HqProjects::getPjtNumber, pjtNumber));
+        
+        if (project == null) {
+            throw new ServiceException("项目不存在，项目编号：" + pjtNumber);
+        }
+        
         project.setStatus(5L);
         hqProjectsMapper.updateById(project);
 
