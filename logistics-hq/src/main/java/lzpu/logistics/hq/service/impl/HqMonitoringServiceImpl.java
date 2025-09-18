@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import lzpu.logistics.common.exception.ServiceException;
 import lzpu.logistics.common.utils.DateUtils;
 import lzpu.logistics.hq.domain.HqMonitoringAppeal;
 import lzpu.logistics.hq.domain.HqProjectMonitoring;
@@ -253,19 +254,24 @@ public class HqMonitoringServiceImpl implements IHqMonitoringService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitAppeal(MonitoringAppealDto appealDto, Long currentUserId, String currentUserName) {
+        // 先获取监控项信息，确保存在
+        HqProjectMonitoring monitoring = monitoringMapper.selectById(appealDto.getMonitoredNodeId());
+        if (monitoring == null) {
+            throw new ServiceException("监控项不存在，ID：" + appealDto.getMonitoredNodeId());
+        }
+        
+        if (monitoring.getProjectId() == null) {
+            throw new ServiceException("监控项缺少项目关联信息");
+        }
+        
         HqMonitoringAppeal appeal = new HqMonitoringAppeal();
         appeal.setMonitoringId(appealDto.getMonitoredNodeId());
+        appeal.setProjectId(monitoring.getProjectId()); // 确保项目ID不为空
         appeal.setAppealerId(currentUserId);
         appeal.setAppealerName(currentUserName);
         appeal.setReason(appealDto.getReason());
+        appeal.setOriginalPlannedDate(monitoring.getPlannedDate());
         appeal.setAppealStatus("pending");
-        
-        // 获取监控项信息
-        HqProjectMonitoring monitoring = monitoringMapper.selectById(appealDto.getMonitoredNodeId());
-        if (monitoring != null) {
-            appeal.setProjectId(monitoring.getProjectId());
-            appeal.setOriginalPlannedDate(monitoring.getPlannedDate());
-        }
         
         appeal.setCreateTime(DateUtils.getNowDate());
         

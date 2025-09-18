@@ -32,4 +32,48 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from hq_monitoring_appeal
     </sql>
 
+    <insert id="insert" parameterType="HqMonitoringAppeal" useGeneratedKeys="true" keyProperty="id">
+        insert into hq_monitoring_appeal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="monitoringId != null">monitoring_id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="appealerId != null">appealer_id,</if>
+            <if test="appealerName != null and appealerName != ''">appealer_name,</if>
+            <if test="reason != null and reason != ''">reason,</if>
+            <if test="originalPlannedDate != null">original_planned_date,</if>
+            <if test="appealStatus != null and appealStatus != ''">appeal_status,</if>
+            <if test="approverId != null">approver_id,</if>
+            <if test="approverName != null and approverName != ''">approver_name,</if>
+            <if test="approvalTime != null">approval_time,</if>
+            <if test="approvalComment != null">approval_comment,</if>
+            <if test="newPlannedDate != null">new_planned_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="monitoringId != null">#{monitoringId},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="appealerId != null">#{appealerId},</if>
+            <if test="appealerName != null and appealerName != ''">#{appealerName},</if>
+            <if test="reason != null and reason != ''">#{reason},</if>
+            <if test="originalPlannedDate != null">#{originalPlannedDate},</if>
+            <if test="appealStatus != null and appealStatus != ''">#{appealStatus},</if>
+            <if test="approverId != null">#{approverId},</if>
+            <if test="approverName != null and approverName != ''">#{approverName},</if>
+            <if test="approvalTime != null">#{approvalTime},</if>
+            <if test="approvalComment != null">#{approvalComment},</if>
+            <if test="newPlannedDate != null">#{newPlannedDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+
 </mapper>
