@@ -73,22 +73,42 @@ public class SysUserController extends BaseController {
         util.exportExcel(response, list, "用户数据");
     }
 
+    /**
+     * 导入用户数据
+     *
+     * @param file 包含用户数据的Excel文件
+     * @param updateSupport 是否支持更新已存在的用户数据
+     * @return 导入结果信息
+     * @throws Exception 导入过程中可能抛出的异常
+     */
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
     @PreAuthorize("@ss.hasPermi('system:user:import')")
     @PostMapping("/importData")
     public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
+        // 解析Excel文件中的用户数据
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
         List<SysUser> userList = util.importExcel(file.getInputStream());
         String operName = getUsername();
+        // 调用用户服务执行导入操作
         String message = userService.importUser(userList, updateSupport, operName);
         return success(message);
     }
 
+
+        /**
+     * 导入用户数据模板接口
+     * 该接口用于生成并下载用户数据导入模板Excel文件
+     *
+     * @param response HTTP响应对象，用于输出Excel文件流
+     */
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
+        // 创建用户数据Excel工具类实例
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
+        // 调用模板导入方法，生成用户数据模板Excel文件
         util.importTemplateExcel(response, "用户数据");
     }
+
 
     /**
      * 根据用户编号获取详细信息
