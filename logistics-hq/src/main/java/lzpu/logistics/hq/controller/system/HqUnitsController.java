@@ -102,7 +102,7 @@ public class HqUnitsController extends BaseController {
     @Log(title = "单位", businessType = BusinessType.DELETE)
     @ApiOperation(value = "删除单位")
     @DeleteMapping("/{ids}")
-    @PreAuthorize("@ss.hasAnyRoles('school')")
+    @PreAuthorize("@ss.hasAnyRoles('admin')")
     public R remove(@ApiParam(value = "单位ID数组", required = true) @PathVariable Long[] ids) {
         return R.toAjax(hqUnitsService.deleteHqUnitsByIds(ids));
     }

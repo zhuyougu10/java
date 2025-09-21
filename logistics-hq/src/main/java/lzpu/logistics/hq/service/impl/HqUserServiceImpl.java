@@ -31,6 +31,7 @@ public class HqUserServiceImpl implements IHqUserService {
 
     @Override
     public List<UserVO> getUserList(UserVO userVo) {
+        PageUtils.startPage();
         if (userVo.getUserId() != null) return userMapper.selectUserById(userVo.getUserId());
         return userMapper.selectUserList(userVo);
     }
@@ -101,6 +102,11 @@ public class HqUserServiceImpl implements IHqUserService {
 
     @Override
     public int deleteUsers(Long[] userIds) {
+        for (Long userId : userIds) {
+            SysUser sysUser = userService.selectUserById(userId);
+            if (!Objects.equals(sysUser.getCreateBy(), SecurityUtils.getUsername()))
+                throw new IllegalArgumentException("无权限删除该用户");
+        }
         int i = userUnitMapper.deleteByUserIds(userIds);
         if (i == 0) {
             throw new IllegalStateException("用户关联单位删除失败");
