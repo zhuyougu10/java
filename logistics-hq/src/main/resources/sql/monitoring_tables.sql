@@ -38,6 +38,7 @@ CREATE TABLE `hq_monitoring_appeal` (
   `approval_time` datetime DEFAULT NULL COMMENT '审批时间',
   `approval_comment` varchar(500) DEFAULT NULL COMMENT '审批意见',
   `new_planned_date` date DEFAULT NULL COMMENT '新的计划完成时间',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
   `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
   `create_time` datetime DEFAULT NULL COMMENT '创建时间',
   `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
