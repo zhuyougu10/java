@@ -66,7 +66,8 @@ public class HqPreApprovalInfoServiceImpl implements IHqPreApprovalInfoService {
         }
 
         HqProjects hqProjects = getProjectForApproval(dto.getPjtNumber());
-        hqProjects.setIsPkgPjt(dto.getIsPkgPjt().longValue());
+        Long isPkgPjt = dto.getIsPkgPjt() == null ? 0L : dto.getIsPkgPjt().longValue();
+        hqProjects.setIsPkgPjt(isPkgPjt);
         HqPreApprovalInfo info = hqPreApprovalInfoMapper.selectOneByPjtNumber(dto.getPjtNumber());
         updateProjectStatus(hqProjects, dto.getSubmit(), dto.getPjtPrice());
         BeanUtils.copyBeanProp(info, dto);
